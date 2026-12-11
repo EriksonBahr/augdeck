@@ -39,7 +39,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 
 - The public history starts at one signed commit of this tree.
 - Commits are SSH-signed and carry a GitHub noreply address.
-- `ci.yml` and `release.yml` had not run before publication.
+- `ci.yml` was green on the first push. `release.yml` has not run: no release exists yet.
+- Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
 

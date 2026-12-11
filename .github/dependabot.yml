@@ -7,6 +7,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Held back on purpose; the reasons are in the stack table of docs/02-CONVENTIONS.md.
+    ignore:
+      - dependency-name: dockview
+        update-types: [version-update:semver-major]
+      - dependency-name: preact
+        update-types: [version-update:semver-major]
+      - dependency-name: jsdom
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
