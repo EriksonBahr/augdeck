@@ -1,0 +1,92 @@
+.taskbar-chips {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+}
+
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 620px;
+  padding: 3px 4px 3px 8px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-left: 3px solid hsl(var(--chip-hue, 210) 62% 58%);
+  border-radius: 6px;
+  animation: chip-in 140ms ease-out;
+}
+
+.chip[data-active='true'] {
+  background: #161b22;
+  border-color: #484f58;
+  border-left-color: hsl(var(--chip-hue, 210) 62% 58%);
+}
+
+.chip:focus,
+.chip:focus-within {
+  outline: 2px solid #58a6ff;
+  outline-offset: 1px;
+}
+
+.chip-session {
+  color: hsl(var(--chip-hue, 210) 62% 70%);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.chip-question {
+  color: #e6edf3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip[data-kind='mirror'] .chip-question {
+  color: #d29922;
+}
+
+.chip-goto {
+  background: none;
+  border: none;
+  color: #8b949e;
+  font: inherit;
+  padding: 2px 5px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.chip-goto:hover {
+  color: #e6edf3;
+  background: #21262d;
+}
+
+.taskbar-count {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  color: #8b949e;
+  font-size: 11px;
+  border: 1px solid #30363d;
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 18px;
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    animation: none;
+  }
+}

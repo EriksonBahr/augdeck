@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+# Hook forwarder (C2), unix half. POSIX only, so Ubuntu runs it under dash without bash
+# installed. Fire-and-forget everywhere, with one exception: SessionStart and
+# UserPromptSubmit are the only events Claude Code reads a reply from, so for those the daemon's
+# JSON is echoed to stdout. A dead or slow daemon still costs the session nothing: hard 2s cap,
+# errors swallowed, empty output on any doubt, always exit 0.
+# AUGDECK_SESSION is inherited by every descendant of the tab's claude; CLAUDE_PID is set by the
+# claude that runs this hook, which is how the daemon tells the tab's own process apart.
+event="$1"
+url="http://127.0.0.1:${AUGDECK_PORT:-7777}/hooks/${event}"
+
+case "$event" in
+  SessionStart | UserPromptSubmit)
+    body="$(curl -s --max-time 2 -X POST "$url" \
+      -H "content-type: application/json" \
+      -H "x-augdeck-session: ${AUGDECK_SESSION:-unknown}" \
+      -H "x-augdeck-claude-pid: ${CLAUDE_PID:-}" \
+      --data-binary @- 2>/dev/null)" || body=""
+    # Only ever emit an object; anything else stays silent.
+    case "$body" in
+      '{'*) printf '%s' "$body" ;;
+    esac
+    ;;
+  *)
+    curl -s --max-time 2 -X POST "$url" \
+      -H "content-type: application/json" \
+      -H "x-augdeck-session: ${AUGDECK_SESSION:-unknown}" \
+      -H "x-augdeck-claude-pid: ${CLAUDE_PID:-}" \
+      --data-binary @- >/dev/null 2>&1 || true
+    ;;
+esac
+exit 0

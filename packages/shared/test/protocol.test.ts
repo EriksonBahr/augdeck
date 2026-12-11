@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import {
+  clientDataSchemas,
+  decodePtyFrame,
+  encodeClientMessage,
+  encodePtyFrame,
+  encodeServerMessage,
+  parseClientMessage,
+  parseServerMessage,
+  serverDataSchemas,
+} from '../src/protocol.js';
+import { augdeckHome, augdeckPort, DEFAULT_PORT } from '../src/constants.js';
+import { parsePanelContent } from '../src/types.js';
+
+describe('envelope roundtrip', () => {
+  it('encodes and parses a server message', () => {
+    const raw = encodeServerMessage('pong', {}, 12, 1754150400000);
+    const parsed = parseServerMessage(raw);
+    expect(parsed).toEqual({
+      ok: true,
+      value: { v: 1, seq: 12, ts: 1754150400000, t: 'pong', data: {} },
+    });
+  });
+
+  it('encodes client messages with seq 0', () => {
+    const raw = encodeClientMessage('attach', { sid: 's_1', cols: 80, rows: 24 }, 1);
+    const parsed = parseClientMessage(raw);
+    expect(parsed.ok && parsed.value.seq).toBe(0);
+  });
+
+  it('reports invalid json instead of throwing', () => {
+    expect(parseServerMessage('{nope')).toEqual({ ok: false, error: 'invalid json' });
+  });
+
+  it('rejects an unknown message type', () => {
+    const raw = JSON.stringify({ v: 1, seq: 1, ts: 1, t: 'nope', data: {} });
+    expect(parseServerMessage(raw).ok).toBe(false);
+  });
+
+  it('rejects a wrong protocol version', () => {
+    const raw = JSON.stringify({ v: 2, seq: 1, ts: 1, t: 'pong', data: {} });
+    expect(parseServerMessage(raw).ok).toBe(false);
+  });
+});
+
+describe('message registries', () => {
+  it('keeps every union member reachable by type', () => {
+    for (const t of Object.keys(clientDataSchemas)) {
+      const raw = JSON.stringify({ v: 1, seq: 0, ts: 1, t, data: {} });
+      const parsed = parseClientMessage(raw);
+      expect(parsed.ok || parsed.error).not.toBe('invalid json');
+    }
+    expect(Object.keys(serverDataSchemas)).toContain('hello');
+  });
+
+  it('reads a hello from a daemon older than C1 2.7.0 as one with no reports', () => {
+    const parsed = serverDataSchemas.hello.parse({
+      serverVersion: '0.6.0',
+      daemonId: 'd1',
+      hostName: 'h',
+      seq: 0,
+      sessions: [],
+      panels: [],
+      layouts: [],
+      keybindings: null,
+    });
+    expect(parsed.feedback).toEqual([]);
+  });
+});
+
+describe('pty frames', () => {
+  it('roundtrips payload and streamId', () => {
+    const payload = new TextEncoder().encode('hello pty');
+    const frame = encodePtyFrame(4242, payload);
+    const decoded = decodePtyFrame(frame);
+    expect(decoded?.streamId).toBe(4242);
+    expect(new TextDecoder().decode(decoded?.payload)).toBe('hello pty');
+  });
+
+  it('returns null for a foreign frame kind', () => {
+    expect(decodePtyFrame(new Uint8Array([0x09, 0, 1, 65]))).toBeNull();
+  });
+
+  it('returns null for a truncated frame', () => {
+    expect(decodePtyFrame(new Uint8Array([0x01, 0]))).toBeNull();
+  });
+});
+
+describe('panel content', () => {
+  it('validates per kind', () => {
+    expect(parsePanelContent('markdown', '# hi').success).toBe(true);
+    expect(parsePanelContent('tasklist', { tasks: [] }).success).toBe(true);
+    expect(parsePanelContent('tasklist', '# hi').success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '--- a\n+++ b\n' }).success).toBe(true);
+    expect(parsePanelContent('table', { columns: ['a'], rows: [['1']] }).success).toBe(true);
+  });
+});
+
+describe('constants', () => {
+  it('falls back to defaults for missing or bogus env', () => {
+    expect(augdeckPort({})).toBe(DEFAULT_PORT);
+    expect(augdeckPort({ AUGDECK_PORT: 'nope' })).toBe(DEFAULT_PORT);
+    expect(augdeckPort({ AUGDECK_PORT: '9001' })).toBe(9001);
+    expect(augdeckHome({ HOME: '/Users/dev' })).toBe('/Users/dev/.augdeck');
+    expect(augdeckHome({ AUGDECK_HOME: '/tmp/ck' })).toBe('/tmp/ck');
+  });
+});

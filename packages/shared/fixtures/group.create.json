@@ -1,0 +1,36 @@
+{
+  "dir": "c2s",
+  "t": "group.create",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.create",
+      "data": { "name": "release" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.create",
+      "data": { "name": "  Release  " }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.create",
+      "data": { "name": "   " }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.create",
+      "data": { "name": "01234567890123456789012345678901234567890" }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+title = "AugDeck"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "A WebSocket handshake nonce is public by design, not a credential."
+regexTarget = "line"
+regexes = ['''Sec-WebSocket-Key''']

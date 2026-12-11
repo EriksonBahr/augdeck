@@ -1,0 +1,286 @@
+/* C4 visual map, shared by the tab badge and the fleet sidebar (F07). The `[data-state]`
+   selector is what beats the placeholder dot `shell.css` styles for `.tab-state`. */
+
+.tab-state[data-state] {
+  width: auto;
+  height: auto;
+  min-width: 8px;
+  border-radius: 0;
+  background: none;
+  color: #8b949e;
+  font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+.tab-state[data-state='idle'] {
+  min-width: 0;
+}
+
+.tab-state[data-state='working'],
+.tab-state[data-state='starting'] {
+  color: #58a6ff;
+  animation: augdeck-blink 1.2s ease-in-out infinite;
+}
+
+.tab-state[data-state='starting'] {
+  animation-duration: 2.4s;
+}
+
+.tab-state[data-state='needs_you'] {
+  color: #d29922;
+  animation: augdeck-pulse 1s ease-in-out infinite;
+}
+
+.tab-state[data-state='parked'] {
+  color: #6e7681;
+}
+
+.tab-state[data-state='dead'] {
+  color: #f85149;
+}
+
+.tab-sublabel {
+  color: #6e7681;
+  font-size: 10px;
+}
+
+@keyframes augdeck-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes augdeck-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-state[data-state] {
+    animation: none;
+  }
+}
+
+/* Fleet sidebar */
+
+.fleet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+/* C6 2.2.0: a filtered fleet says which group it is showing and how to leave. */
+.fleet-scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1px solid #1f3350;
+  border-radius: 6px;
+  background: #0b1622;
+  font-size: 11px;
+}
+
+.fleet-scope-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleet-scope-clear {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  background: none;
+  color: #8b949e;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.fleet-scope-clear:hover {
+  color: #e6edf3;
+}
+
+.fleet-counts {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.fleet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+.fleet-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fleet-row:hover {
+  background: #161b22;
+}
+
+.fleet-row[data-active='true'] {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+.fleet-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.fleet-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleet-state {
+  margin-left: auto;
+  color: #8b949e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.fleet-ago {
+  color: #6e7681;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fleet-row[data-state='needs_you'] .fleet-state {
+  color: #d29922;
+}
+
+.fleet-row[data-state='dead'] .fleet-state {
+  color: #f85149;
+}
+
+.fleet-goal,
+.fleet-activity,
+.fleet-preview {
+  color: #8b949e;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleet-preview {
+  color: #6e7681;
+  font-style: italic;
+}
+
+/* C4 1.2.0: background work is additive to the state glyph, never a replacement for it. */
+.tab-bg {
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: #1f6feb;
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.fleet-background {
+  color: #58a6ff;
+  font-size: 11px;
+}
+
+/* Sessions belong to a repository; several on one repository is the normal case here. */
+.fleet-group + .fleet-group {
+  margin-top: 10px;
+}
+
+.fleet-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding: 0 4px;
+  color: #8b949e;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.fleet-group-count {
+  padding: 0 5px;
+  border-radius: 7px;
+  background: #21262d;
+  font-size: 10px;
+}
+
+.fleet-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleet-actions {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 0.5rem 0.35rem;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+/* Reachable by keyboard even while invisible: focus-within is what makes the strip usable. */
+li:hover .fleet-actions,
+li:focus-within .fleet-actions,
+.fleet-actions:has(:focus-visible) {
+  opacity: 1;
+}
+
+.fleet-action {
+  background: none;
+  border: 1px solid var(--border, #3a3a3a);
+  border-radius: 3px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.72em;
+  padding: 0.05rem 0.4rem;
+}
+
+.fleet-keephot[aria-pressed='true'] {
+  opacity: 1;
+  border-color: var(--accent, #7aa2f7);
+}

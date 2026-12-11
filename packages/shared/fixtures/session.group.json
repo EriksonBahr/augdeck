@@ -1,0 +1,29 @@
+{
+  "dir": "c2s",
+  "t": "session.group",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.group",
+      "data": { "sid": "s_abc123", "gid": "g_abc123" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.group",
+      "data": { "sid": "s_abc123", "gid": null }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.group",
+      "data": { "sid": "s_abc123" }
+    }
+  ]
+}

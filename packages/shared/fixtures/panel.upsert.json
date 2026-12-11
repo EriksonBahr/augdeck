@@ -1,0 +1,122 @@
+{
+  "dir": "s2c",
+  "t": "panel.upsert",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 21,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "tasks",
+          "sid": "s_abc123",
+          "title": "Migration plan",
+          "kind": "tasklist",
+          "content": {
+            "tasks": [
+              {
+                "id": "t1",
+                "title": "Convert lockfile",
+                "status": "done"
+              },
+              {
+                "id": "t2",
+                "title": "Update CI",
+                "status": "doing",
+                "note": "cache key changes"
+              }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 22,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "arch",
+          "sid": "s_abc123",
+          "title": "Request flow",
+          "kind": "mermaid",
+          "content": "graph TD\n  A[UI] --> B[daemon]",
+          "placement": "context",
+          "pin": true,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 23,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "progress",
+          "sid": "s_abc123",
+          "title": "Backfill",
+          "kind": "progress",
+          "content": {
+            "label": "Fixing rows",
+            "current": 12,
+            "total": 20,
+            "unit": "rows",
+            "latest": "row 12 ok",
+            "state": "running"
+          },
+          "placement": "sidebar",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 21,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "tasks",
+          "sid": "s_abc123",
+          "title": "Migration plan",
+          "kind": "tasklist",
+          "content": "just a string",
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 24,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "progress",
+          "sid": "s_abc123",
+          "title": "Backfill",
+          "kind": "progress",
+          "content": {
+            "current": -3,
+            "total": 0
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    }
+  ]
+}

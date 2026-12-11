@@ -1,0 +1,36 @@
+{
+  "dir": "c2s",
+  "t": "feedback.resolve",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "feedback.resolve",
+      "data": { "id": "0f3a9c1d2b4e5f60", "outcome": "opened" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "feedback.resolve",
+      "data": { "id": "0f3a9c1d2b4e5f60", "outcome": "dismissed" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "feedback.resolve",
+      "data": { "id": "0f3a9c1d2b4e5f60", "outcome": "filed" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "feedback.resolve",
+      "data": { "outcome": "opened" }
+    }
+  ]
+}

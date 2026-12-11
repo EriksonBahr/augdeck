@@ -1,0 +1,68 @@
+{
+  "dir": "s2c",
+  "t": "session.history.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.history.ok",
+      "data": {
+        "sessions": [
+          {
+            "sid": "s_old001",
+            "name": "spike",
+            "cwd": "/Users/dev/spike",
+            "claudeSessionId": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f",
+            "state": "parked",
+            "gid": "g_abc123",
+            "needsYou": [],
+            "flags": { "unread": false, "compacting": false, "bgTasks": 0, "keepHot": false },
+            "createdAt": 1753000000000,
+            "lastEventAt": 1753100000000,
+            "lastActiveAt": 1753090000000,
+            "parkedAt": 1753100000000,
+            "archivedAt": 1753700000000
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 13,
+      "ts": 1754150400000,
+      "t": "session.history.ok",
+      "data": { "sessions": [] }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.history.ok",
+      "data": {}
+    },
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.history.ok",
+      "data": {
+        "sessions": [
+          {
+            "sid": "s_old001",
+            "name": "spike",
+            "cwd": "/Users/dev/spike",
+            "state": "parked",
+            "needsYou": [],
+            "flags": { "unread": false, "compacting": false, "bgTasks": 0, "keepHot": false },
+            "createdAt": 1753000000000,
+            "lastEventAt": 1753100000000,
+            "archivedAt": -1
+          }
+        ]
+      }
+    }
+  ]
+}

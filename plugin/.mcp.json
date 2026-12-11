@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "augdeck": {
+      "type": "http",
+      "url": "http://127.0.0.1:${AUGDECK_PORT:-7777}/mcp",
+      "headers": {
+        "x-augdeck-session": "${AUGDECK_SESSION}"
+      }
+    }
+  }
+}

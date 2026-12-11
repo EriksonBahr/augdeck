@@ -1,0 +1,141 @@
+{
+  "dir": "s2c",
+  "t": "hello",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 1,
+      "ts": 1754150400000,
+      "t": "hello",
+      "data": {
+        "serverVersion": "0.1.0",
+        "seq": 1,
+        "sessions": [],
+        "panels": [],
+        "layouts": [],
+        "keybindings": null,
+        "daemonId": "d_local1",
+        "hostName": "workstation"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 42,
+      "ts": 1754150400000,
+      "t": "hello",
+      "data": {
+        "serverVersion": "0.1.0",
+        "seq": 42,
+        "sessions": [
+          {
+            "sid": "s_abc123",
+            "name": "api",
+            "cwd": "/Users/dev/api",
+            "state": "idle",
+            "needsYou": [],
+            "flags": {
+              "unread": false,
+              "compacting": false,
+              "bgTasks": 0,
+              "keepHot": false
+            },
+            "createdAt": 1754150000000,
+            "lastEventAt": 1754150400000,
+            "gid": "g_abc123"
+          }
+        ],
+        "groups": [{ "gid": "g_abc123", "name": "release", "createdAt": 1754149000000 }],
+        "panels": [],
+        "layouts": [
+          {
+            "id": "workspace",
+            "json": {
+              "dockview": {
+                "grid": {}
+              },
+              "ui": {
+                "sidebar": true,
+                "context": true,
+                "zen": false
+              }
+            }
+          }
+        ],
+        "keybindings": {
+          "leader": "ctrl+space",
+          "bindings": {
+            "session.next": "ctrl+n"
+          }
+        },
+        "feedback": [
+          {
+            "id": "0f3a9c1d2b4e5f60",
+            "kind": "missing_component",
+            "summary": "no circular gauge component for a percentage",
+            "createdAt": 1754150400000,
+            "issueUrl": "https://github.com/EriksonBahr/augdeck/issues/new?title=%5Bmissing_component%5D%20no%20circular%20gauge&body=Report%20id%3A%200f3a9c1d2b4e5f60",
+            "searchUrl": "https://github.com/EriksonBahr/augdeck/issues?q=is%3Aissue%200f3a9c1d2b4e5f60"
+          }
+        ],
+        "daemonId": "d_local1",
+        "hostName": "workstation"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 1,
+      "ts": 1754150400000,
+      "t": "hello",
+      "data": {
+        "seq": 1,
+        "sessions": [],
+        "panels": [],
+        "layouts": [],
+        "keybindings": null
+      }
+    },
+    {
+      "v": 1,
+      "seq": 1,
+      "ts": 1754150400000,
+      "t": "hello",
+      "data": {
+        "serverVersion": "0.1.0",
+        "seq": 1,
+        "sessions": [],
+        "panels": [],
+        "layouts": [],
+        "keybindings": null,
+        "hostName": "workstation"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 1,
+      "ts": 1754150400000,
+      "t": "hello",
+      "data": {
+        "serverVersion": "0.1.0",
+        "seq": 1,
+        "sessions": [],
+        "panels": [],
+        "layouts": [],
+        "keybindings": null,
+        "feedback": [
+          {
+            "id": "0f3a9c1d2b4e5f60",
+            "kind": "bug",
+            "summary": "a link that is not an issue form",
+            "createdAt": 1754150400000,
+            "issueUrl": "https://example.com/issues/new?title=x",
+            "searchUrl": "https://github.com/EriksonBahr/augdeck/issues?q=is%3Aissue%200f3a9c1d2b4e5f60"
+          }
+        ],
+        "daemonId": "d_local1",
+        "hostName": "workstation"
+      }
+    }
+  ]
+}
