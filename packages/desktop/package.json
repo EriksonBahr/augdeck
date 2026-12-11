@@ -21,7 +21,7 @@
     "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.11",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
     "typescript": "^7.0.2",
