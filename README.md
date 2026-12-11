@@ -8,14 +8,19 @@ one of them needs you.
 AugDeck uses the Claude Code you already have, with your own login and subscription. It does not
 proxy, replace or re-implement the model.
 
+![Asking Claude Code for an interactive checkout wireframe: it builds a live panel next to the terminal, and the clicks between mobile, desktop and the three steps happen in the panel](docs/assets/augdeck-app-panel.gif)
+
+Asking for an interactive wireframe. The agent builds it as a live panel, and clicking through it
+costs no round trip to the model. The wait is sped up.
+
 ![A session in AugDeck: the fleet on the left, the Claude Code terminal in the middle, and a flow diagram the agent drew on the right](docs/assets/augdeck-diagram.png)
 
 The same session, with the task list the agent kept while it worked:
 
 ![The context dock showing the agent's task list, every step done](docs/assets/augdeck-tasks.png)
 
-> **Status: pre-1.0.** Validated end to end on macOS. Windows and Linux builds exist and are not
-> yet validated. Installers are unsigned for now.
+> **Status: pre-1.0.** Validated on macOS and Windows. The Linux build exists and is not yet
+> validated. Installers are unsigned for now.
 
 ## What it does
 
