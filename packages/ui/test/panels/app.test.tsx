@@ -271,6 +271,19 @@ describe('app panel frame runtime', () => {
     expect(frame.posts).toContainEqual({ type: 'augdeck:reload' });
   });
 
+  it('keeps the view when the browser reports a ResizeObserver loop, and only then', () => {
+    const frame = runFrame(VIEW, { done: 1 });
+
+    window.dispatchEvent(
+      new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.' }),
+    );
+    expect(frame.root.querySelector('.augdeck-error')).toBeNull();
+    expect(frame.root.innerHTML).toContain('<b>1</b>');
+
+    window.dispatchEvent(new ErrorEvent('error', { message: 'Script error.' }));
+    expect(frame.root.querySelector('.augdeck-error')?.textContent).toContain('Script error.');
+  });
+
   it('recovers into a working render once the state stops breaking it', () => {
     const frame = runFrame(
       'augdeck.view(function (s) { if (s.done === undefined) throw new Error("no done"); ' +

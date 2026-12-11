@@ -98,7 +98,12 @@ export const APP_RUNTIME = `
     },
     resize: report
   };
-  addEventListener('error', function (event) { fail(event.error || event.message); });
+  // A ResizeObserver that could not deliver within one frame is reported as an error event that
+  // carries no exception. Nothing threw, so the view stays.
+  addEventListener('error', function (event) {
+    if (!event.error && /^ResizeObserver loop/.test(String(event.message))) return;
+    fail(event.error || event.message);
+  });
   // A hook re-render is scheduled on a promise, so a throw there surfaces as a rejection and
   // would otherwise leave the operator staring at the last good frame.
   addEventListener('unhandledrejection', function (event) { fail(event.reason); });

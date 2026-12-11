@@ -108,6 +108,11 @@ arrives as data. Write the view to tolerate state it does not know — a patch c
 carry a new field before a new view does — and keep it small: 64KB for the view,
 32KB for the state.
 
+The frame is as wide as its dock, often narrow, and as tall as your content.
+Lay out from the width, in CSS (`max-width`, `flex-wrap`, `aspect-ratio`). Never
+size from `100vh` or the frame's height, and never rescale in a `ResizeObserver`:
+a layout that reacts to its own height does not settle.
+
 Reach for `ui_app_upsert` over `html` when the thing changes, and for `progress`
 or `tasklist` over both when a typed kind already says it.
 
