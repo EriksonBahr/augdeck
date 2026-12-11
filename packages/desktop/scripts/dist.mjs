@@ -50,6 +50,8 @@ const config = {
   },
   win: { target: [{ target: 'nsis', arch: ['x64'] }] },
   linux: {
+    // The default comes from the scoped package name, which is not a valid file name.
+    executableName: 'augdeck',
     target: [
       { target: 'AppImage', arch: ['x64'] },
       { target: 'deb', arch: ['x64'] },
