@@ -47,8 +47,14 @@ How it compares with other tools, including where they are stronger:
 ### The desktop app
 
 Installers for macOS (Apple Silicon), Windows (x64) and Linux (x64) are attached to each
-[release](../../releases). Until the builds are signed, macOS and Windows warn on first launch and
-automatic updates are off.
+[release](../../releases). Until the builds are signed, macOS and Windows block or warn on first
+launch and automatic updates are off.
+
+| System | First launch of an unsigned build |
+|---|---|
+| macOS | Move the app to Applications, then `xattr -dr com.apple.quarantine /Applications/AugDeck.app`. Or try to open it once and allow it under System Settings → Privacy & Security → Open Anyway. |
+| Windows | SmartScreen: More info → Run anyway. |
+| Linux | `chmod +x AugDeck-*.AppImage`, or install the `.deb`. |
 
 ### From source
 

@@ -92,7 +92,7 @@ under review.
   declares but has no browser pane or editor.
 - **Maturity and community.** Vibe Kanban, Happy, opcode and Paradev each have well over 15,000 GitHub stars
   (2026-12-10). Switchboard, Nimbalyst and Claude Desktop ship installers for macOS, Windows and Linux. AugDeck is
-  pre-1.0 (0.6.1), validated end to end on macOS only, with an unsigned build.
+  pre-1.0 (0.7.0), validated end to end on macOS only, with an unsigned build.
 - **Usage analytics and checkpoints.** opcode tracks cost and tokens per model and project, and offers checkpoints with
   restore and fork. AugDeck shows neither.
 - **Native features need no extra install.** Agent view already does fleet state, peek-and-reply, notifications and

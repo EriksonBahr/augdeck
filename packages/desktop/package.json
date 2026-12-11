@@ -1,7 +1,7 @@
 {
   "name": "@augdeck/desktop",
   "productName": "AugDeck",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "AugDeck desktop app",
   "author": "AugDeck",
   "private": true,
