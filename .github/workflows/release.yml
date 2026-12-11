@@ -31,8 +31,8 @@ jobs:
       - run: pnpm -w typecheck
       - run: pnpm -w test
 
-  # The desktop installers (F34), one runner per OS. Unset secrets reach electron-builder as empty
-  # variables, which makes the build unsigned and turns its auto-update off.
+  # The desktop installers (F34), one runner per OS. An unset secret arrives as an empty variable;
+  # `dist.mjs` drops those, which makes the build unsigned and turns its auto-update off.
   desktop:
     needs: verify
     strategy:

@@ -10,6 +10,11 @@ import { signingConfigured, updatesSupported } from '../dist/app/policy.js';
 
 const desktop = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { version } = JSON.parse(readFileSync(join(desktop, '..', '..', 'package.json'), 'utf8'));
+// CI passes an unset secret as an empty variable, and electron-builder reads an empty CSC_LINK as
+// a certificate path.
+for (const [key, value] of Object.entries(process.env)) {
+  if (value === '' && /^(WIN_)?CSC_|^APPLE_/.test(key)) delete process.env[key];
+}
 const signed = signingConfigured(process.platform, process.env);
 const updates = updatesSupported(process.platform, signed);
 
@@ -27,7 +32,8 @@ const config = {
   directories: { output: 'dist/release', buildResources: 'build' },
   files: ['dist/app/**/*.js', 'package.json'],
   extraResources: [{ from: 'dist/stage/augdeck', to: 'augdeck' }],
-  extraMetadata: { version, augdeck: { updates } },
+  // The deb target refuses to build without a homepage.
+  extraMetadata: { version, homepage: 'https://github.com/EriksonBahr/augdeck', augdeck: { updates } },
   artifactName: '${productName}-${version}-${os}-${arch}.${ext}',
   npmRebuild: false,
   publish: { provider: 'github', owner: 'EriksonBahr', repo: 'augdeck' },

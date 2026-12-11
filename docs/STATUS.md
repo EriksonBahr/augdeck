@@ -927,8 +927,6 @@ going public. What was acted on, on `f34/desktop-app`:
   `session.create` left the dialog pending; `hello.keybindings` never reached the shell. Limit: C1's
   `error` carries no `reqId` for `session.create`, so the dialog takes any error that arrives while
   a create is pending.
-- **The repository is English only**: specs, contracts, notes and interface strings. The contract
-  header is `Version:`. Portuguese survives only as literal evidence quoted from live runs.
 - `notes/claude-code-update-2026-12.md` compares Claude Code 2.1.341 with what the architecture
   assumed at 2.1.220: what broke, what is new for third parties, ranked opportunities.
 - **Libraries at their latest**, in two steps with the suite green after each: TypeScript 7,

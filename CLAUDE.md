@@ -1,35 +1,53 @@
 # AugDeck
 
-Desktop app that runs many Claude Code sessions: the real `claude` TUI per tab, panels the agent draws over MCP, a fleet sidebar fed by hooks.
+A desktop app that runs many Claude Code sessions in one window: the real `claude` terminal per tab, panels the agent draws next to it, and a sidebar showing which sessions need you. What it does and how to install it: [README.md](README.md).
 
-## Map
+## Layout
 
-- `packages/shared` protocol and zod · `packages/daemon` `augdeckd` (PTY, SQLite, WS, MCP, hooks) · `packages/ui` React · `packages/desktop` Electron shell, parent of the daemon · `plugin/` Claude Code plugin · `gates/` browser gates.
-- `docs/02-CONVENTIONS.md` governs code. `docs/contracts/` is law; only the orchestrator edits it. Specs: `docs/features/`.
-- `docs/STATUS.md` is the state. Read its "Now" section before claiming anything.
-- Each directory's `CLAUDE.md` holds its local rules.
+| Path | What |
+|---|---|
+| `packages/shared` | Protocol types and zod schemas every package uses |
+| `packages/daemon` | `augdeckd`: PTYs, SQLite state, WebSocket bus, MCP server, hook ingest |
+| `packages/ui` | React interface: terminal tabs, panels, fleet sidebar |
+| `packages/desktop` | Electron shell; starts the daemon as its child process |
+| `plugin/` | Claude Code plugin loaded into every session: hooks, MCP wiring, skills |
+| `gates/` | Browser-driven acceptance gates |
+| `docs/` | Architecture, conventions, contracts, feature specs |
 
-## Product boundaries
+## Read before changing code
 
-- Stack: Electron + TypeScript. The app is the parent process; the daemon is its child.
-- Criteria, in order: performance, maintenance by agents working from specs, auto-update. KISS.
-- Installed as the desktop app, or run from source. No login service, no script updater.
-- Removed on purpose, not rebuilt unless the owner asks: spoken summary, panel actions, runners, test panel, commit gate, named layouts, git panel, resources panel, bottom dock, ask and activity feed.
-- `~/.cockpit` is read only as the fallback home (`LEGACY_HOME_DIR`); the word appears nowhere else.
+- [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md): how the pieces fit.
+- [docs/02-CONVENTIONS.md](docs/02-CONVENTIONS.md): code rules, stack and versions.
+- `docs/contracts/`: C1 wire protocol, C2 hooks, C3 MCP tools, C4 session state, C5 storage, C6 keys and layout.
+- `docs/features/`: one spec per feature, with its acceptance criteria.
+- [docs/STATUS.md](docs/STATUS.md): what is done and decided; its "Now" section is the current state.
+- [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+- A directory's own `CLAUDE.md` holds its local rules.
 
-## Working here
+## Commands
 
-- Node 22.17.1, pnpm 9. `pnpm -w build`, `pnpm -w typecheck`, `pnpm -w test` exit 0 before a commit.
-- Every run uses a temporary `AUGDECK_HOME` and a high `AUGDECK_PORT`. Never port 7777, never `~/.augdeck` or `~/.cockpit`.
+```bash
+pnpm i
+pnpm -w build && pnpm -w typecheck && pnpm -w test    # all three exit 0 before a commit
+pnpm dev                                              # daemon and UI with reload
+pnpm --filter @augdeck/desktop dev                    # the app from the working tree
+AUGDECK_HOME=/tmp/augdeck-dev AUGDECK_PORT=47000 pnpm dev    # beside an AugDeck already running
+```
+
+Node 22.17.1, pnpm 9.
+
+## Rules
+
+- A change in behaviour changes its contract first: edit `docs/contracts/`, bump the version in the header, add a changelog entry. A test pins those versions to the daemon's.
+- Run and test on a temporary `AUGDECK_HOME` and a high `AUGDECK_PORT`. Port 7777 and `~/.augdeck` belong to the AugDeck the developer is using.
 - Stop only processes you started, by pid.
 - Never drop a table or column: stop reading it and say so in C5.
-- A removed feature keeps its spec, with a one-line banner under the title.
-- No push, no history rewrite, no release without the owner's explicit OK.
+- A removed feature keeps its spec, with a one-line banner under the title. `docs/STATUS.md` lists what was removed and why; open an issue before bringing one back.
+- The stack is Electron and TypeScript end to end. Priorities, in order: performance, code an agent can maintain from the specs, automatic updates.
 
-## Language & style (non-negotiable)
+## Style
 
-- Code, identifiers, comments, commits: **English only**.
-- Comments: very terse and rare — only invariants/constraints the code cannot express. Describe how the code works NOW; never history ("was", "used to", "refactored from"), never the obvious, never notes to a reviewer.
+- Everything in the repository is English.
+- Comments are rare and terse: only an invariant or constraint the code cannot express. They describe how the code works now, never its history, never the obvious.
 - Docs and `CLAUDE.md` files: bullets and tables, no narrative.
-- Commits: conventional commits, terse subject (≤60 chars); body only when the diff can't speak for itself.
-- Prose to the user may be Portuguese; everything committed to the repo is English.
+- Commits: conventional commits, subject of 60 characters or fewer, a body only when the diff cannot speak for itself.
