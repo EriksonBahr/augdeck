@@ -33,21 +33,25 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite after the cut: 70 files, 917 passed, 1 skipped.
+- Suite: 70 files, 918 passed, 1 skipped.
 
 **Publication**
 
 - The public history starts at one signed commit of this tree.
 - Commits are SSH-signed and carry a GitHub noreply address.
-- `ci.yml` was green on the first push. `release.yml` has not run: no release exists yet.
+- `v0.7.0` is out as a pre-release, unsigned. `release.yml` was green on macOS, Windows and Linux;
+  the release carries the installers and the updater manifests for the three.
+- The macOS build from that run was started on a temporary home: it serves the interface and
+  refuses foreign origins. No session was opened in it.
+- `v0.7.0` predates the app panel fix for a ResizeObserver report; it ships in the next release.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
 
 - Human checks: Open at Login on an ad-hoc-signed build; the "Review on GitHub" click.
-- Release order agreed: publish; cut one unsigned release to prove `release.yml` on the three
-  systems; then macOS signing and notarization; then Windows. Signing is deferred: there is no
-  Apple Developer account yet, so auto-update stays off on macOS and Windows.
+- Next in the release order: macOS signing and notarization, then Windows. Signing is deferred:
+  there is no Apple Developer account yet, so auto-update stays off on macOS and Windows.
+- Never exercised: an automatic update end to end, and the `v0.7.0` installers on Windows and Linux.
 - Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
 - `--dangerously-skip-permissions` as the default.
