@@ -1,0 +1,55 @@
+{
+  "dir": "s2c",
+  "t": "feedback.upsert",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 14,
+      "ts": 1754150400000,
+      "t": "feedback.upsert",
+      "data": {
+        "item": {
+          "id": "0f3a9c1d2b4e5f60",
+          "kind": "missing_component",
+          "summary": "no circular gauge component for a percentage",
+          "createdAt": 1754150400000,
+          "issueUrl": "https://github.com/EriksonBahr/augdeck/issues/new?title=%5Bmissing_component%5D%20no%20circular%20gauge&body=Report%20id%3A%200f3a9c1d2b4e5f60",
+          "searchUrl": "https://github.com/EriksonBahr/augdeck/issues?q=is%3Aissue%200f3a9c1d2b4e5f60"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 14,
+      "ts": 1754150400000,
+      "t": "feedback.upsert",
+      "data": {
+        "item": {
+          "id": "0f3a9c1d2b4e5f60",
+          "kind": "bug",
+          "summary": "points somewhere else",
+          "createdAt": 1754150400000,
+          "issueUrl": "javascript:alert(1)",
+          "searchUrl": "https://github.com/EriksonBahr/augdeck/issues?q=is%3Aissue%200f3a9c1d2b4e5f60"
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 14,
+      "ts": 1754150400000,
+      "t": "feedback.upsert",
+      "data": {
+        "item": {
+          "id": "0f3a9c1d2b4e5f60",
+          "kind": "bug",
+          "summary": "no search link",
+          "createdAt": 1754150400000,
+          "issueUrl": "https://github.com/EriksonBahr/augdeck/issues/new?title=x&body=y"
+        }
+      }
+    }
+  ]
+}

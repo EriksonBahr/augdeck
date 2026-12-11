@@ -1,0 +1,146 @@
+{
+  "collapsed": {
+    "dockview": {
+      "grid": {
+        "root": {
+          "type": "branch",
+          "data": [
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "sidebar"
+                ],
+                "activeView": "sidebar",
+                "id": "2"
+              },
+              "size": 516,
+              "visible": false
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "central"
+                ],
+                "activeView": "central",
+                "id": "1"
+              },
+              "size": 1548
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "context"
+                ],
+                "activeView": "context",
+                "id": "3"
+              },
+              "size": 836,
+              "visible": false
+            }
+          ],
+          "size": 966
+        },
+        "width": 1548,
+        "height": 966,
+        "orientation": "HORIZONTAL"
+      },
+      "panels": {
+        "central": {
+          "id": "central",
+          "contentComponent": "central",
+          "title": "Terminal"
+        },
+        "sidebar": {
+          "id": "sidebar",
+          "contentComponent": "sidebar",
+          "title": "Fleet"
+        },
+        "context": {
+          "id": "context",
+          "contentComponent": "context",
+          "title": "Context"
+        }
+      },
+      "activeGroup": "1"
+    },
+    "ui": {
+      "sidebar": false,
+      "context": false,
+      "zen": false
+    }
+  },
+  "expanded": {
+    "dockview": {
+      "grid": {
+        "root": {
+          "type": "branch",
+          "data": [
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "sidebar"
+                ],
+                "activeView": "sidebar",
+                "id": "2"
+              },
+              "size": 280
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "central"
+                ],
+                "activeView": "central",
+                "id": "1"
+              },
+              "size": 888
+            },
+            {
+              "type": "leaf",
+              "data": {
+                "views": [
+                  "context"
+                ],
+                "activeView": "context",
+                "id": "3"
+              },
+              "size": 380
+            }
+          ],
+          "size": 966
+        },
+        "width": 1548,
+        "height": 966,
+        "orientation": "HORIZONTAL"
+      },
+      "panels": {
+        "central": {
+          "id": "central",
+          "contentComponent": "central",
+          "title": "Terminal"
+        },
+        "sidebar": {
+          "id": "sidebar",
+          "contentComponent": "sidebar",
+          "title": "Fleet"
+        },
+        "context": {
+          "id": "context",
+          "contentComponent": "context",
+          "title": "Context"
+        }
+      },
+      "activeGroup": "1"
+    },
+    "ui": {
+      "sidebar": true,
+      "context": true,
+      "zen": false
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "dir": "c2s",
+  "t": "group.rename",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.rename",
+      "data": { "gid": "g_abc123", "name": "release 1.4" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.rename",
+      "data": { "gid": "", "name": "release" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "group.rename",
+      "data": { "gid": "g_abc123" }
+    }
+  ]
+}

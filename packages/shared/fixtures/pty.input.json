@@ -1,0 +1,22 @@
+{
+  "dir": "c2s",
+  "t": "pty.input",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "pty.input",
+      "data": { "sid": "s_abc123", "dataB64": "ZWNobyBoaQ0=" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "pty.input",
+      "data": { "sid": "s_abc123", "dataB64": 12345 }
+    }
+  ]
+}

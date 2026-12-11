@@ -1,0 +1,68 @@
+{
+  "dir": "s2c",
+  "t": "session.upsert",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 7,
+      "ts": 1754150400000,
+      "t": "session.upsert",
+      "data": {
+        "session": {
+          "sid": "s_abc123",
+          "name": "api",
+          "cwd": "/Users/dev/api",
+          "claudeSessionId": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f",
+          "state": "needs_you",
+          "needsYou": ["permission"],
+          "flags": { "unread": true, "compacting": false, "bgTasks": 1, "keepHot": false },
+          "goal": "migrate build to pnpm",
+          "activity": { "lastTool": "Bash", "lastMsgPreview": "running tests", "since": 1754150399000 },
+          "createdAt": 1754150000000,
+          "lastEventAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 8,
+      "ts": 1754150400000,
+      "t": "session.upsert",
+      "data": {
+        "session": {
+          "sid": "s_old001",
+          "name": "spike",
+          "cwd": "/Users/dev/spike",
+          "state": "parked",
+          "needsYou": [],
+          "flags": { "unread": false, "compacting": false, "bgTasks": 0, "keepHot": false },
+          "createdAt": 1753000000000,
+          "lastEventAt": 1753100000000,
+          "lastActiveAt": 1753090000000,
+          "parkedAt": 1753100000000,
+          "archivedAt": 1754150400000
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 7,
+      "ts": 1754150400000,
+      "t": "session.upsert",
+      "data": {
+        "session": {
+          "sid": "s_abc123",
+          "name": "api",
+          "cwd": "/Users/dev/api",
+          "state": "busy",
+          "needsYou": [],
+          "flags": { "unread": false, "compacting": false, "bgTasks": 0, "keepHot": false },
+          "createdAt": 1754150000000,
+          "lastEventAt": 1754150400000
+        }
+      }
+    }
+  ]
+}

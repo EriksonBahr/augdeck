@@ -1,0 +1,289 @@
+import { z } from 'zod';
+import { FEEDBACK_ISSUE_URL_MAX } from './constants.js';
+
+export const slugSchema = z
+  .string()
+  .min(1)
+  .max(64)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, 'must be a slug: alnum, dash, underscore');
+
+export const sidSchema = z.string().min(1).max(64);
+
+/** Session lifecycle (C4). */
+export const sessionStateSchema = z.enum([
+  'starting',
+  'working',
+  'needs_you',
+  'idle',
+  'parked',
+  'dead',
+]);
+export type SessionState = z.infer<typeof sessionStateSchema>;
+
+export const needsYouSourceSchema = z.enum(['permission', 'elicitation', 'idle_prompt']);
+export type NeedsYouSource = z.infer<typeof needsYouSourceSchema>;
+
+export const sessionFlagsSchema = z.object({
+  unread: z.boolean(),
+  compacting: z.boolean(),
+  bgTasks: z.number().int().nonnegative(),
+  keepHot: z.boolean(),
+});
+export type SessionFlags = z.infer<typeof sessionFlagsSchema>;
+
+export const sessionActivitySchema = z.object({
+  lastTool: z.string().optional(),
+  lastMsgPreview: z.string().max(140).optional(),
+  /** Set on `PreToolUse`, cleared when the tool returns: present means still in flight. */
+  toolStartedAt: z.number().int().nonnegative().optional(),
+  since: z.number().int().nonnegative(),
+});
+export type SessionActivity = z.infer<typeof sessionActivitySchema>;
+
+export const gidSchema = z.string().min(1).max(64);
+export const GROUP_NAME_MAX = 40;
+
+/** C4 2.2.0: a folder the operator names. No state machine -- every indicator derives from members. */
+export const groupSchema = z.object({
+  gid: gidSchema,
+  name: z.string().trim().min(1).max(GROUP_NAME_MAX),
+  createdAt: z.number().int().nonnegative(),
+});
+export type Group = z.infer<typeof groupSchema>;
+
+export const sessionSchema = z.object({
+  sid: sidSchema,
+  name: z.string().min(1),
+  cwd: z.string().min(1),
+  claudeSessionId: z.string().optional(),
+  state: sessionStateSchema,
+  /** C4 2.2.0: absent, or pointing at a group the daemon never sent, both mean loose. */
+  gid: gidSchema.optional(),
+  needsYou: z.array(needsYouSourceSchema),
+  flags: sessionFlagsSchema,
+  goal: z.string().max(120).optional(),
+  activity: sessionActivitySchema.optional(),
+  createdAt: z.number().int().nonnegative(),
+  lastEventAt: z.number().int().nonnegative(),
+  /**
+   * C4 2.3.0: last real work on the conversation. Opening, resuming, parking or a restart never
+   * moves it. Optional on the wire only so an older daemon still parses; absent reads as `lastEventAt`.
+   */
+  lastActiveAt: z.number().int().nonnegative().optional(),
+  parkedAt: z.number().int().nonnegative().optional(),
+  /** C4 2.3.0: present = in the history, out of every visible list. */
+  archivedAt: z.number().int().nonnegative().optional(),
+  /** C4 2.3.0: last return from the history; restarts the archive clock without faking activity. */
+  restoredAt: z.number().int().nonnegative().optional(),
+});
+export type Session = z.infer<typeof sessionSchema>;
+
+/** C4 2.3.0: what "last activity" means wherever a session is listed. */
+export function lastActiveAt(session: Session): number {
+  return session.lastActiveAt ?? session.lastEventAt;
+}
+
+export const panelKindSchema = z.enum([
+  'markdown',
+  'mermaid',
+  'diff',
+  'table',
+  'tasklist',
+  'progress',
+  'stack',
+  'other',
+  'html',
+  'app',
+]);
+export type PanelKind = z.infer<typeof panelKindSchema>;
+
+/**
+ * Kinds `ui_panel_upsert` accepts (C3 3.0.0). The live panel has its own tools, so `app` is not a
+ * value the model may send here — it stays on the wire and in the db, where the panel lives.
+ */
+export const toolPanelKindSchema = panelKindSchema.exclude(['app']);
+export type ToolPanelKind = z.infer<typeof toolPanelKindSchema>;
+
+export const panelPlacementSchema = z.enum(['context', 'sidebar']);
+export type PanelPlacement = z.infer<typeof panelPlacementSchema>;
+
+export const taskStatusSchema = z.enum(['todo', 'doing', 'done', 'blocked']);
+
+const tableContentSchema = z.object({
+  columns: z.array(z.string()),
+  rows: z.array(z.array(z.union([z.string(), z.number()]))),
+});
+
+const tasklistContentSchema = z.object({
+  tasks: z.array(
+    z.object({
+      id: z.string().min(1),
+      title: z.string().min(1),
+      status: taskStatusSchema,
+      note: z.string().optional(),
+    }),
+  ),
+});
+
+/**
+ * Quantitative progress as data, not as a drawing. The model sends numbers; the UI owns the
+ * bar and its animation, and a collapsed dock can derive "12/20" from it.
+ */
+const progressContentSchema = z.object({
+  label: z.string().max(80).optional(),
+  current: z.number().nonnegative(),
+  /** Absent = indeterminate: the UI pulses instead of filling. */
+  total: z.number().positive().optional(),
+  unit: z.string().max(20).optional(),
+  /** Last sample worth showing, e.g. "F(16) = 610". */
+  latest: z.string().max(120).optional(),
+  state: z.enum(['running', 'done', 'failed']).optional(),
+});
+
+/**
+ * Ladder of freedom, step 2 (C3 1.3.0). Extending a component means composing it inside a
+ * `stack` with narrative around it, NOT redrawing it: the embedded blocks stay typed, so the
+ * rail badge, the animation and any future auto-collect keep working.
+ *
+ * `diff` is out (too heavy to nest and not virtualised), `html` is out (it is step 3 and its own
+ * trust boundary — embedding it here would smuggle iframe freedom into step 2), and `stack` is
+ * out of itself (no recursion: nesting must stay bounded to stay predictable).
+ */
+export const componentSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('text'), md: z.string() }),
+  z.object({ type: z.literal('hint'), text: z.string().max(200) }),
+  z.object({ type: z.literal('divider') }),
+  z.object({ type: z.literal('progress') }).merge(progressContentSchema),
+  z.object({ type: z.literal('table') }).merge(tableContentSchema),
+  z.object({ type: z.literal('tasklist') }).merge(tasklistContentSchema),
+  z.object({ type: z.literal('mermaid'), src: z.string().min(1) }),
+]);
+export type Component = z.infer<typeof componentSchema>;
+
+/** Kinds a `stack` may embed; the rest keep their own panel. */
+export const EMBEDDABLE_KINDS = ['progress', 'table', 'tasklist', 'mermaid'] as const;
+
+export const feedbackIdSchema = z.string().min(1).max(64);
+
+/**
+ * C1 2.7.0: a C3 `ui_feedback` report still pending. `kind` stays a plain string so a kind added
+ * to C3 later cannot make an older viewer refuse the whole `hello`.
+ */
+export const feedbackItemSchema = z.object({
+  id: feedbackIdSchema,
+  kind: z.string().min(1).max(64),
+  summary: z.string().min(1).max(1000),
+  createdAt: z.number().int().nonnegative(),
+  issueUrl: z
+    .string()
+    .max(FEEDBACK_ISSUE_URL_MAX)
+    .regex(/^https:\/\/github\.com\/[^/?#]+\/[^/?#]+\/issues\/new\?/, 'must be a GitHub new-issue link'),
+  searchUrl: z
+    .string()
+    .max(2000)
+    .regex(/^https:\/\/github\.com\/[^/?#]+\/[^/?#]+\/issues\?/, 'must be a GitHub issue search'),
+});
+export type FeedbackItem = z.infer<typeof feedbackItemSchema>;
+
+/** Per-kind content shapes (C3). */
+/** A tree the generic renderer can still make readable; past this it is a file, not a panel. */
+export const OTHER_MAX_BYTES = 32 * 1024;
+
+/** C3 2.2.0 kind `app`: the view travels once, every update after it is a state patch. */
+export const APP_VIEW_MAX_BYTES = 64 * 1024;
+export const APP_STATE_MAX_BYTES = 32 * 1024;
+
+export const appStateSchema = z.record(z.string(), z.unknown());
+export type AppState = z.infer<typeof appStateSchema>;
+
+export const appViewSchema = z.string().min(1);
+
+/**
+ * C3 3.2.0: what a `augdeck.action` click does to the session that owns the panel. Default `off`
+ * -- the terminal belongs to the operator, and a panel written before this existed must not start
+ * typing into it.
+ */
+export const appOnActionSchema = z.enum(['off', 'prefill', 'ask']);
+export type AppOnAction = z.infer<typeof appOnActionSchema>;
+
+/** Rides inside `content_json` (C5 2.1.0 argument), so declaring it costs no migration. */
+const appContentSchema = z.object({
+  view: appViewSchema,
+  state: appStateSchema,
+  onAction: appOnActionSchema.optional(),
+});
+
+export const panelContentSchemas = {
+  markdown: z.string(),
+  mermaid: z.string(),
+  diff: z.union([
+    z.object({ unified: z.string() }),
+    z.object({ files: z.array(z.object({ path: z.string(), unified: z.string() })).min(1) }),
+  ]),
+  table: tableContentSchema,
+  tasklist: tasklistContentSchema,
+  progress: progressContentSchema,
+  stack: z.object({ items: z.array(componentSchema).min(1).max(20) }),
+  /**
+   * Escape hatch of last resort: free JSON the UI renders generically. Every use is a typed
+   * kind the augdeck does not have yet, so it auto-reports its shape (C3 1.5.0).
+   */
+  other: z
+    .object({ label: z.string().max(80).optional(), data: z.unknown() })
+    // Required, and not only for meaning: an optional `data` would make this arm match every
+    // object in the union, silently weakening validation for every other kind.
+    .refine((value) => value.data !== undefined, 'data is required')
+    .refine(
+      (value) => JSON.stringify(value.data ?? null).length <= OTHER_MAX_BYTES,
+      `data must serialise to at most ${OTHER_MAX_BYTES} bytes`,
+    ),
+  html: z.object({ html: z.string() }),
+  app: appContentSchema,
+} as const satisfies Record<PanelKind, z.ZodTypeAny>;
+
+export type PanelContent = {
+  [K in PanelKind]: z.infer<(typeof panelContentSchemas)[K]>;
+};
+
+export function parsePanelContent<K extends PanelKind>(
+  kind: K,
+  content: unknown,
+): z.ZodSafeParseResult<PanelContent[K]> {
+  return panelContentSchemas[kind].safeParse(content) as z.ZodSafeParseResult<PanelContent[K]>;
+}
+
+const panelBaseSchema = z.object({
+  panelId: slugSchema,
+  sid: sidSchema,
+  title: z.string().min(1).max(60),
+  kind: panelKindSchema,
+  content: z.unknown(),
+  placement: panelPlacementSchema,
+  pin: z.boolean(),
+  updatedAt: z.number().int().nonnegative(),
+});
+
+export type Panel = Omit<z.infer<typeof panelBaseSchema>, 'content'> & { content: unknown };
+
+/** `content` is validated against the schema its `kind` selects, then re-emitted as required. */
+export const panelSchema = panelBaseSchema
+  .superRefine((panel, ctx) => {
+    const result = parsePanelContent(panel.kind, panel.content);
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        ctx.addIssue({ ...issue, path: ['content', ...issue.path] });
+      }
+    }
+  })
+  .transform(
+    (panel): Panel => ({
+      panelId: panel.panelId,
+      sid: panel.sid,
+      title: panel.title,
+      kind: panel.kind,
+      content: panel.content,
+      placement: panel.placement,
+      pin: panel.pin,
+      updatedAt: panel.updatedAt,
+    }),
+  );

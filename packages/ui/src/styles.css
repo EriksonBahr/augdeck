@@ -1,0 +1,40 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --muted: #8b949e;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --err: #f85149;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.shell {
+  padding: 2rem;
+}
+
+.status::before {
+  content: '●';
+  margin-right: 0.5rem;
+}
+
+.status-open::before {
+  color: var(--ok);
+}
+.status-connecting::before {
+  color: var(--warn);
+}
+.status-closed::before {
+  color: var(--err);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

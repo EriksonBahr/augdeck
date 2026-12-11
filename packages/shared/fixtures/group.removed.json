@@ -1,0 +1,22 @@
+{
+  "dir": "s2c",
+  "t": "group.removed",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 11,
+      "ts": 1754150400000,
+      "t": "group.removed",
+      "data": { "gid": "g_abc123" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 11,
+      "ts": 1754150400000,
+      "t": "group.removed",
+      "data": { "gid": 42 }
+    }
+  ]
+}

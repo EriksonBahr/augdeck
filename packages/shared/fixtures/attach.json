@@ -1,0 +1,22 @@
+{
+  "dir": "c2s",
+  "t": "attach",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "attach",
+      "data": { "sid": "s_abc123", "cols": 120, "rows": 32 }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "attach",
+      "data": { "sid": "s_abc123", "cols": 0, "rows": 32 }
+    }
+  ]
+}

@@ -1,0 +1,661 @@
+.augdeck-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100vh;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.augdeck-shell[data-zen='true'] .tabstrip {
+  display: none;
+}
+
+/* TabStrip */
+
+.tabstrip {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px 4px 0;
+  background: #010409;
+  border-bottom: 1px solid #21262d;
+  overflow-x: auto;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #0d1117;
+  max-width: 240px;
+}
+
+.tab-active {
+  background: #161b22;
+  border-color: #30363d;
+}
+
+.tab-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.tab-index {
+  color: #6e7681;
+  font-size: 11px;
+}
+
+.tab-state {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6e7681;
+}
+
+.tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #58a6ff;
+}
+
+/* Group tab (C6 2.1.0): a folder, never a focus target. */
+
+.tab-group {
+  background: #0b1622;
+  border-color: #1f3350;
+}
+
+.tab-group[data-drop-target='true'] {
+  border-color: #58a6ff;
+  background: #12233a;
+}
+
+.tab[data-in-group='true'] {
+  margin-left: 12px;
+  border-left: 2px solid #1f3350;
+  border-radius: 0 6px 0 0;
+}
+
+.group-caret {
+  color: #6e7681;
+  font-size: 10px;
+}
+
+.group-total {
+  color: #8b949e;
+  font-size: 11px;
+}
+
+.group-needs {
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: #f85149;
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.group-working,
+.group-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.group-working {
+  background: #d29922;
+}
+
+.group-unread {
+  background: #58a6ff;
+}
+
+.tab-rename {
+  background: #0d1117;
+  color: inherit;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font: inherit;
+  width: 140px;
+}
+
+.tab-close,
+.tab-new {
+  background: none;
+  border: none;
+  color: #8b949e;
+  cursor: pointer;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+.tab-close:hover,
+.tab-new:hover {
+  color: #e6edf3;
+}
+
+/* Context menu (C6 2.2.0): fixed, above every dock, because the strip itself scrolls. */
+
+.context-menu {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  box-shadow: 0 8px 24px rgb(1 4 9 / 70%);
+}
+
+.context-menu-item {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.context-menu-item:hover,
+.context-menu-item:focus {
+  background: #1f6feb;
+  color: #fff;
+  outline: none;
+}
+
+/* Docks: every one is either a rail or an expanded panel, never absent (C6). */
+
+.workspace-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.dock-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 6px 2px;
+  border: 0;
+  background: #0d1117;
+  color: #6e7681;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.dock-rail:hover,
+.dock-rail:focus-visible {
+  color: #e6edf3;
+  background: #161b22;
+}
+
+.dock-rail[data-expanded='true'] {
+  color: #58a6ff;
+}
+
+.dock-rail-left,
+.dock-rail-right {
+  width: 26px;
+}
+
+.dock-rail-left .dock-rail-label,
+.dock-rail-right .dock-rail-label {
+  writing-mode: vertical-rl;
+}
+
+.dock-rail-left {
+  border-right: 1px solid #21262d;
+}
+
+.dock-rail-right {
+  border-left: 1px solid #21262d;
+  transform: rotate(180deg);
+}
+
+.dock-rail-badge {
+  min-width: 15px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: #1f6feb;
+  color: #fff;
+  font-size: 10px;
+  line-height: 15px;
+}
+
+/* Docks collapse through the rails. Closing would REMOVE the group -- and for `central` that
+   unmounts the TerminalHost, which C6 forbids. Specificity has to beat dockview's own rule. */
+.workspace-grid .dv-groupview .dv-tabs-and-actions-container .dv-default-tab-action {
+  display: none;
+}
+
+.workspace-grid {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-grid > * {
+  height: 100%;
+}
+
+/* Two classes so it beats `.pane` regardless of source order: the terminal is edge-to-edge. */
+.pane.pane-central {
+  padding: 0;
+  gap: 0;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.pane-empty,
+.pane-meta {
+  color: #8b949e;
+  margin: 0;
+}
+
+/* Taskbar */
+
+.taskbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #010409;
+  border-top: 1px solid #21262d;
+  padding: 0 6px;
+  min-height: 32px;
+}
+
+.taskbar[data-empty='true'] {
+  min-height: 0;
+  height: 0;
+  padding: 0;
+  border-top: none;
+  overflow: hidden;
+}
+
+/* Leader overlay */
+
+.leader-overlay {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 720px;
+  z-index: 20;
+}
+
+.leader-chord {
+  color: #58a6ff;
+  font-weight: 600;
+}
+
+.leader-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.leader-hints li {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+}
+
+.leader-hints kbd {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.leader-hints span {
+  color: #8b949e;
+}
+
+/* Overlays */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: rgba(1, 4, 9, 0.6);
+  z-index: 30;
+}
+
+.palette,
+.modal {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  width: min(560px, 92vw);
+  padding: 10px;
+}
+
+.palette [cmdk-input] {
+  width: 100%;
+  box-sizing: border-box;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.palette [cmdk-list] {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.palette [cmdk-group-heading] {
+  color: #6e7681;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 6px 4px 2px;
+}
+
+.palette [cmdk-item] {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.palette [cmdk-item][data-selected='true'] {
+  background: #21262d;
+}
+
+.palette-meta {
+  color: #6e7681;
+}
+
+.palette-name,
+.palette [cmdk-item] .palette-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-name {
+  flex: 1 1 auto;
+}
+
+.palette-age {
+  flex: none;
+  color: #8b949e;
+  font-variant-numeric: tabular-nums;
+}
+
+.palette-archived {
+  color: #d29922;
+}
+
+.history-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.history [cmdk-item] {
+  align-items: center;
+}
+
+.history-main,
+.history-dates {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.history-main {
+  flex: 1 1 auto;
+}
+
+.history-dates {
+  flex: none;
+  align-items: flex-end;
+  font-size: 12px;
+}
+
+.history-restore {
+  flex: none;
+  color: #6e7681;
+  font-size: 12px;
+  visibility: hidden;
+}
+
+.history [cmdk-item][data-selected='true'] .history-restore {
+  visibility: visible;
+}
+
+.palette.feedback {
+  width: min(780px, 94vw);
+}
+
+.feedback-note {
+  margin: 0 0 8px;
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.feedback-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.feedback-row:hover {
+  background: #21262d;
+}
+
+.feedback-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.feedback-main .palette-meta {
+  font-size: 12px;
+}
+
+.feedback-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.feedback-actions button {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.feedback-actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.status-feedback {
+  background: none;
+  border: none;
+  color: #d29922;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.modal h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+  color: #8b949e;
+}
+
+.modal input {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #e6edf3;
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.cwd-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cwd-field input {
+  width: 100%;
+}
+
+.cwd-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 2px 0 0;
+  padding: 3px;
+  max-height: 190px;
+  overflow-y: auto;
+  list-style: none;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgb(1 4 9 / 60%);
+}
+
+.cwd-suggestions li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cwd-suggestions li.active,
+.cwd-suggestions li:hover {
+  background: #21262d;
+}
+
+.cwd-name {
+  color: #e6edf3;
+}
+
+.cwd-path {
+  color: #6e7681;
+  font-size: 11px;
+  /* The tail of a path is what tells two worktrees apart. */
+  direction: rtl;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-error {
+  color: #f85149;
+  margin: 0 0 8px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-actions button {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.status-pill {
+  position: fixed;
+  right: 8px;
+  bottom: 6px;
+  color: #8b949e;
+  font-size: 11px;
+  z-index: 10;
+}

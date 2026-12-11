@@ -1,0 +1,25 @@
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.stack-hint {
+  margin: 0;
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.stack-divider {
+  border: none;
+  border-top: 1px solid #21262d;
+  margin: 2px 0;
+  width: 100%;
+}
+
+.stack-block[data-type='table'] {
+  max-height: 320px;
+  min-height: 0;
+  display: flex;
+}

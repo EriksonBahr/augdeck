@@ -1,0 +1,61 @@
+{
+  "dir": "c2s",
+  "t": "session.create",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "name": "api" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": {
+        "cwd": "/Users/dev/api",
+        "name": "imported",
+        "resume": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "gid": "g_abc123" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "groupName": "release" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "groupName": "  " }
+    }
+  ]
+}

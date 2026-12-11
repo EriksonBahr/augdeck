@@ -1,0 +1,39 @@
+{
+  "dir": "s2c",
+  "t": "group.upsert",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 9,
+      "ts": 1754150400000,
+      "t": "group.upsert",
+      "data": {
+        "group": { "gid": "g_abc123", "name": "release", "createdAt": 1754150000000 }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 9,
+      "ts": 1754150400000,
+      "t": "group.upsert",
+      "data": {
+        "group": { "gid": "g_abc123", "name": "release" }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 9,
+      "ts": 1754150400000,
+      "t": "group.upsert",
+      "data": {
+        "group": {
+          "gid": "g_abc123",
+          "name": "01234567890123456789012345678901234567890",
+          "createdAt": 1754150000000
+        }
+      }
+    }
+  ]
+}

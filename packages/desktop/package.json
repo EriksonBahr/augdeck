@@ -1,0 +1,30 @@
+{
+  "name": "@augdeck/desktop",
+  "productName": "AugDeck",
+  "version": "0.6.1",
+  "description": "AugDeck desktop app",
+  "author": "AugDeck",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/app/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "stage": "node scripts/stage.mjs",
+    "dev": "pnpm -w build && install-electron && node scripts/stage.mjs && electron .",
+    "dist": "pnpm -w build && install-electron && node scripts/stage.mjs && node scripts/dist.mjs"
+  },
+  "dependencies": {
+    "@augdeck/shared": "workspace:*",
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

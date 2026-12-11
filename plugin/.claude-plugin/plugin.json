@@ -1,0 +1,9 @@
+{
+  "name": "augdeck",
+  "description": "Mirrors a Claude Code session into the augdeck daemon: hook ingest and the augdeck MCP server.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "augdeck"
+  }
+}
