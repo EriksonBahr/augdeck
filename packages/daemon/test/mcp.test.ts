@@ -105,7 +105,7 @@ function text(result: Record<string, unknown>): string {
 describe('mcp server', () => {
   it('serves the C3 instructions verbatim and under 2KB', async () => {
     const contract = readFileSync(CONTRACT, 'utf8');
-    const open = contract.indexOf('```\n', contract.indexOf('## `instructions`'));
+    const open = contract.indexOf('```\n', contract.indexOf('## Server `instructions`'));
     const expected = contract.slice(open + 4, contract.indexOf('\n```', open + 4));
 
     expect(MCP_INSTRUCTIONS).toBe(expected);

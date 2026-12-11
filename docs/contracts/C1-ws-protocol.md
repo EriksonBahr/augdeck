@@ -96,7 +96,7 @@ any one of them corrupts data silently:
    daemons, two different `attach.ok` deliver the same id: the id→owner binding must be
    `(daemonId, streamId)`, otherwise PTY bytes from one machine show up in another's terminal.
 3. **`sid` is not unique across machines.** Every store, map or selector key is `(daemonId, sid)`.
-   The same goes for `cwd`: two PCs have `/home/u/projeto` and they are **not** the same directory.
+   The same goes for `cwd`: two PCs have `/home/u/project` and they are **not** the same directory.
 
 Client→server messages are routed to the originating daemon; `session.lookup` answers per daemon
 and can never cross machines.
@@ -248,7 +248,7 @@ Therefore the distinction is by **listener**, which is deterministic and does no
   asking for the cwd again is offering the operator the chance to get it wrong (`--resume` is scoped per
   project). The daemon reads the `cwd` field from the transcript itself — best-effort, with a fallback for the
   operator to type it, as decision 10 requires. The directory slug is **not** decoded: a repo
-  called `ai-augmente-dev-workspace` is indistinguishable from nested directories once it
+  called `my-app-web` is indistinguishable from nested directories once it
   becomes a slug.
 - 1.4.0 — `session.create.resume?`: import an existing Claude Code conversation into a
   tab. It is not process adoption (impossible: you cannot attach a PTY to an already running process) —

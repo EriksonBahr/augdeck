@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use when asked to cut, publish or document an AugDeck release - deciding the version, writing the notes, publishing the release so the workflow builds the desktop installers, then checking that an installer opens. Triggers - "cria uma release", "cut a release", "publica a versão", /release.
+description: Use when asked to cut, publish or document an AugDeck release - deciding the version, writing the notes, publishing the release so the workflow builds the desktop installers, then checking that an installer opens. Triggers - "create a release", "cut a release", "publish the version", /release.
 ---
 
 # Release

@@ -176,7 +176,7 @@ Besides `html` and `augdeck.*`, the host exposes preact's hooks as globals: `use
 `useEffect`, `useMemo`, `useRef`.
 
 **They only work inside a component**, never in the function passed to `augdeck.view` — it returns a
-tree, it is not a component, and a hook there breaks. The pattern is `html\`<${Secao} path=${p} />\``.
+tree, it is not a component, and a hook there breaks. The pattern is `html\`<${Section} path=${p} />\``.
 
 They exist because there are two kinds of state and mixing them up costs a full round trip through the model:
 what belongs **to the work** (the data) lives in `augdeck.state` and arrives via `ui_app_state`; what belongs

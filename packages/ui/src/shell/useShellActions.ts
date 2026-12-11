@@ -49,7 +49,7 @@ export function useShellActions(registry: ActionRegistry, controller: ShellContr
       {
         id: ACTION_IDS.sessionRecreate,
         title: 'Recreate tab (new claude, resume conversation)',
-        keywords: ['recreate', 'recriar', 'reload', 'plugin', 'restart', 'respawn'],
+        keywords: ['recreate', 'reload', 'plugin', 'restart', 'respawn'],
         run: () => c().recreate(),
       },
       { id: ACTION_IDS.sessionRename, title: 'Rename session', run: () => c().requestRename() },

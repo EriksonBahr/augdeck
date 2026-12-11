@@ -46,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('F14 aceite', () => {
+describe('F14 acceptance', () => {
   it('1 · hidden window + needs_you notifies, and the click focuses window and tab', () => {
     setWindowState({ hidden: true, focused: false });
     const focusSpy = vi.spyOn(globalThis, 'focus').mockImplementation(() => {});
@@ -216,12 +216,12 @@ describe('F14 sound', () => {
         sid: 's2',
         name: 'web',
         flags: { unread: true, compacting: false, bgTasks: 0, keepHot: false },
-        activity: { since: 1, lastMsgPreview: 'testes verdes' },
+        activity: { since: 1, lastMsgPreview: 'tests green' },
       }),
     });
     expect(shown).toHaveLength(2);
-    expect(shown[1]?.title).toBe('「web」 terminou');
-    expect(shown[1]?.body).toBe('testes verdes');
+    expect(shown[1]?.title).toBe('「web」 finished');
+    expect(shown[1]?.body).toBe('tests green');
     expect(audioLog.started).toBe(1);
 
     registry.run(NOTIFY_SOUND_ACTION);

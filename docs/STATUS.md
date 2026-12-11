@@ -48,7 +48,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Release order agreed: publish; cut one unsigned release to prove `release.yml` on the three
   systems; then macOS signing and notarization; then Windows. Signing is deferred: there is no
   Apple Developer account yet, so auto-update stays off on macOS and Windows.
-- Windows and Linux installers have never been built or opened.
+- Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
 - `--dangerously-skip-permissions` as the default.
 - Code comparator: `proposals/P04-code-comparator.md`, undecided. Its step 0: use Claude Code's
@@ -417,7 +417,7 @@ The doc arrived coherent; what the validation changed were the auth **mechanism*
    `127.0.0.1`, so today **every** peer is loopback. Mechanism adopted, with the same intent:
    a **separate listener**, which only exists with `auth.token` configured, serves only `/ws` (with
    `?token=`) and `/healthz`, and always answers 404 on `/mcp` and `/hooks`.
-2. **The fleet already groups by `cwd`**, and two PCs have `/home/u/projeto` without it being the same directory —
+2. **The fleet already groups by `cwd`**, and two PCs have `/home/u/project` without it being the same directory —
    grouping by path alone **silently merges sessions from different machines**. The key becomes
    `(daemonId, cwd)`, with the machine as the outer level. It became acceptance 9.
 
@@ -637,7 +637,7 @@ a second create with `"release"` reuses the same `gid`, a nonexistent `gid` retu
 sessions intact.
 
 **Verified in real Chrome** with the production build: closed `1▸release2` with `alpha` on `2`;
-open `1▾release2 / 2 beta / 3 gama / 4 alpha` — numbering follows the rendered rows.
+open `1▾release2 / 2 beta / 3 gamma / 4 alpha` — numbering follows the rendered rows.
 A member's `needs_you` shows up in the closed group's stats. And the `.xterm-screen` node has the
 same identity after two toggles: collapsing does not remount the terminal (C6).
 

@@ -23,7 +23,7 @@ export const DEFAULT_LEADER_BINDINGS: Readonly<Record<string, string>> = Object.
 });
 
 /**
- * Chords that fire without the leader (C6 "extras diretos"). Convenience only: every action
+ * Chords that fire without the leader (C6 "Direct extras"). Convenience only: every action
  * here is also reachable behind the leader, because a browser can keep a chord for itself —
  * `ctrl+t`/`meta+t` never reach a normal tab, and only pay off in a standalone window.
  */

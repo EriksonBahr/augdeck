@@ -13,7 +13,7 @@ An installable plugin that instruments any `claude` session spawned by augdeck: 
 - `plugin/`: manifest (name `augdeck`, version 0.1.0), `hooks/shim.sh` (exactly C2), `hooks/hooks.json` covering ALL events in the C2 table with a 5s timeout, `.mcp.json` (server `augdeck`, HTTP `http://127.0.0.1:${AUGDECK_PORT:-7777}/mcp`, header `x-augdeck-session: ${AUGDECK_SESSION}`), placeholder `skills/augdeck/SKILL.md` (F15 writes the real one), `README.md` (installation: `--plugin-dir` for dev).
   - If `${AUGDECK_SESSION}` expansion in headers does not work in the current version: implement the fallback `plugin/hooks/mcp-shim.mjs` (stdio→HTTP, reads env, forwards JSON-RPC) and use it in `.mcp.json`; document the choice.
 - **Daemon** (`hooks/ingest.ts`): route `POST /hooks/:event` → immediate 200 `{}` + in-memory queue (order per sid); the consumer validates the fields it uses (loose zod), correlates by the `x-augdeck-session` header, binds `claude_session_id` on `SessionStart` (source startup/resume/clear) and publishes on the bus: `activity` (C1) for tool/notification/subagent/task/compact + a typed internal event `hookEvent(sid, parsed)` that F07 will consume (internal `bus.handle` / EventEmitter — expose and document it).
-- Smoke script `scripts/smoke-hooks.sh`: brings up the daemon, runs `claude --plugin-dir plugin -p "diga oi"` with `AUGDECK_SESSION=test` and prints the events received.
+- Smoke script `scripts/smoke-hooks.sh`: brings up the daemon, runs `claude --plugin-dir plugin -p "say hi"` with `AUGDECK_SESSION=test` and prints the events received.
 
 ## Acceptance
 

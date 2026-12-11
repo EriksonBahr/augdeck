@@ -33,7 +33,7 @@ The cage does not loosen: hooks come from the preact bundle, not from `eval`.
 - `ui_app_upsert` gains `on_action`; persist it along with the panel (it fits in `content_json`, no
   migration — same argument as C5 2.1.0).
 - Daemon: on receiving `panel.action` from a panel with `on_action` other than `off`, write into the
-  PTY of the owning session — `composerText(linha)` for `prefill`, `linha + "\r"` for `ask`. The line
+  PTY of the owning session — `composerText(line)` for `prefill`, `line + "\r"` for `ask`. The line
   names panel, action and a short summary of the payload; **the full payload never goes to the terminal**.
 - Skill `augdeck-panels`: teach the pattern in a few lines — shape first, `pending`, hooks only
   inside a component, and when to declare `on_action`. Short: catalog and example, not a long rule.

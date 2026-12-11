@@ -73,7 +73,7 @@ function unreadEvent(sid: string, s: SessionSnapshot): NotifyEvent {
     sid,
     name: s.name,
     kind: 'unread',
-    title: `「${s.name}」 terminou`,
+    title: `「${s.name}」 finished`,
     body: truncate(s.preview, BODY_MAX),
   };
 }

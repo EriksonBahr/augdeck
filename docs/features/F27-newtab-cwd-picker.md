@@ -66,8 +66,8 @@ The `isDirectory()` filter is mandatory: without it, half the list is deleted wo
 ### Ranking
 
 `uses` = no. of transcripts in the dir; `lastUsedAt` = mtime of the newest. Ordering by **frecency**
-(`z` style: `uses × decay(idade)`), not by either one alone — measured: pure recency puts a
-scratchpad from yesterday above the main project; pure count puts `augmented-development-space`
+(`z` style: `uses × decay(age)`), not by either one alone — measured: pure recency puts a
+scratchpad from yesterday above the main project; pure count puts an old project
 (76 uses, 21 days) above the project in use that day (29 uses, today).
 
 On top of that ranking, merge with the **live sessions**: the cwd of every open tab always goes in (the active

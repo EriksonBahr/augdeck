@@ -1,4 +1,4 @@
-/** Verbatim from C3 "instructions do servidor"; drift is a contract violation (see mcp.test.ts). */
+/** Verbatim from C3 "Server instructions"; drift is a contract violation (see mcp.test.ts). */
 export const MCP_INSTRUCTIONS = `AugDeck renders UI around this terminal session. Use it to keep the human
 operator oriented.
 

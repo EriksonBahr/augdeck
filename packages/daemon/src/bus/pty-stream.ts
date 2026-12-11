@@ -31,7 +31,7 @@ function concat(chunks: Uint8Array[], total: number): Uint8Array {
 }
 
 /**
- * PTY fan-out (C1 §Regras de fluxo 1, 2 and 4): coalesces output per session, sends only to
+ * PTY fan-out (C1 §Flow rules 1, 2 and 4): coalesces output per session, sends only to
  * attached viewers and drops — never buffers — for clients that stopped draining.
  */
 export class PtyBroadcaster {

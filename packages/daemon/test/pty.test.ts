@@ -353,7 +353,7 @@ describe('OutputLog', () => {
   });
 });
 
-/** Aceite 5: manual run — `AUGDECK_PTY_BENCH=1 pnpm --filter @augdeck/daemon test`. */
+/** Acceptance 5: manual run — `AUGDECK_PTY_BENCH=1 pnpm --filter @augdeck/daemon test`. */
 describe.skipIf(!process.env['AUGDECK_PTY_BENCH'])('PtyManager load', () => {
   const SESSIONS = 10;
 

@@ -8,7 +8,7 @@ import { join } from 'node:path';
  * Best-effort by construction (decision 10: the transcript is never a hard dependency). It reads
  * one well-known field from the head of the file and gives up on anything unexpected; the caller
  * then asks the operator, exactly as before. The directory slug is NOT decoded: a repo named
- * `ai-augmente-dev-workspace` is indistinguishable from nested directories once slugged.
+ * `my-app-web` is indistinguishable from nested directories once slugged.
  */
 const HEAD_BYTES = 64 * 1024;
 

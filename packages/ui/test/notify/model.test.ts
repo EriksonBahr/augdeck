@@ -25,7 +25,7 @@ describe('snapshot', () => {
   });
 
   it('falls back to the message preview when nothing is pending', () => {
-    expect(snapshotOf([unread('s1', 'testes verdes')]).get('s1')?.reason).toBe('testes verdes');
+    expect(snapshotOf([unread('s1', 'tests green')]).get('s1')?.reason).toBe('tests green');
   });
 });
 
@@ -66,10 +66,10 @@ describe('diffEvents', () => {
 
   it('fires unread once, on the rising edge, with the message preview', () => {
     const before = snapshotOf([makeSession({ sid: 's1' })]);
-    const after = snapshotOf([unread('s1', 'testes verdes')]);
+    const after = snapshotOf([unread('s1', 'tests green')]);
     const events = diffEvents(before, after);
-    expect(events[0]?.title).toBe('「s1」 terminou');
-    expect(events[0]?.body).toBe('testes verdes');
+    expect(events[0]?.title).toBe('「s1」 finished');
+    expect(events[0]?.body).toBe('tests green');
     expect(diffEvents(after, after)).toEqual([]);
   });
 });

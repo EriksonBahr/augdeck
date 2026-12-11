@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-PROMPT="${1:-diga oi}"
+PROMPT="${1:-say hi}"
 SID="${AUGDECK_SESSION:-test}"
 
 # claude v1 shipped no plugin support; a stale binary earlier in PATH silently skips the hooks.

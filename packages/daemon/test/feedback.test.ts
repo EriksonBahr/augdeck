@@ -267,7 +267,7 @@ describe('origin', () => {
     for (const file of readdirSync(CONTRACTS_DIR)) {
       const contract = /^(C\d)-/.exec(file);
       if (contract === null) continue;
-      const version = /^Vers(?:ão|ion):\s*([\d.]+)/m.exec(readFileSync(join(CONTRACTS_DIR, file), 'utf8'));
+      const version = /^Version:\s*([\d.]+)/m.exec(readFileSync(join(CONTRACTS_DIR, file), 'utf8'));
       if (version !== null) onDisk[contract[1] as string] = version[1] as string;
     }
     expect(origin.contracts).toEqual(onDisk);
@@ -449,7 +449,7 @@ describe('acceptance 2: the link fits in the limit', () => {
   });
 
   it('holds with multi-byte text, cutting the details after the shape and never inside a character', () => {
-    const pool = ['漢', '字', '😀', '👨‍👩‍👧', '🇧🇷', 'é', ' ', 'ü'];
+    const pool = ['漢', '字', '😀', '👨‍👩‍👧', '🇯🇵', 'é', ' ', 'ü'];
     let details = '';
     for (let i = 0; details.length + (pool[i % pool.length] as string).length <= 2000; i += 1) {
       details += pool[i % pool.length];

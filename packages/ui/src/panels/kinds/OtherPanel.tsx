@@ -62,7 +62,7 @@ export function OtherPanel({ content }: PanelKindProps): JSX.Element {
       </dl>
       {rows.length > shown.length || open ? (
         <button type="button" className="other-more" onClick={() => setOpen(!open)}>
-          {open ? 'mostrar menos' : `mostrar ${rows.length - shown.length} restantes`}
+          {open ? 'show less' : `show ${rows.length - shown.length} remaining`}
         </button>
       ) : null}
     </div>

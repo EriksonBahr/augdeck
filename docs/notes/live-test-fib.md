@@ -4,7 +4,7 @@
 (hello → session.create → pty.input of the prompt → event observation), real daemon,
 `claude` 2.1.220 interactive with the plugin, cwd = repo root.
 
-Prompt (PT, mentions "augdeck" explicitly — see caveat):
+Prompt (mentions "augdeck" explicitly — see caveat):
 "Compute fibonacci iteratively for 20 iterations with a 1s sleep between each iteration
 (a bash one-liner will do), and keep visual tracking of the progress as a augdeck
 component while it runs."
@@ -38,11 +38,11 @@ component while it runs."
 
 Same prompt as round 1, new session. Result:
 
-- The skill loaded again (10.5s); `ui_status` in PT (mirrored the prompt's language).
+- The skill loaded again (10.5s).
 - **Used the typed `progress` kind on the first try** — the skill's new line took:
-  `{"label":"Fibonacci iterativo","current":0,"total":20,"unit":"iterações","state":"running"}`.
+  `{"label":"Iterative Fibonacci","current":0,"total":20,"unit":"iterations","state":"running"}`.
 - 9 upserts (0→4→8→10→12→16→18→20), ending with `state:"done"` and
-  `latest:"fib(20) = 4181 — concluído"`; Monitor for the background job, as in round 1.
+  `latest:"fib(20) = 4181 — completed"`; Monitor for the background job, as in round 1.
 - Tokens: ~45 tok/typed update vs ~200 for round 1's markdown — more updates (9 vs 5) for
   less than half the total cost, and with the terminal state signaled to the UI.
 

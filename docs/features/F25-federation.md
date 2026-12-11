@@ -52,7 +52,7 @@ The operator's real use case: 3 PCs with a daemon, 1 used actively and 2 running
     compared in constant time; absent or wrong closes the handshake without detailing the reason.
 - **Pool in the UI**: default local connection + one per remote; reconnection with backoff per remote, independent; remote offline = the group fades in the fleet (does not disappear), rehydrates via `hello` when it comes back.
 - **Fleet grouped by machine _on top of_ the grouping by cwd that already exists.** The fleet today groups
-  by `cwd` (`ui/src/fleet/groups.ts`), and two PCs have `/home/u/projeto` without it being the same place:
+  by `cwd` (`ui/src/fleet/groups.ts`), and two PCs have `/home/u/project` without it being the same place:
   grouping by path alone **silently merges sessions from different machines**. The group
   key becomes `(daemonId, cwd)`, with the machine as the outer level. Group header with name
   + aggregate of states (● if any session in the group needs you; counter of

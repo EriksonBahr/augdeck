@@ -34,7 +34,7 @@ describe('OtherPanel', () => {
     expect(screen.getByText('Coverage')).toBeTruthy();
     expect(screen.getAllByRole('definition')).toHaveLength(12);
 
-    fireEvent.click(screen.getByRole('button', { name: /restantes/ }));
+    fireEvent.click(screen.getByRole('button', { name: /remaining/ }));
     expect(screen.getAllByRole('definition')).toHaveLength(20);
   });
 

@@ -57,7 +57,7 @@ p.onData((d) => { if (first === null) first = performance.now(); bytes += typeof
 await new Promise((resolve) => p.onExit(resolve));
 await new Promise((r) => setTimeout(r, 400));
 const ms = performance.now() - t0;
-console.log(`recebido=${(bytes / 1048576).toFixed(2)}MB tempo=${ms.toFixed(0)}ms ttfb=${(first - t0).toFixed(1)}ms vazao=${(bytes / 1048576 / (ms / 1000)).toFixed(1)}MB/s`);
+console.log(`received=${(bytes / 1048576).toFixed(2)}MB time=${ms.toFixed(0)}ms ttfb=${(first - t0).toFixed(1)}ms throughput=${(bytes / 1048576 / (ms / 1000)).toFixed(1)}MB/s`);
 process.exit(0);
 ```
 
@@ -80,7 +80,7 @@ for (let i = 0; i < 3; i++) {
   await new Promise((r) => setTimeout(r, 20000));
   try { p.kill(); } catch {}
   const ms = (t) => (t === null ? 'n/a' : `${(t - t0).toFixed(0)}ms`);
-  console.log(`run${i + 1}: primeiro_byte=${ms(first)} tui_pintado=${ms(painted)} bytes=${bytes}`);
+  console.log(`run${i + 1}: first_byte=${ms(first)} tui_painted=${ms(painted)} bytes=${bytes}`);
 }
 process.exit(0);
 ```
