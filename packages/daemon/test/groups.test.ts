@@ -163,13 +163,14 @@ describe('F29 acceptance 1: the session is born inside the group', () => {
     const inbox = await client(booted.port);
     const from = inbox.messages.length;
 
-    inbox.send('session.create', { cwd: '/tmp/alpha', name: 'alpha', groupName: ' Release ' });
+    const alpha = makeHome();
+    inbox.send('session.create', { cwd: alpha, name: 'alpha', groupName: ' Release ' });
     await inbox.settle();
 
     const group = dataOf(since(inbox, from, 'group.upsert')[0] as ServerMessage, 'group.upsert').group;
     expect(group.name).toBe('Release');
     const session = booted.registry.list()[0];
-    expect(session).toMatchObject({ cwd: '/tmp/alpha', gid: group.gid });
+    expect(session).toMatchObject({ cwd: alpha, gid: group.gid });
   });
 
   it('puts the session in the picked gid and lets a second one join the same group', async () => {
@@ -177,19 +178,31 @@ describe('F29 acceptance 1: the session is born inside the group', () => {
     const inbox = await client(booted.port);
     const group = await createGroup(inbox, 'release');
 
-    inbox.send('session.create', { cwd: '/tmp/a', gid: group.gid });
+    const [a, b] = [makeHome(), makeHome()];
+    inbox.send('session.create', { cwd: a, gid: group.gid });
     await inbox.settle();
-    inbox.send('session.create', { cwd: '/tmp/b', gid: group.gid });
+    inbox.send('session.create', { cwd: b, gid: group.gid });
     await inbox.settle();
 
     const grouped = booted.registry.list().filter((s) => s.gid === group.gid);
-    expect(grouped.map((s) => s.cwd)).toEqual(['/tmp/a', '/tmp/b']);
+    expect(grouped.map((s) => s.cwd)).toEqual([a, b]);
+  });
+
+  it('creates no group for a session refused for its folder', async () => {
+    const booted = await boot(makeHome());
+    const inbox = await client(booted.port);
+    const from = inbox.messages.length;
+    inbox.send('session.create', { cwd: join(makeHome(), 'missing'), groupName: 'Release' });
+    await inbox.settle();
+    expect(since(inbox, from, 'error').map((m) => dataOf(m, 'error').code)).toEqual(['bad_cwd']);
+    expect(since(inbox, from, 'group.upsert')).toEqual([]);
+    expect(booted.registry.list()).toEqual([]);
   });
 
   it('leaves a create without group fields loose', async () => {
     const booted = await boot(makeHome());
     const inbox = await client(booted.port);
-    inbox.send('session.create', { cwd: '/tmp/loose' });
+    inbox.send('session.create', { cwd: makeHome() });
     await inbox.settle();
     expect(booted.registry.list().map((s) => s.gid)).toEqual([undefined]);
   });

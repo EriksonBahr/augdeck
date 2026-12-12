@@ -230,7 +230,7 @@ async function rig(
   manager.attach(ingest);
   closers.push(() => manager.close());
 
-  const created = registry.create({ cwd: '/tmp/repo', name: 'repo' });
+  const created = registry.create({ cwd: tmpdir(), name: 'repo' });
   const post = (event: string, body: Record<string, unknown> = {}): Promise<void> => {
     ingest.enqueue({ event, sid: created.sid, raw: JSON.stringify(body), receivedAt: Date.now() });
     return ingest.drained();

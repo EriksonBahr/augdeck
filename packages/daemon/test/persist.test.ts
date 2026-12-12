@@ -118,8 +118,8 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
   it('restores sessions, panels and the custom layout, then resumes lazily on attach', async () => {
     const home = makeHome();
     const first = await boot(home, { snapshotIntervalMs: 20 });
-    const alpha = first.registry.create({ cwd: '/tmp/alpha', name: 'alpha' });
-    const beta = first.registry.create({ cwd: '/tmp/beta', name: 'beta' });
+    const alpha = first.registry.create({ cwd: tmpdir(), name: 'alpha' });
+    const beta = first.registry.create({ cwd: tmpdir(), name: 'beta' });
     first.registry.patch(alpha.sid, {
       claudeSessionId: 'claude-alpha',
       state: 'working',
@@ -166,7 +166,7 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
       viewer.types().indexOf('session.upsert'),
     );
     expect(second.pty.spawned).toEqual([
-      { sid: alpha.sid, cwd: '/tmp/alpha', name: 'alpha', cols: 100, rows: 30, resume: 'claude-alpha' },
+      { sid: alpha.sid, cwd: tmpdir(), name: 'alpha', cols: 100, rows: 30, resume: 'claude-alpha' },
     ]);
     expect(second.registry.get(alpha.sid)?.state).toBe('starting');
     // The tab nobody focused is still cold.
@@ -176,7 +176,7 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
   it('does not treat a deliberate park as a session that failed to start', async () => {
     const home = makeHome();
     const booted = await boot(home);
-    const session = booted.registry.create({ cwd: '/tmp/parked', name: 'parked' });
+    const session = booted.registry.create({ cwd: tmpdir(), name: 'parked' });
     booted.registry.patch(session.sid, { state: 'starting' });
     booted.registry.patch(session.sid, {
       claudeSessionId: 'claude-parked',
@@ -199,7 +199,7 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
   it('warns in the terminal when there is no conversation to resume', async () => {
     const home = makeHome();
     const first = await boot(home);
-    const session = first.registry.create({ cwd: '/tmp/solo', name: 'solo' });
+    const session = first.registry.create({ cwd: tmpdir(), name: 'solo' });
     await first.crash();
 
     const second = await boot(home);
@@ -252,7 +252,7 @@ describe('F12 acceptance 5: write-through under a burst', () => {
   it('keeps the db consistent and the socket answering', async () => {
     const home = makeHome();
     const booted = await boot(home);
-    const session = booted.registry.create({ cwd: '/tmp/alpha', name: 'alpha' });
+    const session = booted.registry.create({ cwd: tmpdir(), name: 'alpha' });
     const viewer = await client(booted.port);
     await hello(viewer);
 
@@ -322,7 +322,7 @@ describe('write-through details', () => {
   it('archives the raw log and forgets the rows when a session is closed', async () => {
     const home = makeHome();
     const booted = await boot(home);
-    const session = booted.registry.create({ cwd: '/tmp/alpha', name: 'alpha' });
+    const session = booted.registry.create({ cwd: tmpdir(), name: 'alpha' });
     booted.bus.publish('panel.upsert', { panel: panelOf(session.sid, 'plan') });
 
     const paths = homePaths(home);
@@ -344,7 +344,7 @@ describe('write-through details', () => {
   it('reports the previous shutdown and snapshots on the graceful one', async () => {
     const home = makeHome();
     const first = await boot(home);
-    const session = first.registry.create({ cwd: '/tmp/alpha', name: 'alpha' });
+    const session = first.registry.create({ cwd: tmpdir(), name: 'alpha' });
     first.pty.setSnapshot(session.sid, 'LAST-SCREEN');
     first.persistence.close();
 

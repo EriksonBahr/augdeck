@@ -1,7 +1,8 @@
 import { clientDataSchemas, type ClientData, type Session } from '@augdeck/shared';
 import { claudeSessionToResume } from '../conversations/bindings.js';
+import { isDirectory } from '../conversations/resolve.js';
 import type { HookIngest } from '../hooks/index.js';
-import type { DaemonContext } from '../seams.js';
+import type { BusClient, DaemonContext } from '../seams.js';
 import { reduce, type StateEvent } from './reducer.js';
 
 /**
@@ -46,7 +47,7 @@ export class SessionStateManager {
       if (this.emitted.get(session.sid) !== session) this.pending.delete(session.sid);
     });
     this.handleAction('session.park', (sid) => this.park(sid));
-    this.handleAction('session.resume', (sid) => this.resume(sid));
+    this.handleAction('session.resume', (sid, client) => this.resume(sid, client));
     this.handleAction('session.kill', (sid) => this.kill(sid));
   }
 
@@ -71,9 +72,13 @@ export class SessionStateManager {
     this.ctx.log.info({ sid }, 'session parked');
   }
 
-  private resume(sid: string): void {
+  private resume(sid: string, client: BusClient): void {
     const session = this.ctx.registry.get(sid);
     if (!session || (session.state !== 'parked' && session.state !== 'dead')) return;
+    if (!isDirectory(session.cwd)) {
+      this.ctx.bus.sendTo(client, 'error', { code: 'cwd_missing', msg: `folder is gone: ${session.cwd}` });
+      return;
+    }
     this.apply(sid, { kind: 'action', action: 'resume', at: Date.now() });
     // A dead session keeps its pty entry so the last screen survives; spawn refuses a duplicate.
     this.ctx.pty.dispose(sid);
@@ -100,14 +105,14 @@ export class SessionStateManager {
     this.apply(sid, { kind: 'action', action: 'kill', at: Date.now() });
   }
 
-  private handleAction(t: ActionType, fn: (sid: string) => void): void {
-    this.ctx.bus.handle(t, (data) => {
+  private handleAction(t: ActionType, fn: (sid: string, client: BusClient) => void): void {
+    this.ctx.bus.handle(t, (data, client) => {
       const parsed = clientDataSchemas[t].safeParse(data);
       if (!parsed.success) {
         this.ctx.log.warn({ t, issues: parsed.error.issues }, 'discarding invalid session action');
         return;
       }
-      fn((parsed.data as ClientData[ActionType]).sid);
+      fn((parsed.data as ClientData[ActionType]).sid, client);
     });
   }
 

@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PtySpec } from '../src/seams.js';
 import { SessionRegistry } from '../src/state/registry.js';
@@ -78,7 +79,7 @@ describe('session.create over the wire', () => {
         seq: 0,
         ts: Date.now(),
         t: 'session.create',
-        data: { cwd: '/tmp/imported', name: 'imported', resume: 'conv-9' },
+        data: { cwd: tmpdir(), name: 'imported', resume: 'conv-9' },
       }),
     );
 

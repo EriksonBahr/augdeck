@@ -168,7 +168,7 @@ describe('resuming a tab whose binding has no transcript', () => {
   });
 
   function poisonedTab(at: string, state: 'dead' | 'parked'): string {
-    const sid = h.registry.create({ cwd: '/tmp/repo', name: 'repo' }).sid;
+    const sid = h.registry.create({ cwd: scratch, name: 'repo' }).sid;
     history(sid, at, 'real', 'ghost');
     h.registry.patch(sid, { claudeSessionId: 'ghost', state });
     // Parking disposes the PTY; that is what lets an attach resume lazily.
@@ -227,7 +227,7 @@ describe('resuming a tab that never took a turn', () => {
   });
 
   function untouchedTab(state: 'dead' | 'parked'): string {
-    const sid = h.registry.create({ cwd: '/tmp/repo', name: 'repo' }).sid;
+    const sid = h.registry.create({ cwd: scratch, name: 'repo' }).sid;
     h.registry.patch(sid, { claudeSessionId: 'untouched', state });
     if (state === 'parked') h.pty.dispose(sid);
     return sid;
@@ -241,7 +241,7 @@ describe('resuming a tab that never took a turn', () => {
     const viewer = await connect(h.port);
     viewer.send('session.resume', { sid });
     await viewer.waitFor((m) => m.t === 'session.upsert' && m.data.session.state === 'starting');
-    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: '/tmp/repo' });
+    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: scratch });
     expect(h.pty.spawned.at(-1)?.resume).toBeUndefined();
     await viewer.close();
     manager.close();
@@ -255,7 +255,7 @@ describe('resuming a tab that never took a turn', () => {
     const viewer = await connect(h.port);
     viewer.send('attach', { sid, cols: 80, rows: 24 });
     await viewer.waitForType('pty.snapshot');
-    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: '/tmp/repo' });
+    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: scratch });
     expect(h.pty.spawned.at(-1)?.resume).toBeUndefined();
     await viewer.close();
     persistence.close();

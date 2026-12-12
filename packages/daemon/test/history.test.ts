@@ -49,7 +49,7 @@ function session(overrides: Partial<Session> = {}): Session {
   return {
     sid: 's_old',
     name: 'old',
-    cwd: '/tmp/old',
+    cwd: tmpdir(),
     state: 'parked',
     needsYou: [],
     flags: { unread: false, compacting: false, bgTasks: 0, keepHot: false },
@@ -297,7 +297,7 @@ async function rig(
 
 /** A tab from long ago: born, bound to a conversation, foldered, then left alone. */
 function seedOld(r: Rig, overrides: Partial<Session> = {}): string {
-  const created = r.registry.create({ cwd: '/tmp/old', name: 'old' });
+  const created = r.registry.create({ cwd: tmpdir(), name: 'old' });
   r.registry.patch(created.sid, {
     state: 'idle',
     claudeSessionId: 'conversation-1',
@@ -427,7 +427,7 @@ describe('F33 history on the wire (C1 2.5.0)', () => {
   it('hello leaves archived sessions out and session.history brings them', async () => {
     const r = await rig(makeHome());
     const old = seedOld(r);
-    const fresh = r.registry.create({ cwd: '/tmp/fresh', name: 'fresh' });
+    const fresh = r.registry.create({ cwd: tmpdir(), name: 'fresh' });
     r.registry.patch(fresh.sid, { lastActiveAt: NOW, lastEventAt: NOW, state: 'idle' });
     await r.parking.archiver.tick();
 

@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.2.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
+Version: 3.2.1 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -27,13 +27,13 @@ Version: 3.2.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `detach` | `{ sid }` | — |
 | `pty.input` | `{ sid, dataB64 }` | — |
 | `pty.resize` | `{ sid, cols, rows }` | — (only the focused view sends; last-focus-wins) |
-| `session.create` | `{ cwd?, name?, resume?, gid?, groupName? }` | `session.upsert` (or `error`); `cwd` is only required without `resume`. Group: `gid` when the operator picked one from the list, `groupName` when they typed one; `gid` wins if both come, and `groupName` goes through the same idempotent create as `group.create` — the session is born inside, with no round trip (F29) |
+| `session.create` | `{ cwd?, name?, resume?, gid?, groupName? }` | `session.upsert` (or `error`); `cwd` is only required without `resume`; `error bad_cwd` for a `cwd` that is not an existing directory, and nothing is created. Group: `gid` when the operator picked one from the list, `groupName` when they typed one; `gid` wins if both come, and `groupName` goes through the same idempotent create as `group.create` — the session is born inside, with no round trip (F29) |
 | `session.lookup` | `{ resume, reqId }` | `session.lookup.ok { reqId, cwd \| null }` |
 | `cwd.recent` | `{ reqId, limit? }` (default 20, cap 50) | `cwd.recent.ok { reqId, items: { cwd, uses, lastUsedAt }[] }` (F27). Requested when the modal opens, **not** in `hello`: the data gets stale and `hello` comes back on every reconnection. Answers per daemon and never crosses machines (same note as `session.lookup` under F25) |
 | `session.close` | `{ sid }` | `session.removed` (kills the process, archives the tab) |
 | `session.rename` | `{ sid, name }` | `session.upsert` |
 | `session.focus` | `{ sid: string \| null }` | clears unread; sets the resize owner |
-| `session.park` / `session.resume` / `session.kill` | `{ sid }` | `session.upsert` |
+| `session.park` / `session.resume` / `session.kill` | `{ sid }` | `session.upsert`; `error cwd_missing` for a resume whose folder is gone, and the session stays as it was |
 | `session.keepHot` | `{ sid, keepHot: boolean }` | `session.upsert` |
 | `session.archive` | `{ sid }` | `session.upsert` with `archivedAt` (F33). A live process is parked first through the F13 path; only the C4 reducer can refuse. Unknown sid → `error unknown_session`; refused park → `error archive_refused` |
 | `session.restore` | `{ sid }` | `session.upsert` without `archivedAt` and with `restoredAt` (F33). Comes back as a sleeping tab (`parked`/`dead`); the resume stays lazy on the first `attach` |
@@ -192,6 +192,9 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 5. Reconnection: the client sends `hello.client{lastSeq}`; the daemon's event ring (in-memory, 5k) covers short gaps; otherwise a full snapshot solves it.
 
 ## Changelog
+
+- 3.2.1 — `error bad_cwd` on a `session.create` whose `cwd` is not an existing directory, and
+  `error cwd_missing` on a `session.resume` whose folder is gone; neither changes anything.
 
 - 3.2.0 — `review.save`, `review.send` and `review.send.ok` (F39): the operator's review of a
   diff panel, kept in the panel and sent to the session in one message.

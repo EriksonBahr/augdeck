@@ -9,6 +9,7 @@ import {
   type Session,
 } from '@augdeck/shared';
 import { claudeSessionToResume } from '../conversations/bindings.js';
+import { isDirectory } from '../conversations/resolve.js';
 import { checkpoint, createRepos, openDatabase, type Db, type Repos } from '../db/index.js';
 import type { BusClient, DaemonContext, Disposable } from '../seams.js';
 import { rehydrate, type BootReport } from './boot.js';
@@ -184,18 +185,21 @@ export class Persistence implements Disposable {
     const blocked = this.resumeBlocked.has(sid);
     // Only `session.restore` brings an archived session back; an attach from a stale viewer reads.
     const archived = session.archivedAt !== undefined;
+    const gone = !isDirectory(session.cwd);
     const banner = archived
       ? '\r\n\u001b[2m— augdeck: this session is archived; restore it to resume —\u001b[0m\r\n'
-      : blocked
-        ? '\r\n\u001b[31m— augdeck: this session failed to start; use resume to try again —\u001b[0m\r\n'
-        : session.claudeSessionId === undefined
-          ? '\r\n\u001b[33m— augdeck: no earlier conversation to resume; starting a new one —\u001b[0m\r\n'
-          : '\r\n\u001b[2m— augdeck: resuming this conversation —\u001b[0m\r\n';
+      : gone
+        ? '\r\n\u001b[31m— augdeck: this session\'s folder is gone; nothing was resumed —\u001b[0m\r\n'
+        : blocked
+          ? '\r\n\u001b[31m— augdeck: this session failed to start; use resume to try again —\u001b[0m\r\n'
+          : session.claudeSessionId === undefined
+            ? '\r\n\u001b[33m— augdeck: no earlier conversation to resume; starting a new one —\u001b[0m\r\n'
+            : '\r\n\u001b[2m— augdeck: resuming this conversation —\u001b[0m\r\n';
     this.ctx.bus.sendTo(client, 'pty.snapshot', {
       sid,
       snapshotB64: Buffer.from(frozen + banner, 'utf8').toString('base64'),
     });
-    if (blocked || archived) return;
+    if (blocked || archived || gone) return;
     this.resume(session, cols, rows);
   }
 

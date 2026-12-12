@@ -1,5 +1,7 @@
 import { Buffer } from 'node:buffer';
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -148,9 +150,35 @@ describe('fan-out and replay', () => {
 });
 
 describe('session handlers', () => {
+  const folders = mkdtempSync(join(tmpdir(), 'augdeck-bus-'));
+  const folder = (name: string): string => {
+    mkdirSync(join(folders, name), { recursive: true });
+    return join(folders, name);
+  };
+  afterAll(() => rmSync(folders, { recursive: true, force: true }));
+
+  it('refuses a cwd that is not an existing directory and creates nothing', async () => {
+    const file = join(folders, 'a-file');
+    writeFileSync(file, '');
+    const client = await connect(h.port);
+    const spawned = h.pty.spawned.length;
+    const sessions = h.registry.list().length;
+    for (const cwd of [join(folders, 'missing'), file]) {
+      const from = client.messages.length;
+      client.send('session.create', { cwd, name: 'nowhere' });
+      const error = await client.waitFor(
+        (m) => m.t === 'error' && client.messages.indexOf(m) >= from,
+      );
+      expect(error.t === 'error' && error.data.code).toBe('bad_cwd');
+    }
+    expect(h.registry.list()).toHaveLength(sessions);
+    expect(h.pty.spawned).toHaveLength(spawned);
+    await client.close();
+  });
+
   it('creates a session, spawns its pty and broadcasts the upsert', async () => {
     const client = await connect(h.port);
-    client.send('session.create', { cwd: '/tmp/api', name: 'api' });
+    client.send('session.create', { cwd: folder('api'), name: 'api' });
     const upsert = await client.waitFor((m) => m.t === 'session.upsert');
     if (upsert.t !== 'session.upsert') throw new Error('unexpected message');
     const { sid } = upsert.data.session;
@@ -173,7 +201,7 @@ describe('session handlers', () => {
   it('resolves the registry through the state seam when none is injected', async () => {
     const local = await startBus({ singletonRegistry: true });
     const client = await connect(local.port);
-    client.send('session.create', { cwd: '/tmp/seam' });
+    client.send('session.create', { cwd: folder('seam') });
     const upsert = await client.waitFor((m) => m.t === 'session.upsert');
     if (upsert.t !== 'session.upsert') throw new Error('unexpected message');
     expect(upsert.data.session.name).toBe('seam');

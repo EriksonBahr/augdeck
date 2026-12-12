@@ -1,4 +1,7 @@
 import { Buffer } from 'node:buffer';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ClientMessageType,
@@ -8,6 +11,7 @@ import type {
 } from '@augdeck/shared';
 import { createHookIngest, type HookIngest } from '../src/hooks/index.js';
 import { log } from '../src/log.js';
+import { Persistence } from '../src/persist/index.js';
 import { bindRegistryPty, createSessionRegistry, SessionStateManager } from '../src/state/index.js';
 import type {
   BusClient,
@@ -79,7 +83,7 @@ function harness(): Harness {
   const manager = new SessionStateManager(ctx);
   manager.attach(ingest);
 
-  const session = registry.create({ cwd: '/tmp/demo', name: 'demo' });
+  const session = registry.create({ cwd: tmpdir(), name: 'demo' });
   return {
     bus,
     pty,
@@ -233,7 +237,7 @@ describe('upsert budget', () => {
     const ingest = createHookIngest(ctx);
     const manager = new SessionStateManager(ctx);
     manager.attach(ingest);
-    const session = bus.registry.create({ cwd: '/tmp/demo' });
+    const session = bus.registry.create({ cwd: tmpdir() });
 
     const inbox = await connect(bus.port);
     inbox.send('hello.client', {});
@@ -311,5 +315,57 @@ describe('C1 actions', () => {
     h.bus.dispatch('session.park', {});
     h.bus.dispatch('session.kill', { sid: 'not_a_session' });
     expect(h.state().state).toBe('starting');
+  });
+});
+
+/** C1 3.2.1: a resume whose folder is gone answers `cwd_missing` and changes nothing. */
+describe('resuming a session whose folder is gone', () => {
+  it('answers cwd_missing on session.resume, with no spawn and no state change', async () => {
+    const h = await startBus();
+    const ctx: DaemonContext = { log, bus: h.bus, pty: h.pty, registry: h.registry, version: TEST_VERSION };
+    const manager = new SessionStateManager(ctx);
+    manager.attach(createHookIngest(ctx));
+    const folder = mkdtempSync(join(tmpdir(), 'augdeck-gone-'));
+    const sid = h.registry.create({ cwd: folder, name: 'gone' }).sid;
+    const viewer = await connect(h.port);
+    viewer.send('session.park', { sid });
+    await viewer.waitFor((m) => m.t === 'session.upsert' && m.data.session.state === 'parked');
+    rmSync(folder, { recursive: true, force: true });
+    const before = h.registry.get(sid);
+    const spawned = h.pty.spawned.length;
+
+    viewer.send('session.resume', { sid });
+    const error = await viewer.waitForType('error');
+    expect(error.t === 'error' && error.data.code).toBe('cwd_missing');
+    expect(h.registry.get(sid)).toBe(before);
+    expect(h.pty.spawned).toHaveLength(spawned);
+    await viewer.close();
+    manager.close();
+    await h.close();
+  });
+
+  it('does not resume it lazily on attach either', async () => {
+    const h = await startBus();
+    const ctx: DaemonContext = { log, bus: h.bus, pty: h.pty, registry: h.registry, version: TEST_VERSION };
+    const home = mkdtempSync(join(tmpdir(), 'augdeck-gone-home-'));
+    const persistence = new Persistence(ctx, home, { handleSignals: false });
+    persistence.start();
+    const folder = mkdtempSync(join(tmpdir(), 'augdeck-gone-'));
+    const sid = h.registry.create({ cwd: folder, name: 'gone' }).sid;
+    h.registry.patch(sid, { state: 'parked', claudeSessionId: 'c-1' });
+    h.pty.dispose(sid);
+    rmSync(folder, { recursive: true, force: true });
+    const before = h.registry.get(sid);
+    const spawned = h.pty.spawned.length;
+
+    const viewer = await connect(h.port);
+    viewer.send('attach', { sid, cols: 80, rows: 24 });
+    await viewer.waitForType('pty.snapshot');
+    expect(h.registry.get(sid)).toBe(before);
+    expect(h.pty.spawned).toHaveLength(spawned);
+    await viewer.close();
+    persistence.close();
+    await h.close();
+    rmSync(home, { recursive: true, force: true });
   });
 });

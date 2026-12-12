@@ -6,7 +6,7 @@ import type {
   ServerMessageType,
 } from '@augdeck/shared';
 import { listRecentCwds } from '../conversations/recent.js';
-import { resolveConversationCwd } from '../conversations/resolve.js';
+import { isDirectory, resolveConversationCwd } from '../conversations/resolve.js';
 import { log } from '../log.js';
 import type { BusClient, GroupResolver, PtyLike, SessionRegistryLike } from '../seams.js';
 import type { PtyBroadcaster } from './pty-stream.js';
@@ -94,6 +94,10 @@ export function registerRuntimeHandlers(host: HandlerHost, ctx: RuntimeContext):
         code: 'cwd_unknown',
         msg: 'this machine has no record of that conversation; give a cwd',
       });
+      return;
+    }
+    if (!isDirectory(resolved)) {
+      ctx.sendTo(client, 'error', { code: 'bad_cwd', msg: `not an existing directory: ${resolved}` });
       return;
     }
     // Resolved before the session exists (F29): a group applied afterwards would need the
