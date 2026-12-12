@@ -30,6 +30,9 @@ The same session, with the task list the agent kept while it worked:
 - **Panels the agent declares.** Through an MCP server that every session gets automatically,
   Claude can put a Mermaid diagram, a table, a diff, a progress bar, a task list or a small
   sandboxed HTML app next to its terminal — and update it as it works.
+- **Review next to the terminal.** One key shows the session folder's git diff as a summary you
+  open file by file. Claude's findings sit under the lines, you add your own, and one button
+  sends them all back to the session. Any panel opens over the whole window and zooms.
 - **Fleet state without spending tokens.** A sidebar shows which sessions are working, which are
   waiting for you and which have unread output. It is driven by Claude Code hooks, not by asking
   the model.

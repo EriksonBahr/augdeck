@@ -3,7 +3,7 @@
 Updated on every merge/gate. Source of truth about what is done, what was decided and
 which contract deviations were approved.
 
-## Now (2026-12-11)
+## Now (2026-12-12)
 
 Work happens on `main`. Sections further down that describe a removed feature are history.
 
@@ -33,7 +33,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 70 files, 918 passed, 1 skipped.
+- Suite: 80 files, 1080 passed, 1 skipped.
 
 **End to end**
 
@@ -44,20 +44,17 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   was a `@generative` panel wider than a narrow dock (232 px in 212), as in the two runs before.
 - `@generative` over 8 runs: checklist 8/8, approval 8/8, wireframe 5/8, dashboard 5/8. Six misses
   were horizontal overflow near 212 px; one drew an `html` panel instead of a live one.
-- Bugs the scenarios found, all fixed; the four `@fixme` tags are gone:
-  1. A session parked while in view loses its scrollback (F13 acceptance 1). Fixed: a parked
-     session's dying output is not streamed.
-  2. A session resumed from the fleet while in view keeps a dead terminal until a tab switch.
-     Fixed: viewers outlive the process, and a resume waits for a park in flight.
-  3. Policy parking never fires after a turn: Claude Code's idle notification makes the session
-     `needs_you`, and C4 never parks that state. Fixed: it counts only while `working`.
-  4. A session that never took a turn comes back dead after a restart, a crash or a restore:
-     `--resume` is passed for a conversation that has no transcript. Fixed: it starts fresh.
-  5. Shutdown can hang while a page is connected; a second SIGTERM does not help. Fixed:
-     connections are cut, bounded at about 3 s.
-  6. Work in flight at shutdown is lost: an archive that finished after SIGTERM was not saved.
-     Fixed: accepted messages finish first, new ones are refused.
-  7. The daemon does not check that a session's folder exists. Fixed: `bad_cwd`, `cwd_missing`.
+- Seven bugs the scenarios found are fixed in `v0.8.0`; no `@fixme` is left:
+
+  | Bug | Fix |
+  |---|---|
+  | parked in view lost its scrollback | a parked session's dying output is not streamed |
+  | resumed in view kept a dead terminal | viewers outlive the process; a resume waits for a park in flight |
+  | policy never parked after a turn | the idle notification counts only while `working` (C4 3.0.1) |
+  | never-used session came back dead | no transcript: it starts fresh (C4 3.0.1) |
+  | shutdown hung with a page connected | connections are cut; bounded at about 3 s |
+  | work in flight lost at shutdown | accepted messages finish, new ones are refused (C1 3.2.1) |
+  | session folder not checked | `bad_cwd`, `cwd_missing` (C1 3.2.1) |
 
 **Publication**
 
@@ -88,6 +85,15 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - F22 was designed on the runner pool and needs a redesign before any work.
 - Design-review refactors: one owner for the session lifecycle; one `focusSession` and one send
   path in the UI.
+- Known limits of `v0.8.0`:
+  - text already in a session's composer is submitted with a review (F39);
+  - a narrow context dock scrolls the panel header to reach zoom and Expand (F41);
+  - a session resumed from the fleet starts at 120×32 until a resize or refocus;
+  - an attach that lands while a park is killing the process does not resume it; the next does.
+- `e2e/support/fixtures.ts` closes the page before stopping the daemon and `processes.ts` sends a
+  second SIGTERM: workarounds for the shutdown hang, no longer needed.
+- `pnpm e2e --headed` lays panels out at twice their box on a Retina display; headless is right.
+- No line-coverage measurement is configured.
 
 ## Features
 
