@@ -1,6 +1,6 @@
 import { expect, type Locator } from '@playwright/test';
 import type { DataTable } from 'playwright-bdd';
-import { LOOK_WINDOW_MS, TURN_MS } from '../support/app.js';
+import { LOOK_WINDOW_MS, TURN_MS, type App } from '../support/app.js';
 import { Then, When } from '../support/fixtures.js';
 import { COUNTER_VIEW, DETAILS_VIEW, HOOK_MISUSE_VIEW, SELF_SIZING_VIEW, prompts } from '../support/prompts.js';
 
@@ -211,6 +211,99 @@ When('I double-click the diagram', async ({ app }) => {
   const box = await viewport(app).boundingBox();
   if (box === null) throw new Error('no diagram on screen');
   await app.page.mouse.dblclick(box.x + box.width / 2, box.y + Math.min(box.height / 2, 20));
+});
+
+/* -------------------------------- panel zoom ----------------------------- */
+
+interface Drawn {
+  text: string;
+  height: number;
+  level: number;
+  header: number;
+}
+
+type PanelApp = Pick<
+  App,
+  'showPanel' | 'panelHost' | 'panelBody' | 'appFrame' | 'appFrameElement' | 'htmlFrame' | 'htmlFrameElement'
+>;
+
+function zoomGroup(app: PanelApp): Locator {
+  return app.panelHost().getByRole('group', { name: 'Panel zoom' });
+}
+
+async function zoomLevel(app: PanelApp): Promise<number> {
+  const text = (await zoomGroup(app).getByRole('button', { name: /^Reset zoom/ }).textContent()) ?? '';
+  return Number.parseInt(text, 10);
+}
+
+async function headerHeight(app: PanelApp): Promise<number> {
+  return (await app.panelHost().getByRole('tablist').boundingBox())?.height ?? 0;
+}
+
+/**
+ * Window pixels. A box read inside a frame is in the frame's own pixels, which the zoom scales:
+ * the frame element's drawn width over its own width is that scale.
+ */
+async function drawnHeight(app: PanelApp, panelId: string, text: string): Promise<number> {
+  const kind = await app.panelBody().getAttribute('data-kind');
+  if (kind !== 'app' && kind !== 'html') {
+    return (await app.panelBody().getByText(text, { exact: true }).boundingBox())?.height ?? 0;
+  }
+  const element = kind === 'app' ? app.appFrameElement(panelId) : app.htmlFrameElement(panelId);
+  const frame = kind === 'app' ? app.appFrame(panelId) : app.htmlFrame(panelId);
+  const own = await frame.getByText(text, { exact: true }).evaluate((el) => el.getBoundingClientRect().height);
+  const drawnWidth = (await element.boundingBox())?.width ?? 0;
+  const ownWidth = await element.evaluate((el) => (el as HTMLElement).offsetWidth);
+  return ownWidth > 0 ? own * (drawnWidth / ownWidth) : 0;
+}
+
+When(
+  'I remember how large {string} is drawn in the panel {string}',
+  async ({ app, world }, text: string, panelId: string) => {
+    await app.showPanel(panelId);
+    await expect.poll(() => drawnHeight(app, panelId, text), { timeout: TURN_MS }).toBeGreaterThan(0);
+    const drawn: Drawn = {
+      text,
+      height: await drawnHeight(app, panelId, text),
+      level: await zoomLevel(app),
+      header: await headerHeight(app),
+    };
+    world.marks.set(`drawn:${panelId}`, drawn);
+  },
+);
+
+When('I zoom the panel {string} in to {int}%', async ({ app }, panelId: string, percent: number) => {
+  await app.showPanel(panelId);
+  const zoomIn = zoomGroup(app).getByRole('button', { name: 'Zoom in' });
+  for (let level = await zoomLevel(app); level < percent; level = await zoomLevel(app)) {
+    await zoomIn.click();
+    await expect.poll(() => zoomLevel(app)).toBeGreaterThan(level);
+  }
+  expect(await zoomLevel(app)).toBe(percent);
+});
+
+When('I set the panel {string} back to 100% from its percentage', async ({ app }, panelId: string) => {
+  await app.showPanel(panelId);
+  await zoomGroup(app).getByRole('button', { name: /^Reset zoom/ }).click();
+  await expect.poll(() => zoomLevel(app)).toBe(100);
+});
+
+/** Within 15%: a fractional scale rounds line boxes, most of all inside a frame. */
+Then('{string} is drawn at {int}% in the panel {string}', async ({ app, world }, text: string, percent: number, panelId: string) => {
+  const before = world.mark<Drawn>(`drawn:${panelId}`);
+  expect(before.text).toBe(text);
+  await app.showPanel(panelId);
+  expect(await zoomLevel(app)).toBe(percent);
+  const want = before.height * (percent / before.level);
+  await expect
+    .poll(async () => Math.abs((await drawnHeight(app, panelId, text)) / want - 1))
+    .toBeLessThan(0.15);
+});
+
+Then('the header of the panel {string} is drawn as before', async ({ app, world }, panelId: string) => {
+  const before = world.mark<Drawn>(`drawn:${panelId}`);
+  await app.showPanel(panelId);
+  expect(Math.abs((await headerHeight(app)) - before.header)).toBeLessThanOrEqual(1);
 });
 
 /* ------------------------------- html panels ----------------------------- */

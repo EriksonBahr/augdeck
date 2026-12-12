@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.0 · C2 2.0.0 · C3 4.2.0 · C4 3.0.0 · C5 3.0.0 · C6 4.2.0.
+- Contracts: C1 3.2.0 · C2 2.0.0 · C3 4.2.0 · C4 3.0.0 · C5 3.0.0 · C6 4.3.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -71,8 +71,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Human checks: Open at Login on an ad-hoc-signed build; the "Review on GitHub" click.
 - Whether `@generative` stays in the default `pnpm e2e` (it fails about half the full runs), and the
   skill text for narrow docks. For bug 3 above, whether C4 lets an idle prompt be parked.
-- A diagram too large for the dock zooms and pans in its panel (F40); zoom inside a `stack` diagram
-  is undecided.
+- A diagram too large for the dock zooms and pans in its panel (F40); a `stack` panel zooms whole
+  (F41), zoom and pan inside its diagram is undecided.
 - Next in the release order: macOS signing and notarization, then Windows. Signing is deferred:
   there is no Apple Developer account yet, so auto-update stays off on macOS and Windows.
 - Never exercised: an automatic update end to end, and the `v0.7.0` installers on Windows and Linux.
@@ -127,6 +127,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F38 | expanded panel: any context panel over the window (C6 4.1.0) | 6 | **validated · merged** | — |
 | F39 | review comments on a diff panel, sent to the session (C1 3.2.0, C3 4.2.0, C6 4.2.0) | 6 | **validated · merged** | — |
 | F40 | diagram zoom and pan in a `mermaid` panel (C6 4.2.0) | 6 | **validated · merged** | — |
+| F41 | zoom for every panel but `mermaid` (C6 4.3.0) | 6 | **validated · merged**; a narrow dock scrolls the header | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 

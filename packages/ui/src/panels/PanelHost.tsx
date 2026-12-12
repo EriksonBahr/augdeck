@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { GIT_DIFF_PANEL_ID, type PanelPlacement } from '@augdeck/shared';
 import { useShellStore } from '../shell/shellStore';
 import { actions, panelKey, useAugDeckStore } from '../state';
@@ -8,10 +8,46 @@ import { PanelBody, titleBadge } from './kinds';
 import { visiblePanels } from './selectors';
 import { relativeTime, useNow } from './time';
 import { useVisibleSid } from './visible';
+import { stepZoom, usePanelZoom, ZOOM_DEFAULT } from './zoom';
 import './panels.css';
 
 export interface PanelHostProps {
   placement: PanelPlacement;
+}
+
+/** F41, C6 4.3.0: `−`, the percentage (back to 100%) and `+`. */
+function PanelZoom({ zoomKey }: { zoomKey: string }): JSX.Element {
+  const level = usePanelZoom((s) => s.levels.get(zoomKey) ?? ZOOM_DEFAULT);
+  const { step, reset } = usePanelZoom.getState();
+  return (
+    <span className="panel-zoom" role="group" aria-label="Panel zoom">
+      <button
+        type="button"
+        aria-label="Zoom out"
+        disabled={stepZoom(level, -1) === level}
+        onClick={() => step(zoomKey, -1)}
+      >
+        −
+      </button>
+      <button
+        type="button"
+        className="panel-zoom-level"
+        aria-label={`Reset zoom (${level}%)`}
+        title="Back to 100%"
+        onClick={() => reset(zoomKey)}
+      >
+        {level}%
+      </button>
+      <button
+        type="button"
+        aria-label="Zoom in"
+        disabled={stepZoom(level, 1) === level}
+        onClick={() => step(zoomKey, 1)}
+      >
+        +
+      </button>
+    </span>
+  );
 }
 
 /**
@@ -37,6 +73,8 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   );
   const active = visible.find((panel) => panelKey(panel.sid, panel.panelId) === selected) ?? visible[0];
   const activeKey = active === undefined ? null : panelKey(active.sid, active.panelId);
+  const zoomable = active !== undefined && active.kind !== 'mermaid';
+  const zoom = usePanelZoom((s) => (zoomable && activeKey !== null ? s.levels.get(activeKey) : undefined) ?? ZOOM_DEFAULT);
   const hostsExpand = placement === 'context';
   const expanded =
     hostsExpand &&
@@ -99,6 +137,7 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
       {expanded ? (
         <div className="panel-expanded-bar">
           <span className="panel-expanded-title">{active.title}</span>
+          {zoomable ? <PanelZoom zoomKey={activeKey} /> : null}
           <button
             ref={closeButton}
             type="button"
@@ -153,6 +192,7 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
           <span className="panel-meta" data-testid="panel-updated">
             {relativeTime(active.updatedAt, now)}
           </span>
+          {zoomable ? <PanelZoom zoomKey={activeKey} /> : null}
           {hostsExpand ? (
             <button
               type="button"
@@ -171,6 +211,7 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
         data-testid="panel-body"
         data-kind={active.kind}
         data-panel-id={active.panelId}
+        style={zoom === ZOOM_DEFAULT ? undefined : ({ zoom: zoom / 100, '--panel-zoom': zoom / 100 } as CSSProperties)}
       >
         <PanelBody key={activeKey} panel={active} expanded={expanded} />
       </div>

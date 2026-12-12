@@ -394,13 +394,14 @@
   cursor: default;
 }
 
-/* The bottom padding clears the status pill, fixed over the window's bottom 30px on the right. */
+/* The bottom padding clears the status pill, fixed over the window's bottom 30px on the right: in
+   window pixels, so it undoes the panel's zoom (F41). */
 .diff-review-bar {
   display: flex;
   align-items: center;
   gap: 10px;
   flex: 0 0 auto;
-  padding: 6px 4px 28px;
+  padding: 6px 4px calc(28px / var(--panel-zoom, 1));
   border-top: 1px solid #30363d;
 }
 

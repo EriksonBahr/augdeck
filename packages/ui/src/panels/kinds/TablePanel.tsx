@@ -28,8 +28,16 @@ function TableView({ data }: { data: PanelContent['table'] }): JSX.Element {
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(0);
 
+  // The dock, Expand and the panel's zoom (F41) all change the height in the table's own pixels.
   useEffect(() => {
-    setViewport(scrollRef.current?.clientHeight ?? 0);
+    const element = scrollRef.current;
+    if (element === null) return undefined;
+    const read = (): void => setViewport(element.clientHeight);
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(read);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
   const total = data.rows.length;
