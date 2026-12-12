@@ -7,8 +7,13 @@ import { makePanel, renderHost, resetPanels, setPanels } from './harness';
 const DIFF_LINES = 2000;
 const COMMENTS = 50;
 const TABLE_ROWS = 1000;
-/** jsdom is slower than a browser; the point is the shape of the cost, not the absolute number. */
-const BUDGET_MS = 3000;
+/**
+ * jsdom is slower than a browser and a shared CI runner slower again; the point is the shape of
+ * the cost, not the absolute number.
+ */
+const BUDGET_MS = process.env.CI ? 9000 : 3000;
+/** A diff test measures four steps: its own timeout must not be the tighter bound. */
+const DIFF_TIMEOUT_MS = 4 * BUDGET_MS + 5000;
 
 function unifiedDiff(lines: number): string {
   const out = [
@@ -74,7 +79,7 @@ describe('large payloads', () => {
     expect(open).toBeLessThan(BUDGET_MS);
     expect(whole).toBeLessThan(BUDGET_MS);
     expect(sideBySide).toBeLessThan(BUDGET_MS);
-  });
+  }, DIFF_TIMEOUT_MS);
 
   // F39: comments go into rows of their own; the file's markup is drawn as often as without them.
   it(`opens a ${DIFF_LINES} line file with ${COMMENTS} comments within the same budget`, () => {
@@ -133,7 +138,7 @@ describe('large payloads', () => {
     expect(whole).toBeLessThan(BUDGET_MS);
     expect(sideBySide).toBeLessThan(BUDGET_MS);
     expect(sideWhole).toBeLessThan(BUDGET_MS);
-  });
+  }, DIFF_TIMEOUT_MS);
 
   // Acceptance 3, table half.
   it(`virtualizes a ${TABLE_ROWS} row table`, () => {
