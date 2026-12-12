@@ -37,11 +37,11 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 
 **End to end**
 
-- `e2e/`: 50 Gherkin scenarios on Playwright + playwright-bdd, against the built daemon and UI, with
+- `e2e/`: 63 Gherkin scenarios on Playwright + playwright-bdd, against the built daemon and UI, with
   the real `claude`. Local only, never in CI. Strategy, tags and the impact table: `03-TESTING.md`.
 - `gates/` is gone; what `m4` checked of features that still exist is now scenarios.
-- Two full runs: 49 passed, 4 skipped (`@fixme`), 1 failed each time, about 12 minutes. The failure
-  was a `@generative` panel wider than a narrow dock, a different request each run.
+- Full run before `v0.8.0`: 66 passed, 1 failed, 16 minutes; `e2e:desktop` 2 passed. The failure
+  was a `@generative` panel wider than a narrow dock (232 px in 212), as in the two runs before.
 - `@generative` over 8 runs: checklist 8/8, approval 8/8, wireframe 5/8, dashboard 5/8. Six misses
   were horizontal overflow near 212 px; one drew an `html` panel instead of a live one.
 - Bugs the scenarios found, all fixed; the four `@fixme` tags are gone:
@@ -63,11 +63,11 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 
 - The public history starts at one signed commit of this tree.
 - Commits are SSH-signed and carry a GitHub noreply address.
-- `v0.7.0` is out as a pre-release, unsigned. `release.yml` was green on macOS, Windows and Linux;
-  the release carries the installers and the updater manifests for the three.
-- The macOS build from that run was started on a temporary home: it serves the interface and
-  refuses foreign origins. No session was opened in it.
-- `v0.7.0` predates the app panel fix for a ResizeObserver report; it ships in the next release.
+- `v0.8.0` is out as a pre-release, unsigned, after `v0.7.0`. `release.yml` was green on macOS,
+  Windows and Linux; the release carries the installers and the updater manifests for the three.
+- The macOS build from that run was started on a temporary home: it answers as 0.8.0, serves the
+  interface, and its daemon stopped in about 3 s with the window connected. No session was
+  opened in it.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
@@ -79,7 +79,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   (F41), zoom and pan inside its diagram is undecided.
 - Next in the release order: macOS signing and notarization, then Windows. Signing is deferred:
   there is no Apple Developer account yet, so auto-update stays off on macOS and Windows.
-- Never exercised: an automatic update end to end, and the `v0.7.0` installers on Windows and Linux.
+- Never exercised: an automatic update end to end, and the installers on Windows and Linux.
 - Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
 - `--dangerously-skip-permissions` as the default.
