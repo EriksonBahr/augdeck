@@ -259,4 +259,25 @@ describe('pty multiplex', () => {
     await viewer.close();
     await local.close();
   });
+
+  it('never streams what a parked session prints while it is killed', async () => {
+    const local = await startBus();
+    const session = local.registry.create({ cwd: '/tmp/parked', name: 'parked' });
+    const viewer = await connect(local.port);
+    viewer.send('attach', { sid: session.sid, cols: 80, rows: 24 });
+    await viewer.waitForType('attach.ok');
+    local.pty.emit(session.sid, Buffer.from('the conversation'));
+    await viewer.waitForFrames(1);
+
+    local.registry.patch(session.sid, { state: 'parked' });
+    local.pty.emit(session.sid, Buffer.from('\u001b[2J\u001b[3JResume this session with'));
+    await viewer.settle();
+    local.pty.exit(session.sid);
+    await viewer.settle();
+    const streamed = viewer.frames.map((frame) => Buffer.from(frame.payload).toString()).join('');
+    expect(streamed).toBe('the conversation');
+
+    await viewer.close();
+    await local.close();
+  });
 });

@@ -108,7 +108,7 @@ export class Bus implements AttachableBus {
       this.pty = binding.pty;
       if (!this.ptySubscribed) {
         this.ptySubscribed = true;
-        binding.pty.onData((sid, chunk) => this.broadcastPty(sid, chunk));
+        binding.pty.onData((sid, chunk) => this.forwardPty(sid, chunk));
         binding.pty.onExit((sid) => this.streams.dispose(sid));
       }
     }
@@ -233,6 +233,12 @@ export class Bus implements AttachableBus {
 
   private registry(): SessionRegistryLike | null {
     return this.registryOverride ?? currentSessionRegistry();
+  }
+
+  /** F13: a parked session's viewers keep its frozen screen, which the exit text would wipe. */
+  private forwardPty(sid: string, chunk: Uint8Array): void {
+    if (this.registry()?.get(sid)?.state === 'parked') return;
+    this.broadcastPty(sid, chunk);
   }
 
   private onConnection(socket: WebSocket): void {

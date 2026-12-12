@@ -3,9 +3,7 @@ Feature: Idle sessions give their memory back and resume where they were
   F13, F12, C4 eligibility, C5 config. A parked session has no process, keeps its tab and its
   scrollback, and picks its conversation back up when resumed.
 
-  @fixme
   Scenario: A session parked by hand keeps its conversation readable
-    Known bug: the tab in view when its session parks keeps only Claude Code's exit text ("Resume this session with …"); the scrollback search finds nothing of the conversation (F13 acceptance 1).
     Given AugDeck is running
     And a session "alpha" is ready in "alpha"
     When I tell "alpha" the secret word "heron"
