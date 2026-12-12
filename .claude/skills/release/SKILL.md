@@ -15,6 +15,7 @@ description: Use when asked to cut, publish or document an AugDeck release - dec
 - `git status` dirty, or `main` not pushed.
 - `pnpm -w build && pnpm -w typecheck && pnpm -w test` not green **on the tree being tagged**.
   Run them; do not trust a green from earlier in the session.
+- `pnpm e2e`, then `pnpm e2e:desktop`, not green on this machine with a logged-in `claude` (local only, never in CI: [docs/03-TESTING.md](../../../docs/03-TESTING.md)).
 - A wall-clock assertion in the diff: the workflow re-runs the suite on shared runners first, and a
   timing that fails there publishes the release with **no installers**.
 - A contract (`docs/contracts/C*.md`) bumped without its consumer: the version test in

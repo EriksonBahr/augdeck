@@ -1,0 +1,19 @@
+{
+  "name": "@augdeck/e2e",
+  "version": "0.7.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "e2e": "node scripts/run.mjs",
+    "check:tags": "node scripts/check-tags.mjs",
+    "typecheck": "node scripts/check-tags.mjs && tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@augdeck/shared": "workspace:*",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.20.8",
+    "playwright-bdd": "9.2.1",
+    "typescript": "^7.0.2"
+  }
+}

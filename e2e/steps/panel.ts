@@ -1,0 +1,291 @@
+import { expect, type Locator } from '@playwright/test';
+import type { DataTable } from 'playwright-bdd';
+import { LOOK_WINDOW_MS, TURN_MS } from '../support/app.js';
+import { Then, When } from '../support/fixtures.js';
+import { COUNTER_VIEW, HOOK_MISUSE_VIEW, SELF_SIZING_VIEW, prompts } from '../support/prompts.js';
+
+type DataTableLike = Pick<DataTable, 'hashes'>;
+
+interface Click {
+  panelId: string;
+  at: number;
+}
+
+/* ------------------------------ typed panels ----------------------------- */
+
+When(
+  'I ask {string} to show the task list {string} titled {string} with:',
+  async ({ app, world }, name: string, panelId: string, title: string, table: DataTableLike) => {
+    const tasks = table.hashes().map((row, index) => ({
+      id: `t${index + 1}`,
+      title: row['task'] ?? '',
+      status: row['status'] ?? 'todo',
+    }));
+    world.tasklists.set(panelId, tasks);
+    world.marks.set(`title:${panelId}`, title);
+    world.turns.set(name, await app.ask(name, prompts.tasklist(panelId, title, tasks)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When(
+  'I ask {string} to mark {string} as {string} in the task list {string}',
+  async ({ app, world }, name: string, task: string, status: string, panelId: string) => {
+    const tasks = (world.tasklists.get(panelId) ?? []).map((t) => (t.title === task ? { ...t, status } : t));
+    if (!tasks.some((t) => t.title === task)) throw new Error(`no task "${task}" in "${panelId}"`);
+    world.tasklists.set(panelId, tasks);
+    const title = world.mark<string>(`title:${panelId}`);
+    world.turns.set(name, await app.ask(name, prompts.tasklist(panelId, title, tasks)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+Then('the panel {string} lists:', async ({ app }, panelId: string, table: DataTableLike) => {
+  await app.showPanel(panelId);
+  const rows = app.panelBody().getByTestId('panel-tasklist').locator('li');
+  const wanted = table.hashes();
+  await expect(rows.locator('.panel-task-title')).toHaveText(wanted.map((row) => row['task'] ?? ''), { timeout: TURN_MS });
+  for (const [index, row] of wanted.entries()) {
+    await expect(rows.nth(index)).toHaveAttribute('data-status', row['status'] ?? '');
+  }
+});
+
+When(
+  'I ask {string} to show the progress {string} titled {string} at {int} of {int}',
+  async ({ app, world }, name: string, panelId: string, title: string, current: number, total: number) => {
+    world.turns.set(name, await app.ask(name, prompts.progress(panelId, title, current, total, `file ${current}`)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+Then('the progress {string} reads {string}', async ({ app }, panelId: string, text: string) => {
+  await app.showPanel(panelId);
+  await expect(app.panelBody().getByTestId('progress-count')).toHaveText(text, { timeout: TURN_MS });
+});
+
+Then('the collapsed context rail reads {string}', async ({ app }, badge: string) => {
+  await app.setDock('context', false);
+  await expect(app.rail('context').locator('.dock-rail-badge')).toHaveText(badge);
+});
+
+When(
+  'I ask {string} to show the generic panel {string} titled {string}',
+  async ({ app, world }, name: string, panelId: string, title: string) => {
+    const data = { gauge: { value: 0.72, max: 1 }, unit: 'ratio' };
+    world.turns.set(name, await app.ask(name, prompts.other(panelId, title, 'circular gauge', data)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When('I ask {string} to remove the panel {string}', async ({ app, world }, name: string, panelId: string) => {
+  world.turns.set(name, await app.ask(name, prompts.removePanel(panelId)));
+  await app.waitTurnEnd(name, world.turn(name));
+});
+
+Then('{string} shows the panel {string}', async ({ app }, name: string, title: string) => {
+  if ((await app.tab(name).getAttribute('data-active')) !== 'true') await app.selectTab(name);
+  await app.setDock('context', true);
+  await expect(app.panelTabs().filter({ hasText: title })).toHaveCount(1, { timeout: TURN_MS });
+});
+
+Then('the panel {string} has exactly one tab', async ({ app }, panelId: string) => {
+  await app.setDock('context', true);
+  await expect(app.panelTab(panelId)).toHaveCount(1);
+});
+
+Then('the panel {string} is gone', async ({ app }, panelId: string) => {
+  await app.setDock('context', true);
+  await expect(app.panelTab(panelId)).toHaveCount(0, { timeout: TURN_MS });
+});
+
+Then('the context dock shows no panels', async ({ app }) => {
+  await app.setDock('context', true);
+  await expect(app.panelHost().getByTestId('panel-host-empty')).toBeVisible();
+});
+
+Then('the panel {string} renders as a {string} panel', async ({ app }, panelId: string, kind: string) => {
+  await app.showPanel(panelId);
+  await expect(app.panelBody()).toHaveAttribute('data-kind', kind);
+  await expect(app.panelBody().getByTestId(`panel-${kind}`)).toBeVisible();
+  await expect(app.panelBody().getByTestId('panel-invalid')).toHaveCount(0);
+});
+
+/* ------------------------------- html panels ----------------------------- */
+
+/** The page reports on its own cage: CDP's `evaluate` ignores the CSP, so it cannot (CONVENTIONS). */
+const CAGE_PROBE =
+  '<p id="top">top:?</p><p id="eval">eval:?</p><p id="cookie">cookie:?</p><p id="net">net:?</p>' +
+  '<button onclick="augdeck.action(\'ping\', {n: 1})">Ping</button>' +
+  '<script>var s = function (i, t) { document.getElementById(i).textContent = t; };' +
+  "try { window.top.document.title; s('top', 'top:open'); } catch (e) { s('top', 'top:blocked'); }" +
+  "try { eval('1'); s('eval', 'eval:open'); } catch (e) { s('eval', 'eval:blocked'); }" +
+  "try { document.cookie; s('cookie', 'cookie:open'); } catch (e) { s('cookie', 'cookie:blocked'); }" +
+  "fetch('https://example.com/').then(function () { s('net', 'net:open'); }, function () { s('net', 'net:blocked'); });" +
+  '</script>';
+
+When('I ask {string} to show the cage probe {string}', async ({ app, world }, name: string, panelId: string) => {
+  world.turns.set(name, await app.ask(name, prompts.html(panelId, 'Cage probe', CAGE_PROBE)));
+  await app.waitTurnEnd(name, world.turn(name));
+});
+
+Then('the html panel {string} runs in the sandbox', async ({ app }, panelId: string) => {
+  await app.showPanel(panelId);
+  const frame = app.htmlFrameElement(panelId);
+  await expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
+  await expect(frame).not.toHaveAttribute('src', /.*/);
+  await expect(frame).toHaveAttribute('srcdoc', /Content-Security-Policy/);
+});
+
+Then('the html panel {string} reports {string}', async ({ app }, panelId: string, text: string) => {
+  await app.showPanel(panelId);
+  await expect(app.htmlFrame(panelId).locator('body')).toContainText(text);
+});
+
+/* -------------------------------- app panels ----------------------------- */
+
+const VIEWS: Record<string, string> = {
+  counter: COUNTER_VIEW,
+  'hook misuse': HOOK_MISUSE_VIEW,
+  'self-sizing banner': SELF_SIZING_VIEW,
+};
+
+function viewNamed(view: string): string {
+  const source = VIEWS[view];
+  if (source === undefined) throw new Error(`no view "${view}"; known: ${Object.keys(VIEWS).join(', ')}`);
+  return source;
+}
+
+When(
+  'I ask {string} to show the live {string} panel {string} with state {string}',
+  async ({ app, world }, name: string, view: string, panelId: string, state: string) => {
+    const parsed = JSON.parse(state) as Record<string, unknown>;
+    world.turns.set(name, await app.ask(name, prompts.app(panelId, panelId, viewNamed(view), parsed, 'off')));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When(
+  'I ask {string} to show the live {string} panel {string} with state {string}, reporting clicks back',
+  async ({ app, world }, name: string, view: string, panelId: string, state: string) => {
+    const parsed = JSON.parse(state) as Record<string, unknown>;
+    world.turns.set(name, await app.ask(name, prompts.app(panelId, panelId, viewNamed(view), parsed, 'ask')));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When(
+  'I ask {string} to set {string} to {int} in the panel {string}',
+  async ({ app, world }, name: string, key: string, value: number, panelId: string) => {
+    world.turns.set(name, await app.ask(name, prompts.appState(panelId, { [key]: value })));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When(
+  'I tell {string} to add 1 to {string} whenever {string} reports {string}',
+  async ({ app, world }, name: string, key: string, panelId: string, action: string) => {
+    world.turns.set(name, await app.ask(name, prompts.answerClicks(panelId, action, key)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+Then('the panel {string} shows {string}', async ({ app }, panelId: string, text: string) => {
+  await app.showPanel(panelId);
+  const kind = await app.panelBody().getAttribute('data-kind');
+  const body =
+    kind === 'app'
+      ? app.appFrame(panelId).locator('body')
+      : kind === 'html'
+        ? app.htmlFrame(panelId).locator('body')
+        : app.panelBody();
+  await expect(body).toContainText(text, { timeout: TURN_MS });
+});
+
+Then('the panel {string} has no view error', async ({ app }, panelId: string) => {
+  await app.showPanel(panelId);
+  await expect(app.appFrame(panelId).locator('#augdeck-root')).toBeVisible();
+  await expect(app.appFrame(panelId).locator('.augdeck-error')).toHaveCount(0);
+});
+
+Then('the panel {string} shows a view error with a way to reload', async ({ app }, panelId: string) => {
+  await app.showPanel(panelId);
+  const error = app.appFrame(panelId).locator('.augdeck-error');
+  await expect(error).toBeVisible({ timeout: TURN_MS });
+  await expect(error).toContainText('view error');
+  await expect(error.getByRole('button', { name: 'Reload view' })).toBeVisible();
+});
+
+When('I remember the frame of {string}', async ({ app, world }, panelId: string) => {
+  await app.showPanel(panelId);
+  const token = `frame-${Date.now()}`;
+  await app.appFrameElement(panelId).evaluate((el, value) => {
+    (el as HTMLElement & { e2eMark?: string }).e2eMark = value;
+  }, token);
+  world.marks.set(`frame:${panelId}`, token);
+});
+
+async function frameMark(app: { appFrameElement(id: string): Locator }, panelId: string): Promise<string | null> {
+  return app.appFrameElement(panelId).evaluate((el) => (el as HTMLElement & { e2eMark?: string }).e2eMark ?? null);
+}
+
+Then('the frame of {string} is the same one', async ({ app, world }, panelId: string) => {
+  expect(await frameMark(app, panelId)).toBe(world.mark<string>(`frame:${panelId}`));
+});
+
+When('I reload the view of {string}', async ({ app }, panelId: string) => {
+  await app.appFrame(panelId).getByRole('button', { name: 'Reload view' }).click();
+});
+
+Then('the frame of {string} was rebuilt', async ({ app }, panelId: string) => {
+  await expect.poll(() => frameMark(app, panelId), { timeout: 15_000 }).toBeNull();
+});
+
+When('I click {string} in the panel {string}', async ({ app, world }, button: string, panelId: string) => {
+  await app.showPanel(panelId);
+  world.marks.set('click', { panelId, at: Date.now() } satisfies Click);
+  await app.appFrame(panelId).getByRole('button', { name: button }).click();
+});
+
+When('I click {string} in the html panel {string}', async ({ app, world }, button: string, panelId: string) => {
+  await app.showPanel(panelId);
+  world.marks.set('click', { panelId, at: Date.now() } satisfies Click);
+  await app.htmlFrame(panelId).getByRole('button', { name: button }).click();
+});
+
+Then('AugDeck hears the action {string} from {string}', async ({ app, world }, action: string, name: string) => {
+  const sid = await app.sidOf(name);
+  const click = world.mark<Click>('click');
+  await expect
+    .poll(() =>
+      app.observer
+        .actionsSince(click.at)
+        .some((a) => a.action === action && a.panelId === click.panelId && a.sid === sid),
+    )
+    .toBe(true);
+});
+
+Then('the click reached {string} and it took a turn', async ({ app, world }, name: string) => {
+  const sid = await app.sidOf(name);
+  const click = world.mark<Click>('click');
+  await expect
+    .poll(() => app.observer.statesSince(sid, click.at).includes('working'), { timeout: 60_000 })
+    .toBe(true);
+  world.turns.set(name, click.at);
+  await app.waitTurnEnd(name, click.at);
+});
+
+Then('{string} took no turn since the click', async ({ app, world }, name: string) => {
+  const sid = await app.sidOf(name);
+  const click = world.mark<Click>('click');
+  await app.observeQuiet(sid, click.at, LOOK_WINDOW_MS);
+});
+
+/* --------------------------------- docks --------------------------------- */
+
+When('I make the context dock narrower', async ({ app }) => {
+  await app.resizeContext('narrower');
+});
+
+When('I make the context dock wider', async ({ app }) => {
+  await app.resizeContext('wider');
+});

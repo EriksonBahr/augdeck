@@ -42,6 +42,8 @@ AUGDECK_HOME=/tmp/augdeck-dev AUGDECK_PORT=47000 pnpm dev
 - A bug fix comes with a test that failed before it.
 - A test that needs a clock, a real browser or a human says so; it does not pretend otherwise.
 - CI runs build, typecheck, tests and a secret scan of the history.
+- End-to-end scenarios (`pnpm e2e`) run locally with a logged-in `claude`: run the tags your change
+  touches before asking for a merge ([docs/03-TESTING.md](docs/03-TESTING.md)).
 
 ## Security
 

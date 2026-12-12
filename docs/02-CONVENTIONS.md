@@ -38,6 +38,7 @@
 | Mermaid | `mermaid` | lazy import; layout, look and node sizing pinned in `mermaid-loader.ts` |
 | Diff | `diff2html` | |
 | Tests | `vitest` (+ `@testing-library/react` for component logic) | `jsdom@29`: 31 needs Node ≥22.22.2 |
+| End to end | `@playwright/test` + `playwright-bdd` | Gherkin in `e2e/features`; pinned together, bddgen follows Playwright's minor |
 
 ## Code patterns
 
@@ -62,9 +63,10 @@ Always bind to `127.0.0.1`. No auth in v1 (localhost only) — do not invent any
 
 ## Tests
 
-- Unit with vitest per package; `pnpm -w test` runs everything.
+- Unit with vitest per package; `pnpm -w test` runs every package, never `e2e/`.
 - **Contract tests**: golden fixtures in `packages/shared/fixtures/*.json` (valid and invalid C1/C2/C3 messages). Daemon and UI validate against the same fixtures.
-- PTY integration uses `bash -lc` as the fake command (`AUGDECK_CMD`); never depend on `claude` in an automated test.
+- PTY integration uses `bash -lc` as the fake command (`AUGDECK_CMD`); nothing under `pnpm -w test` depends on `claude`.
+- End to end (`e2e/`, local only) is the one place the real `claude` runs: tiers, tags and when to run them in [03-TESTING.md](03-TESTING.md).
 - No screenshot tests in v1.
 - **No clock assertions.** Measure and log the number; assert the invariant the test's name
   promises. A `ms` ceiling passes on this machine and breaks on the CI runner, which is where the

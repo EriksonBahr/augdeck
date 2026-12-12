@@ -15,7 +15,11 @@
     "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
     "dev": "./scripts/dev.sh",
-    "gate:m4": "pnpm --filter @augdeck/gates gate:m4"
+    "e2e": "node e2e/scripts/run.mjs",
+    "e2e:smoke": "node e2e/scripts/run.mjs --tags @smoke",
+    "e2e:no-agent": "node e2e/scripts/run.mjs --tags @no-agent",
+    "e2e:desktop": "pnpm --filter @augdeck/desktop stage && node e2e/scripts/run.mjs --desktop",
+    "e2e:generative:rate": "node e2e/scripts/generative-rate.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

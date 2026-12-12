@@ -151,7 +151,7 @@ Installation per OS, each with **that OS's pitfall**:
    the root process.
 7. A `target:"shell"` action runs on Windows via powershell, with the confirm showing the exact
    command — C3's consent does not change shape because of the OS.
-8. No regression on macOS: the suite and `pnpm gate:m4` stay as they are today.
+8. No regression on macOS: the suite and `pnpm e2e` stay green.
 
 ## Out of scope
 

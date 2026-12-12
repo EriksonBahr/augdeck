@@ -23,7 +23,7 @@ AugDeck (Electron app)            parent process
 - **If a daemon is already answering on the port** (`/healthz` ok — `pnpm dev`, a daemon run from
   source), the app **does not start another one**: it opens the window on it and does not kill it on quit. Two
   daemons on the same `AUGDECK_HOME`, never.
-- `AUGDECK_PORT` and `AUGDECK_HOME` from the environment are respected (it is how tests and gates isolate).
+- `AUGDECK_PORT` and `AUGDECK_HOME` from the environment are respected (it is how tests and the e2e scenarios isolate).
 - Quitting with its own daemon alive asks for a single native confirmation.
 
 ## Shell

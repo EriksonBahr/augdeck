@@ -1,4 +1,4 @@
 packages:
   - packages/*
-  # Milestone gates: real browser + real claude, never part of `pnpm -w test`.
-  - gates
+  # End-to-end scenarios: real browser + real claude, never part of `pnpm -w test`.
+  - e2e

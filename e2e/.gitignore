@@ -1,0 +1,5 @@
+# Generated specs, reports and traces. Traces and failure screenshots can show the terminal.
+.features-gen/
+test-results/
+playwright-report/
+blob-report/

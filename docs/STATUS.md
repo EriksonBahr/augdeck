@@ -35,6 +35,26 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
 - Suite: 70 files, 918 passed, 1 skipped.
 
+**End to end**
+
+- `e2e/`: 50 Gherkin scenarios on Playwright + playwright-bdd, against the built daemon and UI, with
+  the real `claude`. Local only, never in CI. Strategy, tags and the impact table: `03-TESTING.md`.
+- `gates/` is gone; what `m4` checked of features that still exist is now scenarios.
+- Two full runs: 49 passed, 4 skipped (`@fixme`), 1 failed each time, about 12 minutes. The failure
+  was a `@generative` panel wider than a narrow dock, a different request each run.
+- `@generative` over 8 runs: checklist 8/8, approval 8/8, wireframe 5/8, dashboard 5/8. Six misses
+  were horizontal overflow near 212 px; one drew an `html` panel instead of a live one.
+- Bugs the scenarios found, not fixed. The first four are pinned by `@fixme` scenarios:
+  1. A session parked while in view loses its scrollback (F13 acceptance 1).
+  2. A session resumed from the fleet while in view keeps a dead terminal until a tab switch.
+  3. Policy parking never fires after a turn: Claude Code's idle notification makes the session
+     `needs_you`, and C4 never parks that state.
+  4. A session that never took a turn comes back dead after a restart, a crash or a restore:
+     `--resume` is passed for a conversation that has no transcript.
+  5. Shutdown can hang while a page is connected; a second SIGTERM does not help.
+  6. Work in flight at shutdown is lost: an archive that finished after SIGTERM was not saved.
+  7. The daemon does not check that a session's folder exists.
+
 **Publication**
 
 - The public history starts at one signed commit of this tree.
@@ -49,6 +69,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 **Open**
 
 - Human checks: Open at Login on an ad-hoc-signed build; the "Review on GitHub" click.
+- Whether `@generative` stays in the default `pnpm e2e` (it fails about half the full runs), and the
+  skill text for narrow docks. For bug 3 above, whether C4 lets an idle prompt be parked.
+- A diagram too large for the dock cannot be zoomed or opened larger; a mock is with the owner.
 - Next in the release order: macOS signing and notarization, then Windows. Signing is deferred:
   there is no Apple Developer account yet, so auto-update stays off on macOS and Windows.
 - Never exercised: an automatic update end to end, and the `v0.7.0` installers on Windows and Linux.

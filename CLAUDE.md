@@ -11,13 +11,14 @@ A desktop app that runs many Claude Code sessions in one window: the real `claud
 | `packages/ui` | React interface: terminal tabs, panels, fleet sidebar |
 | `packages/desktop` | Electron shell; starts the daemon as its child process |
 | `plugin/` | Claude Code plugin loaded into every session: hooks, MCP wiring, skills |
-| `gates/` | Browser-driven acceptance gates |
+| `e2e/` | End-to-end scenarios (Gherkin, Playwright, the real `claude`); local only |
 | `docs/` | Architecture, conventions, contracts, feature specs |
 
 ## Read before changing code
 
 - [docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md): how the pieces fit.
 - [docs/02-CONVENTIONS.md](docs/02-CONVENTIONS.md): code rules, stack and versions.
+- [docs/03-TESTING.md](docs/03-TESTING.md): test tiers and which end-to-end tags a change needs.
 - `docs/contracts/`: C1 wire protocol, C2 hooks, C3 MCP tools, C4 session state, C5 storage, C6 keys and layout.
 - `docs/features/`: one spec per feature, with its acceptance criteria.
 - [docs/STATUS.md](docs/STATUS.md): what is done and decided; its "Now" section is the current state.
@@ -32,6 +33,7 @@ pnpm -w build && pnpm -w typecheck && pnpm -w test    # all three exit 0 before 
 pnpm dev                                              # daemon and UI with reload
 pnpm --filter @augdeck/desktop dev                    # the app from the working tree
 AUGDECK_HOME=/tmp/augdeck-dev AUGDECK_PORT=47000 pnpm dev    # beside an AugDeck already running
+pnpm e2e --tags "@panels and not @journey"            # end to end, after build; which tags: e2e/CLAUDE.md
 ```
 
 Node 22.17.1, pnpm 9.
