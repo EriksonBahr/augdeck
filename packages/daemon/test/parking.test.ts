@@ -470,6 +470,33 @@ describe('parking the process', () => {
     await quiet.tick();
     expect(r.state().state).toBe('parked');
   });
+
+  it('a park still measuring at shutdown does not wait out the kill grace', async () => {
+    const r = await rig();
+    r.parking.close();
+    r.pty.stubborn = true;
+    let measured!: () => void;
+    const table = new Promise<void>((resolve) => (measured = resolve));
+    const parker = new Parker(
+      { log, bus: r.bus, pty: r.pty, registry: r.registry, version: TEST_VERSION },
+      {
+        policy: () => ({ enabled: true, idleMinutes: 0 }),
+        psTable: async () => table.then(() => PS_TABLE),
+        killGraceMs: 60_000,
+      },
+    );
+    parker.start();
+    const parked = parker.park(r.sid);
+    parker.close();
+    measured();
+
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<'late'>((resolve) => (timer = setTimeout(() => resolve('late'), 2_000)));
+    expect(await Promise.race([parked, late])).toBe(true);
+    clearTimeout(timer);
+    expect(r.state().state).toBe('parked');
+    expect(r.pty.signals).toEqual([{ sid: r.sid, signal: 'SIGTERM' }]);
+  });
 });
 
 describe('savings', () => {

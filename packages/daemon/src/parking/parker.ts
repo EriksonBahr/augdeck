@@ -170,8 +170,9 @@ export class Parker implements Disposable {
     }
   }
 
+  /** Closed means the daemon is going down and hangs every pty up itself: nothing to wait for. */
   private awaitExit(sid: string): Promise<boolean> {
-    if (!this.ctx.pty.has(sid)) return Promise.resolve(true);
+    if (this.closed || !this.ctx.pty.has(sid)) return Promise.resolve(true);
     return new Promise<boolean>((resolve) => {
       const timer = setTimeout(() => {
         this.waiters.delete(sid);

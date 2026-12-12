@@ -29,6 +29,8 @@ import { registerRuntimeHandlers } from './handlers.js';
 import { PtyBroadcaster } from './pty-stream.js';
 import { EventRing } from './ring.js';
 
+/** How long shutdown waits for the client messages already dispatched to finish. */
+export const DRAIN_MS = 2_000;
 /** How long a client gets to answer the close before its socket is cut. */
 export const CLOSE_HANDSHAKE_MS = 1_000;
 
@@ -72,6 +74,7 @@ export class Bus implements AttachableBus {
   private ptySubscribed = false;
   private wss: WebSocketServer | null = null;
   private closing: Promise<void> | null = null;
+  private readonly inFlight = new Set<Promise<void>>();
 
   constructor(private readonly options: BusOptions) {
     this.pty = options.pty ?? null;
@@ -201,10 +204,14 @@ export class Bus implements AttachableBus {
     return this.closing;
   }
 
+  /** From the first line nothing new is accepted; what was already dispatched is waited for. */
   private async shutdown(): Promise<void> {
     const wss = this.wss;
     const closed =
       wss === null ? Promise.resolve() : new Promise<void>((resolve) => wss.close(() => resolve()));
+    if (!(await within(Promise.allSettled(this.inFlight), DRAIN_MS))) {
+      log.warn({ pending: this.inFlight.size }, 'shutdown left client messages unfinished');
+    }
     this.streams.disposeAll();
     for (const client of this.clients.values()) client.close();
     if (!(await within(closed, CLOSE_HANDSHAKE_MS))) {
@@ -234,8 +241,9 @@ export class Bus implements AttachableBus {
     log.debug({ clientId: client.id, clients: this.clients.size }, 'ws client connected');
 
     socket.on('message', (raw, isBinary) => {
-      if (isBinary) return;
-      void this.dispatch(String(raw), client);
+      if (isBinary || this.closing !== null) return;
+      const handled = this.dispatch(String(raw), client).finally(() => this.inFlight.delete(handled));
+      this.inFlight.add(handled);
     });
     socket.on('close', () => {
       this.clients.delete(client.id);

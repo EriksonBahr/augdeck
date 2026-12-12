@@ -86,8 +86,9 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
     const closed = new Promise<void>((resolve, reject) =>
       server.close((err) => (err ? reject(err) : resolve())),
     );
-    await bus.close();
+    // First, so a park in flight stops waiting on its child and lands inside the bus drain.
     parking.close();
+    await bus.close();
     await feedback.close();
     remote.close();
     groups.close();
