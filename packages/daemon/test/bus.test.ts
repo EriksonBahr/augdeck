@@ -260,6 +260,26 @@ describe('pty multiplex', () => {
     await local.close();
   });
 
+  it('keeps a viewer across a process exit, so a resumed session streams to it', async () => {
+    const local = await startBus();
+    const session = local.registry.create({ cwd: '/tmp/resumed', name: 'resumed' });
+    const viewer = await connect(local.port);
+    viewer.send('attach', { sid: session.sid, cols: 80, rows: 24 });
+    const ok = await viewer.waitForType('attach.ok');
+    if (ok.t !== 'attach.ok') throw new Error('unexpected message');
+
+    local.pty.exit(session.sid);
+    local.pty.emit(session.sid, Buffer.from('resumed output'));
+    await viewer.waitForFrames(1);
+    expect(viewer.frames[0]?.streamId).toBe(ok.data.streamId);
+    expect(Buffer.from(viewer.frames[0]?.payload ?? new Uint8Array()).toString()).toBe(
+      'resumed output',
+    );
+
+    await viewer.close();
+    await local.close();
+  });
+
   it('never streams what a parked session prints while it is killed', async () => {
     const local = await startBus();
     const session = local.registry.create({ cwd: '/tmp/parked', name: 'parked' });

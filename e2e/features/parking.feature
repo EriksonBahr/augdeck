@@ -28,9 +28,7 @@ Feature: Idle sessions give their memory back and resume where they were
     Then the fleet shows the goal "heron" for "alpha"
     And 2 Claude Code processes run under AugDeck
 
-  @fixme
   Scenario: Resuming the session in view from the fleet brings its terminal back
-    Known bug: a resumed session gets a new PTY stream nobody watches; the bus drops viewers when the old PTY exits and the page attaches again only on reconnect or a tab switch.
     Given AugDeck is running
     And a session "alpha" is ready in "alpha"
     When I tell "alpha" the secret word "heron"

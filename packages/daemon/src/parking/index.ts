@@ -86,6 +86,18 @@ export function startParking(ctx: DaemonContext, options: ParkingOptions = {}): 
     await parker.park(parsed.data.sid);
   });
 
+  // F13: the C4 resume after this handler must find the parked process gone, or the parker's
+  // SIGKILL lands on the new one and the C4 park still queued behind the parker parks it again.
+  ctx.bus.handle('session.resume', async (data) => {
+    const parsed = clientDataSchemas['session.resume'].safeParse(data);
+    if (!parsed.success) return;
+    const parking = parker.pending(parsed.data.sid);
+    if (parking === undefined) return;
+    await parking;
+    // That park's remaining handlers run in the turn it settles in.
+    await new Promise((resolve) => setImmediate(resolve));
+  });
+
   // C1 1.11.0: the operator's veto over the policy, and the only way `keepHot` ever changes.
   ctx.bus.handle('session.keepHot', (data) => {
     const parsed = clientDataSchemas['session.keepHot'].safeParse(data);

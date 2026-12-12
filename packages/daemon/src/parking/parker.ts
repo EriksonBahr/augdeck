@@ -24,7 +24,7 @@ export interface ParkerDeps {
  * cannot rebuild.
  */
 export class Parker implements Disposable {
-  private readonly inFlight = new Set<string>();
+  private readonly inFlight = new Map<string, Promise<boolean>>();
   private readonly waiters = new Map<string, () => void>();
   private readonly intervalMs: number;
   private readonly killGraceMs: number;
@@ -88,6 +88,11 @@ export class Parker implements Disposable {
     return this.parkSession(sid, stillWanted);
   }
 
+  /** The park of `sid` still in flight, if any; it settles once the process is gone. */
+  pending(sid: string): Promise<boolean> | undefined {
+    return this.inFlight.get(sid);
+  }
+
   close(): void {
     this.closed = true;
     if (this.timer !== null) clearInterval(this.timer);
@@ -96,16 +101,25 @@ export class Parker implements Disposable {
     this.waiters.clear();
   }
 
-  private async parkSession(
+  private parkSession(
     sid: string,
     stillWanted: (session: Session) => boolean,
     rows?: readonly PsRow[],
   ): Promise<boolean> {
-    if (this.closed || this.inFlight.has(sid)) return false;
+    if (this.closed || this.inFlight.has(sid)) return Promise.resolve(false);
     const before = this.ctx.registry.get(sid);
-    if (!before || !stillWanted(before)) return false;
+    if (!before || !stillWanted(before)) return Promise.resolve(false);
 
-    this.inFlight.add(sid);
+    const parking = this.runPark(sid, stillWanted, rows).finally(() => this.inFlight.delete(sid));
+    this.inFlight.set(sid, parking);
+    return parking;
+  }
+
+  private async runPark(
+    sid: string,
+    stillWanted: (session: Session) => boolean,
+    rows?: readonly PsRow[],
+  ): Promise<boolean> {
     try {
       const rssBytes = await this.measure(sid, rows);
       // Measuring yields the loop: a prompt may have arrived and revived the session.
@@ -123,8 +137,6 @@ export class Parker implements Disposable {
     } catch (err) {
       this.ctx.log.error({ err, sid }, 'park failed');
       return false;
-    } finally {
-      this.inFlight.delete(sid);
     }
   }
 

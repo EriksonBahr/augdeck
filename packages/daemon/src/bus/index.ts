@@ -106,10 +106,10 @@ export class Bus implements AttachableBus {
     if (binding.registry) this.registryOverride = binding.registry;
     if (binding.pty) {
       this.pty = binding.pty;
+      // Viewers belong to the session, not to one process: a resumed process streams to them.
       if (!this.ptySubscribed) {
         this.ptySubscribed = true;
         binding.pty.onData((sid, chunk) => this.forwardPty(sid, chunk));
-        binding.pty.onExit((sid) => this.streams.dispose(sid));
       }
     }
     const registry = this.registry();

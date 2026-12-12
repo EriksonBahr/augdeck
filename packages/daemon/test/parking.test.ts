@@ -365,6 +365,20 @@ describe('parking the process', () => {
     expect(spawn.sid).toBe(r.sid);
   });
 
+  it('resumes after the park when the resume comes while the process is still dying', async () => {
+    const r = await rig({ killGraceMs: 200 });
+    r.pty.stubborn = true;
+    const parking = r.bus.dispatch('session.park', { sid: r.sid });
+    for (let i = 0; i < 100 && r.state().state !== 'parked'; i += 1) await delay(1);
+    expect(r.state().state).toBe('parked');
+
+    await r.bus.dispatch('session.resume', { sid: r.sid });
+    await parking;
+    expect(r.state().state).toBe('starting');
+    expect(r.pty.has(r.sid)).toBe(true);
+    expect(r.pty.spawned.at(-1)?.resume).toBe('claude-abc');
+  });
+
   it('escalates to SIGKILL when SIGTERM is ignored', async () => {
     const r = await rig({ killGraceMs: 20 });
     r.pty.stubborn = true;
