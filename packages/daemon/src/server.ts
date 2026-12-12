@@ -15,6 +15,7 @@ import { resolveIdentity } from './identity.js';
 import { log } from './log.js';
 import { registerLoopbackGuard } from './loopback.js';
 import { registerMcpRoutes } from './mcp/index.js';
+import { attachReview } from './review/index.js';
 import { registerWebUi } from './webui/index.js';
 import { createPtyManager } from './pty/index.js';
 import { attachHookIngest, createSessionRegistry } from './state/index.js';
@@ -60,7 +61,7 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
   // process the moment it transitions -- too early to measure what it was costing.
   const parking = attachParking(context);
   attachHookIngest(context, ingest);
-  registerMcpRoutes(app, context);
+  const panels = registerMcpRoutes(app, context);
 
   // After the MCP routes so persistence owns the `panels` provider, and before `listen` so
   // rehydration finishes before any client can connect.
@@ -68,7 +69,8 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
   const groups = attachGroups(context);
   const persistence = attachPersistence(context);
   const feedback = attachFeedback(context);
-  attachGitDiff(context);
+  attachGitDiff(context, panels);
+  attachReview(context, panels);
   const remote = attachRemoteListener(context, app);
   bus.keybindingsProvider(() => readKeybindings(augdeckHome()));
 

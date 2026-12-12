@@ -5,6 +5,7 @@ import { ROW_HEIGHT, VIRTUAL_THRESHOLD, usePanelExpand } from '../../src/panels'
 import { makePanel, renderHost, resetPanels, setPanels } from './harness';
 
 const DIFF_LINES = 2000;
+const COMMENTS = 50;
 const TABLE_ROWS = 1000;
 /** jsdom is slower than a browser; the point is the shape of the cost, not the absolute number. */
 const BUDGET_MS = 3000;
@@ -68,11 +69,70 @@ describe('large payloads', () => {
     );
     expect(first).toBeLessThan(300);
     expect(rendered).toBeGreaterThan(DIFF_LINES);
-    expect(document.querySelector('.d2h-file-side-diff')).toBeTruthy();
+    expect(document.querySelector('.d2h-files-diff')).toBeTruthy();
     expect(mount).toBeLessThan(BUDGET_MS);
     expect(open).toBeLessThan(BUDGET_MS);
     expect(whole).toBeLessThan(BUDGET_MS);
     expect(sideBySide).toBeLessThan(BUDGET_MS);
+  });
+
+  // F39: comments go into rows of their own; the file's markup is drawn as often as without them.
+  it(`opens a ${DIFF_LINES} line file with ${COMMENTS} comments within the same budget`, () => {
+    // Every fifth text line is removed, so the new side has four fifths of the lines.
+    const newLines = (DIFF_LINES * 4) / 5;
+    const step = Math.floor(newLines / COMMENTS);
+    const comments = Array.from({ length: COMMENTS }, (_, i) => ({
+      id: `c${i}`,
+      path: 'src/big.ts',
+      line: 1 + i * step,
+      body: `finding ${i}`,
+    }));
+    setPanels(
+      [
+        makePanel({
+          panelId: 'big',
+          sid: 's1',
+          kind: 'diff',
+          content: { unified: unifiedDiff(DIFF_LINES), comments },
+        }),
+      ],
+      's1',
+    );
+    renderHost();
+    const open = measure(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'src/big.ts' }));
+    });
+    const underLines = document.querySelectorAll('.diff-note-row [data-testid="diff-note"]').length;
+    const atEnd = document.querySelectorAll('[data-testid="diff-notes-rest"] [data-testid="diff-note"]').length;
+    const whole = measure(() => {
+      fireEvent.click(screen.getByRole('button', { name: /^Show \d+ more lines$/ }));
+    });
+    const wholeUnder = document.querySelectorAll('.diff-note-row [data-testid="diff-note"]').length;
+    const sideBySide = measure(() => {
+      usePanelExpand.getState().open();
+    });
+    const sideUnder = document.querySelectorAll('.diff-chosen .diff-note-row [data-testid="diff-note"]').length;
+    const sideWhole = measure(() => {
+      fireEvent.click(screen.getByRole('button', { name: /^Show \d+ more lines$/ }));
+    });
+    const sideWholeUnder = document.querySelectorAll('.diff-chosen .diff-note-row [data-testid="diff-note"]').length;
+
+    console.log(
+      `diff ${DIFF_LINES} lines, ${COMMENTS} comments: open ${open.toFixed(0)}ms (${underLines} under lines, ` +
+        `${atEnd} at the end), whole ${whole.toFixed(0)}ms (${wholeUnder} under lines), ` +
+        `expanded side by side ${sideBySide.toFixed(0)}ms (${sideUnder} under lines), ` +
+        `side by side whole ${sideWhole.toFixed(0)}ms (${sideWholeUnder} under lines)`,
+    );
+    expect(underLines + atEnd).toBe(COMMENTS);
+    expect(underLines).toBeGreaterThan(0);
+    expect(atEnd).toBeGreaterThan(0);
+    expect(wholeUnder).toBe(COMMENTS);
+    expect(sideUnder).toBe(underLines);
+    expect(sideWholeUnder).toBe(COMMENTS);
+    expect(open).toBeLessThan(BUDGET_MS);
+    expect(whole).toBeLessThan(BUDGET_MS);
+    expect(sideBySide).toBeLessThan(BUDGET_MS);
+    expect(sideWhole).toBeLessThan(BUDGET_MS);
   });
 
   // Acceptance 3, table half.

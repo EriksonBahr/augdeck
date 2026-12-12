@@ -48,9 +48,9 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | guard | `steps/daemon.ts` | a page from "<origin>" is refused · a request naming the host "<host>" is refused · a bus connection from … is refused |
 | sessions | `steps/session.ts` | a project folder · I open a session "x" in "folder" [inside the group "g"] · a session "x" is ready in "folder" · I ask "x" to set its goal to · I tell "x" the secret word · I ask "x" to run "cmd" in its shell · "x" finishes its turn · I switch to "x" [from the fleet] / close / rename · N Claude Code processes run under AugDeck |
 | fleet, decisions, parking | `steps/fleet.ts` | the fleet lists "x" as "<state>" · the fleet counts … · "x" needs me with a decision in the taskbar · I follow the decision · I allow it in the terminal · I park / resume "x" from the fleet · I keep "x" hot · I rename "x" to "y" from its fleet row menu |
-| panels | `steps/panel.ts` | task list · progress · generic panel · cage probe · live "<view>" panel with state · I click "B" in the panel · AugDeck hears the action · the click reached "x" and it took a turn |
+| panels | `steps/panel.ts` | task list · progress · generic panel · cage probe · live "<view>" panel with state · I click "B" in the panel · AugDeck hears the action · the click reached "x" and it took a turn · I ask "x" to draw the wide diagram · the diagram is fitted / still fitted / drawn larger than fitted · I scroll over / zoom into (ctrl and the wheel) / drag / double-click the diagram · the view has moved along the diagram |
 | layout | `steps/layout.ts` | I open / close the "fleet" / "context dock" · I toggle … with the leader key · zen mode on / off · I remember the terminal · the terminal is the same one |
-| diff, expand | `steps/diff.ts` | a git project folder "f" with a commit · I change / add the file "p" in "f" · I start a branch "b" / commit everything in "f" · I ask for the diff with the leader key / from the palette with "<action>" · I ask "x" to show the diff "id" titled "t" changing "p" · the diff lists "p" as "<status>" / does not list "p" · the diff summary reads · I open "p" in the diff · the diff shows "text" · I mark "p" as viewed · the diff reads "N of M viewed" · I refresh the diff · I pick the "<scope>" scope / the diff scope is · the diff has no scope or refresh · puts the files beside the chosen one · the dock says there is no diff because "…" · I expand the panel "x" [with the leader key] · I close the expanded panel with esc / Close · I press esc inside the panel "x" · the panel "x" is expanded / back in the dock · the expanded panel "x" shows "text" |
+| diff, expand | `steps/diff.ts` | a git project folder "f" with a commit · I change / add the file "p" in "f" · I start a branch "b" / commit everything in "f" · I ask for the diff with the leader key / from the palette with "<action>" · I ask "x" to show the diff "id" titled "t" changing "p" · the diff lists "p" as "<status>" / does not list "p" · the diff summary reads · I open "p" in the diff · the diff shows "text" · I mark "p" as viewed · the diff reads "N of M viewed" · I refresh the diff · I pick the "<scope>" scope / the diff scope is · the diff has no scope or refresh · puts the files beside the chosen one · the dock says there is no diff because "…" · I expand the panel "x" [with the leader key] · I close the expanded panel with esc / Close · I press esc inside the panel "x" · the panel "x" is expanded / back in the dock · the expanded panel "x" shows "text" · I ask "x" to review the change "id" titled "t" with the findings "a" and "b" · I tell "x" to answer my review with its capital words as its goal · I show the panel "x" · the diff shows the comment "c" from Claude under its line · I dismiss the comment "c" · I comment "c" on line N of "p" · my comment "c" on "p" is / the comment "c" is "<state>" · the review bar reads · I send the review · Send says "…" · "x" took the review as one turn |
 | groups, history, feedback | `steps/group.ts`, `steps/history.ts`, `steps/feedback.ts` | create / rename / remove / select a group · the group "g" names "x" · "x" sits inside the group "g" / is a loose session · I move "x" to the group "g" / take "x" out of its group from its fleet row menu · the fleet is scoped to · archive · history · palette · report a missing circular gauge · review on GitHub (stubbed) · dismiss |
 | generated panels | `steps/generated-panel.ts` | I ask "x" in plain words for "…", judged by the "<rubric>" rubric · builds a live panel · is healthy · offers "<capabilities>" · costs no turn · the judge finds … meets its rubric |
 | desktop | `steps/desktop.ts` | I start the desktop app [on the same home and port] · its window shows … · I quit the desktop app · nothing the app started is left running |
@@ -71,14 +71,14 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@state` | area | C4 states as the operator sees them |
 | `@hooks` | area | plugin hooks reaching the daemon |
 | `@fleet` | area | fleet sidebar, counters, decision taskbar |
-| `@panels` | area | typed panels: tasklist, progress, other |
+| `@panels` | area | typed panels: tasklist, progress, other, diagram zoom |
 | `@panels-html` | area | `html` panels in the sandbox |
 | `@panels-app` | area | live `app` panels |
 | `@mcp` | area | the daemon's MCP tools as the agent calls them |
 | `@plugin` | area | the plugin's skills and the MCP instructions |
 | `@layout` | area | docks, rails, zen |
 | `@expand` | area | a context dock panel opened over the window and back |
-| `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes |
+| `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes; review comments sent to the session |
 | `@persistence` | area | restart, crash, resume |
 | `@groups` | area | groups, fleet scope, context menu |
 | `@parking` | area | park and resume |
@@ -116,7 +116,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/ui/src/state/**` | `@smoke @sessions @fleet @panels @groups` |
 | `packages/ui/src/keys/**` | `@layout @sessions @expand @diff` |
 | `packages/daemon/src/groups/**` | `@groups` |
-| `packages/daemon/src/{git,git-diff}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
+| `packages/daemon/src/{git,git-diff,review}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |

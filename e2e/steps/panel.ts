@@ -110,6 +110,109 @@ Then('the panel {string} renders as a {string} panel', async ({ app }, panelId: 
   await expect(app.panelBody().getByTestId('panel-invalid')).toHaveCount(0);
 });
 
+/* --------------------------------- diagrams ------------------------------ */
+
+/** Far wider than a dock: fitted, it is drawn well below its natural size. */
+const WIDE_FLOW =
+  'graph LR; ' + Array.from({ length: 10 }, (_, i) => `S${i}[Step ${i} of the order]`).join(' --> ');
+
+function viewport(app: { panelBody(): Locator }): Locator {
+  return app.panelBody().getByTestId('diagram-viewport');
+}
+
+async function scalePercent(app: { panelBody(): Locator }): Promise<number> {
+  const text = (await app.panelBody().getByTestId('diagram-scale').textContent()) ?? '';
+  return Number.parseInt(text, 10);
+}
+
+async function drawingWidth(app: { panelBody(): Locator }): Promise<number> {
+  const box = await viewport(app).locator('svg').first().boundingBox();
+  return box?.width ?? 0;
+}
+
+async function scrollOf(app: { panelBody(): Locator }): Promise<{ left: number; top: number }> {
+  return viewport(app).evaluate((el) => ({ left: el.scrollLeft, top: el.scrollTop }));
+}
+
+When(
+  'I ask {string} to draw the wide diagram {string} titled {string}',
+  async ({ app, world }, name: string, panelId: string, title: string) => {
+    world.turns.set(name, await app.ask(name, prompts.mermaid(panelId, title, WIDE_FLOW)));
+    await app.waitTurnEnd(name, world.turn(name));
+    await app.showPanel(panelId);
+  },
+);
+
+Then('the diagram is fitted to the panel', async ({ app, world }) => {
+  const fit = app.panelBody().getByRole('button', { name: 'Fit' });
+  await expect(fit).toHaveAttribute('aria-pressed', 'true', { timeout: TURN_MS });
+  const width = (await viewport(app).boundingBox())?.width ?? 0;
+  await expect.poll(() => drawingWidth(app)).toBeLessThanOrEqual(width);
+  const percent = await scalePercent(app);
+  expect(percent).toBeLessThan(100);
+  if (!world.marks.has('fit')) world.marks.set('fit', { percent, width: await drawingWidth(app) });
+  else expect(percent).toBe(world.mark<{ percent: number }>('fit').percent);
+});
+
+When('I scroll over the diagram with the wheel', async ({ app }) => {
+  const box = await viewport(app).boundingBox();
+  if (box === null) throw new Error('no diagram on screen');
+  await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await app.page.mouse.wheel(0, 200);
+});
+
+When('I zoom into the diagram with ctrl and the wheel', async ({ app }) => {
+  const box = await viewport(app).boundingBox();
+  if (box === null) throw new Error('no diagram on screen');
+  await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await app.page.keyboard.down('Control');
+  await app.page.mouse.wheel(0, -150);
+  await app.page.keyboard.up('Control');
+});
+
+Then('the diagram is still fitted', async ({ app, world }) => {
+  await expect(app.panelBody().getByRole('button', { name: 'Fit' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await scalePercent(app)).toBe(world.mark<{ percent: number }>('fit').percent);
+});
+
+/** The SVG itself is drawn larger: no transform, a wider box, the same element. */
+Then('the diagram is drawn larger than fitted', async ({ app, world }) => {
+  const fit = world.mark<{ percent: number; width: number }>('fit');
+  await expect.poll(() => scalePercent(app)).toBeGreaterThan(fit.percent);
+  const percent = await scalePercent(app);
+  await expect
+    .poll(() => drawingWidth(app))
+    .toBeGreaterThan(fit.width * (percent / fit.percent) * 0.95);
+  const transform = await viewport(app).locator('svg').first().evaluate((el) => getComputedStyle(el).transform);
+  expect(transform).toBe('none');
+  await expect(app.panelBody().getByRole('button', { name: 'Fit' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+/** From a point on the drawing: the empty viewport around it is where its scrollbars are. */
+When('I drag the diagram to the left', async ({ app, world }) => {
+  world.marks.set('scroll', await scrollOf(app));
+  const box = await viewport(app).boundingBox();
+  const drawing = await viewport(app).locator('svg').first().boundingBox();
+  if (box === null || drawing === null) throw new Error('no diagram on screen');
+  const x = box.x + box.width / 2;
+  const y = Math.max(box.y, drawing.y) + Math.min(drawing.height, box.height) / 2;
+  await app.page.mouse.move(x, y);
+  await app.page.mouse.down();
+  await app.page.mouse.move(x - 120, y, { steps: 6 });
+  await app.page.mouse.up();
+});
+
+Then('the view has moved along the diagram', async ({ app, world }) => {
+  const before = world.mark<{ left: number }>('scroll');
+  await expect.poll(async () => (await scrollOf(app)).left).toBeGreaterThan(before.left + 60);
+});
+
+When('I double-click the diagram', async ({ app }) => {
+  const box = await viewport(app).boundingBox();
+  if (box === null) throw new Error('no diagram on screen');
+  await app.page.mouse.dblclick(box.x + box.width / 2, box.y + Math.min(box.height / 2, 20));
+});
+
 /* ------------------------------- html panels ----------------------------- */
 
 /** The page reports on its own cage: CDP's `evaluate` ignores the CSP, so it cannot (CONVENTIONS). */

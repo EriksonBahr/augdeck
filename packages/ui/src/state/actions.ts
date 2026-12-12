@@ -3,15 +3,17 @@ import {
   type ClientData,
   type ClientMessageType,
   type DiffScope,
+  type ReviewDraft,
 } from '@augdeck/shared';
 import { encodeBase64 } from './base64';
-import { getClient, useAugDeckStore } from './store';
+import { getClient, panelKey, useAugDeckStore } from './store';
 
 function send<T extends ClientMessageType>(t: T, data: ClientData[T]): void {
   getClient()?.send(t, data);
 }
 
 let gitDiffAsks = 0;
+let reviewSends = 0;
 
 export interface TerminalDims {
   cols: number;
@@ -89,6 +91,19 @@ export const actions = {
     const reqId = `diff-${gitDiffAsks}-${Date.now().toString(36)}`;
     store.noteGitDiff(sid, { reqId, scope, full, status: 'pending' });
     send('git.diff', { sid, scope, reqId, ...(full.length === 0 ? {} : { full }) });
+  },
+
+  /** C1 3.2.0: drafts and dismissed ids whole; the panel's `panel.upsert` is the answer. */
+  saveReview(sid: string, panelId: string, drafts: ReviewDraft[], dismissed: string[]): void {
+    send('review.save', { sid, panelId, drafts, dismissed });
+  },
+
+  /** C1 3.2.0: the answer is `review.send.ok`, or a refusal said beside the panel's Send. */
+  sendReview(sid: string, panelId: string): void {
+    reviewSends += 1;
+    const reqId = `review-${reviewSends}-${Date.now().toString(36)}`;
+    useAugDeckStore.getState().noteReviewSend(panelKey(sid, panelId), { reqId, status: 'pending' });
+    send('review.send', { sid, panelId, reqId });
   },
 
   saveLayout(json: Record<string, unknown>): void {

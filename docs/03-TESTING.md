@@ -72,7 +72,7 @@ The agent designs a live panel from a request in plain operator language. Three 
 | `packages/ui/src/state/**` | `@smoke @sessions @fleet @panels @groups` |
 | `packages/ui/src/keys/**` | `@layout @sessions @expand @diff` |
 | `packages/daemon/src/groups/**` | `@groups` |
-| `packages/daemon/src/{git,git-diff}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
+| `packages/daemon/src/{git,git-diff,review}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |

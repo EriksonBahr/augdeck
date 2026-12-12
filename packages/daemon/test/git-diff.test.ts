@@ -420,6 +420,38 @@ describe('git.diff on the bus (C1 3.1.0)', () => {
     }
   });
 
+  // C3 4.2.0: a refresh is an upsert of an existing panel, so the operator's drafts stay.
+  it("keeps the operator's review when the panel is read again", async () => {
+    const repo = new Repo();
+    repo.write('a.txt', 'a\n').commit('base');
+    repo.write('a.txt', 'b\n');
+    const daemon = await startDaemon({ port: 0 });
+    const inboxes: Inbox[] = [];
+    try {
+      const sid = daemon.context.registry.create({ cwd: repo.dir, name: 'kept' }).sid;
+      const client = await connect(daemon.port);
+      inboxes.push(client);
+      client.send('git.diff', { sid, scope: 'uncommitted', reqId: 'r1' });
+      await client.waitFor((m) => m.t === 'git.diff.ok');
+
+      const draft = { id: 'draft-1', path: 'a.txt', line: 1, side: 'new' as const, body: 'why b?', createdAt: 1 };
+      client.send('review.save', { sid, panelId: 'augdeck-diff', drafts: [draft], dismissed: [] });
+      await client.waitFor((m) => m.t === 'panel.upsert' && 'review' in (m.data.panel.content as object));
+
+      repo.write('a.txt', 'c\n');
+      client.send('git.diff', { sid, scope: 'uncommitted', reqId: 'r2' });
+      await client.waitFor((m) => m.t === 'git.diff.ok' && m.data.reqId === 'r2');
+      const last = client.messages.filter((m) => m.t === 'panel.upsert').at(-1);
+      if (last?.t !== 'panel.upsert') throw new Error('unreachable');
+      const content = last.data.panel.content as { files: DiffFile[]; review?: unknown };
+      expect(content.files[0]?.unified).toContain('+c');
+      expect(content.review).toEqual({ drafts: [draft], dismissed: [], sent: [] });
+    } finally {
+      for (const inbox of inboxes) await inbox.close();
+      await daemon.close();
+    }
+  });
+
   it('refuses with the reqId and leaves the panels alone', async () => {
     const plain = mkdtempSync(join(tmpdir(), 'augdeck-plain-'));
     dirs.push(plain);

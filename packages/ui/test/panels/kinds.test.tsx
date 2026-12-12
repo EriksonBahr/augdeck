@@ -124,11 +124,11 @@ describe('diff panel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'x.ts' }));
     expect(screen.getByTestId('panel-diff').textContent).toContain('const a = 2;');
-    expect(document.querySelector('.d2h-file-side-diff')).toBeNull();
+    expect(document.querySelector('.d2h-files-diff')).toBeNull();
 
     view.rerender(<DiffPanel panelId="d" sid="s1" content={{ unified }} expanded />);
     expect(screen.getByTestId('panel-diff').dataset['layout']).toBe('columns');
-    expect(document.querySelector('.d2h-file-side-diff')).toBeTruthy();
+    expect(document.querySelector('.d2h-files-diff')).toBeTruthy();
   });
 
   it('accepts the multi-file C3 shape', () => {

@@ -1,12 +1,13 @@
 import { GIT_DIFF_PANEL_ID, type ClientData, type Panel } from '@augdeck/shared';
 import { readGitDiff } from '../git/index.js';
+import type { PanelStore } from '../mcp/panels.js';
 import type { DaemonContext } from '../seams.js';
 
 /**
  * F37, C1 3.1.0 `git.diff`: git runs only when a viewer asks. The answer is the session's
- * `augdeck-diff` panel, published like any panel so the MCP mirror and persistence store it.
+ * `augdeck-diff` panel, upserted like any panel so it keeps its review (F39) and is stored.
  */
-export function attachGitDiff(ctx: DaemonContext): void {
+export function attachGitDiff(ctx: DaemonContext, panels: PanelStore): void {
   // Per session, one request at a time: answers land in the order they were asked.
   const queues = new Map<string, Promise<void>>();
 
@@ -40,7 +41,7 @@ export function attachGitDiff(ctx: DaemonContext): void {
         pin: false,
         updatedAt: Date.now(),
       };
-      ctx.bus.publish('panel.upsert', { panel });
+      panels.upsert(panel);
       ctx.bus.sendTo(client, 'git.diff.ok', { reqId, panelId: GIT_DIFF_PANEL_ID });
       ctx.log.info({ sid, scope, files: result.content.files.length, ms: Date.now() - started }, 'git diff');
     };

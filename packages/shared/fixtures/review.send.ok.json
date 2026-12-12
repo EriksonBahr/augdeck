@@ -1,0 +1,29 @@
+{
+  "dir": "s2c",
+  "t": "review.send.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 40,
+      "ts": 1754150400000,
+      "t": "review.send.ok",
+      "data": { "reqId": "review-1", "count": 3 }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 40,
+      "ts": 1754150400000,
+      "t": "review.send.ok",
+      "data": { "reqId": "review-1" }
+    },
+    {
+      "v": 1,
+      "seq": 40,
+      "ts": 1754150400000,
+      "t": "review.send.ok",
+      "data": { "reqId": "review-1", "count": 0 }
+    }
+  ]
+}

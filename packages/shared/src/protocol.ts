@@ -15,6 +15,8 @@ import {
   groupSchema,
   GROUP_NAME_MAX,
   panelSchema,
+  reviewDismissedSchema,
+  reviewDraftsSchema,
   sessionSchema,
   sidSchema,
   slugSchema,
@@ -106,6 +108,14 @@ export const clientDataSchemas = {
     reqId: z.string().min(1),
     full: z.array(z.string().min(1).max(4096)).max(1000).optional(),
   }),
+  /** C1 3.2.0: replaces the panel's drafts and dismissed ids whole; the daemon keeps `sent`. */
+  'review.save': z.object({
+    sid: sidSchema,
+    panelId: slugSchema,
+    drafts: reviewDraftsSchema,
+    dismissed: reviewDismissedSchema,
+  }),
+  'review.send': z.object({ sid: sidSchema, panelId: slugSchema, reqId: z.string().min(1) }),
   /** C1 2.7.0: `opened` means this viewer opened the `issueUrl`, not that the issue exists. */
   'feedback.resolve': z.object({ id: feedbackIdSchema, outcome: z.enum(['opened', 'dismissed']) }),
   'layout.save': z.object({
@@ -144,6 +154,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   envelope('session.history', clientDataSchemas['session.history']),
   envelope('panel.close', clientDataSchemas['panel.close']),
   envelope('git.diff', clientDataSchemas['git.diff']),
+  envelope('review.save', clientDataSchemas['review.save']),
+  envelope('review.send', clientDataSchemas['review.send']),
   envelope('feedback.resolve', clientDataSchemas['feedback.resolve']),
   envelope('layout.save', clientDataSchemas['layout.save']),
   envelope('panel.action', clientDataSchemas['panel.action']),
@@ -203,6 +215,8 @@ export const serverDataSchemas = {
   'panel.removed': z.object({ panelId: slugSchema, sid: sidSchema }),
   /** C1 3.1.0: the asking client's answer; the panel itself rode `panel.upsert` just before. */
   'git.diff.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
+  /** C1 3.2.0: the asking client's answer; the sent marks rode `panel.upsert` just before. */
+  'review.send.ok': z.object({ reqId: z.string().min(1), count: z.number().int().positive() }),
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */
   'feedback.removed': z.object({ id: feedbackIdSchema }),
@@ -250,6 +264,7 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('panel.state', serverDataSchemas['panel.state']),
   envelope('panel.removed', serverDataSchemas['panel.removed']),
   envelope('git.diff.ok', serverDataSchemas['git.diff.ok']),
+  envelope('review.send.ok', serverDataSchemas['review.send.ok']),
   envelope('feedback.upsert', serverDataSchemas['feedback.upsert']),
   envelope('feedback.removed', serverDataSchemas['feedback.removed']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),

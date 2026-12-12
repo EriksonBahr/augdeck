@@ -1,0 +1,29 @@
+{
+  "dir": "c2s",
+  "t": "review.send",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.send",
+      "data": { "sid": "s_abc123", "panelId": "pr-42", "reqId": "review-1" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.send",
+      "data": { "sid": "s_abc123", "panelId": "pr-42" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.send",
+      "data": { "sid": "s_abc123", "panelId": "not a slug", "reqId": "review-2" }
+    }
+  ]
+}

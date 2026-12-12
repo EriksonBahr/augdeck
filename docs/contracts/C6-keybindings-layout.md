@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 4.1.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36, F37, F38 · Edited only by the orchestrator.
+Version: 4.2.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36, F37, F38, F39, F40 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -170,6 +170,34 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Expanded and at least 900 px wide: the file list sits in a left column and the chosen file on
   the right, side by side. Narrower, and in the dock, it is unified.
 
+## Review comments on a diff (F39, 4.2.0)
+
+- Any `diff` panel, the git one included. State and delivery are C1 "Review".
+- An agent comment sits under its line when the file is open: `Claude`, its severity, the body,
+  and **Dismiss** (then **Restore**). A dismissed one stays, dimmed, and is not sent.
+- The operator clicks a line's number to open a box under it; **Comment** saves a draft tagged
+  `pending`, **Cancel** drops the box. A draft has **Delete**.
+- A file's row shows how many comments it carries that are not dismissed. Comments never open a
+  file by themselves.
+- A bar at the bottom of the panel, shown while the panel has any comment: `N yours, M from
+  Claude` and **Send K to session**, K being what `review.send` would send. With K at zero it is
+  disabled. A refusal is said beside the button and nothing changes.
+- What was sent is tagged `sent`, loses its buttons and stays where it is.
+- A comment whose line is not in the diff is listed at the end of its file; one whose file is
+  not in the diff, under "Not in this diff" at the end of the list. Both are still sent.
+- Side by side, a comment spans both columns under its line.
+
+## Diagram zoom (F40, 4.2.0)
+
+- A `mermaid` panel opens fitted to the panel's width, as before, with a small toolbar: `−`, the
+  percentage of the diagram's natural size, `+`, and **Fit**.
+- `ctrl`/`cmd` + wheel and a pinch zoom at the pointer; a drag pans, and so does scrolling; a
+  double click goes back to fit. A plain wheel only scrolls.
+- Range 10% to 400%. Zooming scales the drawing itself: text stays sharp.
+- Viewer state per panel, never persisted. Fitted, it stays fitted when the panel's width
+  changes or the panel is expanded (F38); zoomed, it keeps its percentage. A new diagram source
+  goes back to fit.
+
 ## Feedback reports (F35, 2.4.0)
 
 - While at least one report is pending, the status line shows `N report(s) to file` as a button.
@@ -181,6 +209,8 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 
 ## Changelog
+
+- 4.2.0 — review comments on a diff panel (F39) and zoom and pan for diagrams (F40).
 
 - 4.1.0 — the expanded panel (F38) and the diff panel (F37). `leader e` and `leader g`, their
   palette actions, the summary-first diff with viewed marks, and the git scopes. No dock is

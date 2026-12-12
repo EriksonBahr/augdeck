@@ -1,6 +1,6 @@
 ---
 name: augdeck-panels
-description: Use before any ui_panel_upsert, ui_app_upsert, ui_app_state or ui_panel_remove call, and whenever the work itself calls for one - multi-step jobs (3+ files or 3+ steps) that need a task list kept current, explaining a flow or architecture that wants a diagram, landing a substantial change worth a summary to review later, showing a change that is not the working tree (a pull request, a commit range) as a diff, or running a countable loop (files migrated, rows fixed, iterations run) that should report progress. Picks the panel kind, holds the live-panel budget, names the panels never to build, sets the progress cadence, and gives the ladder from typed kinds to stack to html to the live panel.
+description: Use before any ui_panel_upsert, ui_app_upsert, ui_app_state or ui_panel_remove call, and whenever the work itself calls for one - multi-step jobs (3+ files or 3+ steps) that need a task list kept current, explaining a flow or architecture that wants a diagram, landing a substantial change worth a summary to review later, showing a change that is not the working tree (a pull request, a commit range) as a diff, reviewing a change (findings as comments on its diff panel), or running a countable loop (files migrated, rows fixed, iterations run) that should report progress. Picks the panel kind, holds the live-panel budget, names the panels never to build, sets the progress cadence, and gives the ladder from typed kinds to stack to html to the live panel.
 ---
 
 # AugDeck panels
@@ -30,6 +30,24 @@ range), or when asked: one `panel_id` per change (`pr-42`, never a reused
 id `augdeck-diff` is refused. Per file only `path` and `unified` are needed;
 `status`, `additions`, `deletions`, `oldPath`, `generated`, `binary` and
 `omitted` are optional.
+
+**Reviewing a change** — one `diff` panel per change, your findings as
+`comments` on its lines, the same `panel_id` updated as you go:
+
+```
+ui_panel_upsert(panel_id: "pr-42", kind: "diff",
+                content: {files: [...], comments: [
+                  {id: "null-total", path: "src/cart.ts", line: 14,
+                   severity: "bug", body: "total is undefined on an empty cart"}]})
+```
+
+- Send the whole `comments` list on every update; an `id` you keep is the same
+  comment, so give each finding a stable id, not its index.
+- `side: "old"` puts a comment on a removed line; the default is the new side.
+- Never send `review`: it holds the operator's own comments and is refused.
+- The operator dismisses some, adds their own and sends them all back to you
+  as one message in this terminal. Then ask whether to fix them in the code or
+  post them as review comments, and do that.
 
 **`table`** — a comparison or a result set that is genuinely tabular.
 

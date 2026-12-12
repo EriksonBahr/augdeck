@@ -6,6 +6,7 @@ import {
   type ClientData,
   type Panel,
 } from '@augdeck/shared';
+import { keepReview } from '../review/index.js';
 import type { DaemonContext } from '../seams.js';
 import { panelActionInput } from './app-action.js';
 import { isStateTooBig, mergeAppState } from './app-state.js';
@@ -34,7 +35,8 @@ export class PanelStore {
     return this.panels.get(key(sid, panelId));
   }
 
-  upsert(panel: Panel): void {
+  upsert(next: Panel): void {
+    const panel = keepReview(this.get(next.sid, next.panelId), next);
     this.panels.set(key(panel.sid, panel.panelId), panel);
     this.ctx.bus.publish('panel.upsert', { panel });
   }

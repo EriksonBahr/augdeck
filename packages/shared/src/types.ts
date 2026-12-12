@@ -239,13 +239,71 @@ export const diffSourceSchema = z.object({
 });
 export type DiffSource = z.infer<typeof diffSourceSchema>;
 
+/** C3 4.2.0 limits. */
+export const DIFF_COMMENTS_MAX = 200;
+export const REVIEW_DRAFTS_MAX = 200;
+export const REVIEW_BODY_MAX = 2000;
+
+const reviewBodySchema = z.string().min(1).max(REVIEW_BODY_MAX);
+const reviewSideSchema = z.enum(['new', 'old']);
+const reviewIdSchema = z.string().min(1).max(64);
+
+/** C3 4.2.0: one of the agent's findings, under a line of the diff. */
+export const diffCommentSchema = z.object({
+  id: slugSchema,
+  path: z.string().min(1).max(4096),
+  line: z.number().int().min(1),
+  side: reviewSideSchema.optional(),
+  body: reviewBodySchema,
+  severity: z.enum(['bug', 'question', 'suggestion']).optional(),
+});
+export type DiffComment = z.infer<typeof diffCommentSchema>;
+
+/** C3 4.2.0: one of the operator's comments, kept by the daemon until it is sent or deleted. */
+export const reviewDraftSchema = z.object({
+  id: reviewIdSchema,
+  path: z.string().min(1).max(4096),
+  line: z.number().int().min(1),
+  side: reviewSideSchema,
+  body: reviewBodySchema,
+  createdAt: z.number().int().nonnegative(),
+});
+export type ReviewDraft = z.infer<typeof reviewDraftSchema>;
+
+export const reviewDraftsSchema = z.array(reviewDraftSchema).max(REVIEW_DRAFTS_MAX);
+/** Ids of agent comments; at most one per comment. */
+export const reviewDismissedSchema = z.array(reviewIdSchema).max(DIFF_COMMENTS_MAX);
+
+/** C3 4.2.0, C1 "Review": the daemon's alone; `sent` names drafts and comments alike. */
+export const diffReviewSchema = z.object({
+  drafts: reviewDraftsSchema,
+  dismissed: reviewDismissedSchema,
+  sent: z.array(reviewIdSchema).max(REVIEW_DRAFTS_MAX + DIFF_COMMENTS_MAX),
+});
+export type DiffReview = z.infer<typeof diffReviewSchema>;
+
+const diffCommentsSchema = z
+  .array(diffCommentSchema)
+  .max(DIFF_COMMENTS_MAX)
+  // `dismissed` and `sent` name a comment by its id.
+  .refine((comments) => new Set(comments.map((c) => c.id)).size === comments.length, 'comment ids must be unique');
+
 export const panelContentSchemas = {
   markdown: z.string(),
   mermaid: z.string(),
   diff: z.union([
-    z.object({ unified: z.string() }),
+    z.object({
+      unified: z.string(),
+      comments: diffCommentsSchema.optional(),
+      review: diffReviewSchema.optional(),
+    }),
     z
-      .object({ files: z.array(diffFileSchema), source: diffSourceSchema.optional() })
+      .object({
+        files: z.array(diffFileSchema),
+        source: diffSourceSchema.optional(),
+        comments: diffCommentsSchema.optional(),
+        review: diffReviewSchema.optional(),
+      })
       // A clean working tree is still an answer; a diff the agent sends with nothing in it is not.
       .refine((value) => value.files.length > 0 || value.source !== undefined, {
         message: 'files must not be empty',

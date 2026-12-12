@@ -17,6 +17,7 @@ export function FileRowView({
   viewed,
   onOpen,
   onViewed,
+  comments = 0,
   children,
 }: {
   row: FileRow;
@@ -25,6 +26,8 @@ export function FileRowView({
   onOpen: () => void;
   /** Absent for generated files, which stay out of the review count. */
   onViewed?: () => void;
+  /** Comments on the file that are not dismissed (C6 4.2.0). */
+  comments?: number;
   children?: ReactNode;
 }): JSX.Element {
   const { dir, name } = splitPath(row.path);
@@ -45,6 +48,11 @@ export function FileRowView({
             <span className="diff-dir">{dir}</span>
             {name}
           </span>
+          {comments > 0 ? (
+            <span className="diff-comment-count" data-testid="diff-comment-count" title={`${comments} comments`}>
+              {comments}
+            </span>
+          ) : null}
           {row.binary ? <span className="diff-counts diff-tag">binary</span> : <Counts additions={row.additions} deletions={row.deletions} />}
           <span className="diff-squares" aria-hidden="true">
             {squaresOf(row.additions, row.deletions).map((kind, i) => (

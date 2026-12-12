@@ -2,7 +2,7 @@ import { expect, type Locator } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { TURN_MS, type App } from '../support/app.js';
+import { LOOK_WINDOW_MS, TURN_MS, type App } from '../support/app.js';
 import { Given, Then, When } from '../support/fixtures.js';
 import { prompts } from '../support/prompts.js';
 import { workspace } from '../support/workspaces.js';
@@ -144,11 +144,124 @@ Then('the diff has no scope or refresh', async ({ app }) => {
 
 Then('the diff puts the files beside the chosen one', async ({ app }) => {
   await expect(diff(app)).toHaveAttribute('data-layout', 'columns');
-  await expect(diff(app).locator('.d2h-file-side-diff').first()).toBeVisible();
+  await expect(diff(app).locator('.diff-chosen .d2h-files-diff').first()).toBeVisible();
 });
 
 Then('the dock says there is no diff because {string}', async ({ app }, reason: string) => {
   await expect(app.panelHost().getByRole('alert')).toContainText(`No diff: ${reason}.`);
+});
+
+/* ------------------------------ review comments ----------------------------- */
+
+const REVIEWED = 'src/app.ts';
+
+/** Relative: usable as a `has` filter, which is evaluated inside the outer element. */
+function card(app: App, body: string): Locator {
+  return app.page.getByTestId('diff-note').filter({ has: app.page.getByText(body, { exact: true }) });
+}
+
+function note(app: App, body: string): Locator {
+  return diff(app).locator(card(app, body));
+}
+
+function underItsLine(app: App, body: string): Locator {
+  return diff(app).locator('.diff-note-row').filter({ has: card(app, body) });
+}
+
+async function openFile(app: App, path: string): Promise<void> {
+  const row = diff(app).getByRole('button', { name: path, exact: true });
+  await expect(row).toBeVisible({ timeout: TURN_MS });
+  if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click();
+  await expect(row).toHaveAttribute('aria-expanded', 'true');
+}
+
+When(
+  'I ask {string} to review the change {string} titled {string} with the findings {string} and {string}',
+  async ({ app, world }, name: string, panelId: string, title: string, first: string, second: string) => {
+    const unified = [
+      `--- a/${REVIEWED}`,
+      `+++ b/${REVIEWED}`,
+      '@@ -1 +1 @@',
+      '-export const answer = 1;',
+      '+export const answer = 2;',
+      '',
+    ].join('\n');
+    const comments = [
+      { id: 'f1', path: REVIEWED, line: 1, body: first, severity: 'bug' },
+      { id: 'f2', path: REVIEWED, line: 1, side: 'old', body: second },
+    ];
+    world.turns.set(name, await app.ask(name, prompts.review(panelId, title, [{ path: REVIEWED, unified }], comments)));
+    await app.waitTurnEnd(name, world.turn(name));
+  },
+);
+
+When('I tell {string} to answer my review with its capital words as its goal', async ({ app, world }, name: string) => {
+  world.turns.set(name, await app.ask(name, prompts.answerReview()));
+  await app.waitTurnEnd(name, world.turn(name));
+});
+
+When('I show the panel {string}', async ({ app }, panelId: string) => {
+  await app.showPanel(panelId);
+});
+
+Then('the diff shows the comment {string} from Claude under its line', async ({ app }, body: string) => {
+  await openFile(app, REVIEWED);
+  await expect(note(app, body)).toHaveAttribute('data-by', 'agent');
+  await expect(underItsLine(app, body)).toHaveCount(1);
+});
+
+When('I dismiss the comment {string}', async ({ app }, body: string) => {
+  await note(app, body).getByRole('button', { name: 'Dismiss' }).click();
+  await expect(note(app, body)).toHaveAttribute('data-state', 'dismissed');
+});
+
+When('I comment {string} on line {int} of {string}', async ({ app }, body: string, line: number, path: string) => {
+  await openFile(app, path);
+  const file = diff(app).locator(`.diff-file[data-path="${path}"]`);
+  const number = file
+    .locator('td.d2h-code-linenumber')
+    .filter({ has: app.page.locator('.line-num2', { hasText: new RegExp(`^\\s*${line}\\s*$`) }) });
+  await number.click();
+  const box = file.getByTestId('diff-comment-box');
+  await box.getByRole('textbox').fill(body);
+  await box.getByRole('button', { name: 'Comment' }).click();
+  await expect(note(app, body)).toHaveAttribute('data-by', 'operator');
+});
+
+Then('my comment {string} on {string} is {string}', async ({ app }, body: string, path: string, state: string) => {
+  await openFile(app, path);
+  await expect(note(app, body)).toHaveAttribute('data-state', state, { timeout: TURN_MS });
+  await expect(underItsLine(app, body)).toHaveCount(1);
+});
+
+Then('the comment {string} is {string}', async ({ app }, body: string, state: string) => {
+  await expect(note(app, body)).toHaveAttribute('data-state', state);
+});
+
+Then('the review bar reads {string}', async ({ app }, text: string) => {
+  await expect(diff(app).getByTestId('diff-review-bar').locator('.diff-review-counts')).toHaveText(text);
+});
+
+When('I send the review', async ({ app, world }) => {
+  const send = diff(app).getByRole('button', { name: /^Send \d+ to session$/ });
+  await expect(send).toBeEnabled();
+  world.marks.set('review', Date.now());
+  await send.click();
+});
+
+Then('Send says {string}', async ({ app }, text: string) => {
+  await expect(diff(app).getByTestId('diff-review-refused')).toHaveText(text);
+});
+
+/** One message is one turn: a review split over several prompts would start several. */
+Then('{string} took the review as one turn', async ({ app, world }, name: string) => {
+  const sid = await app.sidOf(name);
+  const since = world.mark<number>('review');
+  await app.waitTurnEnd(name, since);
+  await app.observeQuiet(sid, Date.now(), LOOK_WINDOW_MS);
+  const states = app.observer.statesSince(sid, since);
+  const starts = states.filter((state, i) => state === 'working' && states[i - 1] !== 'working').length;
+  expect(starts).toBe(1);
 });
 
 /* ------------------------------ expanded panel ------------------------------ */

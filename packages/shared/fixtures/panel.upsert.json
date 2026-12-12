@@ -187,6 +187,84 @@
           "updatedAt": 1754150400000
         }
       }
+    },
+    {
+      "v": 1,
+      "seq": 32,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-42",
+          "sid": "s_abc123",
+          "title": "Pull request 42",
+          "kind": "diff",
+          "content": {
+            "files": [
+              {
+                "path": "src/total.ts",
+                "unified": "diff --git a/src/total.ts b/src/total.ts\nindex 3b18e51..a1c2d3e 100644\n--- a/src/total.ts\n+++ b/src/total.ts\n@@ -1,2 +1,2 @@\n-export const total = 1;\n+export const total = 2;\n"
+              }
+            ],
+            "comments": [
+              { "id": "c1", "path": "src/total.ts", "line": 1, "body": "Two is a magic number.", "severity": "question" },
+              { "id": "c2", "path": "src/total.ts", "line": 1, "side": "old", "body": "This was exported for the tests." }
+            ],
+            "review": {
+              "drafts": [
+                {
+                  "id": "draft-1",
+                  "path": "src/total.ts",
+                  "line": 1,
+                  "side": "new",
+                  "body": "Name the constant.",
+                  "createdAt": 1754150400000
+                }
+              ],
+              "dismissed": ["c2"],
+              "sent": ["c1"]
+            }
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 33,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "source": { "kind": "git", "scope": "uncommitted" },
+            "files": [],
+            "review": {
+              "drafts": [
+                {
+                  "id": "draft-2",
+                  "path": "src/gone.ts",
+                  "line": 4,
+                  "side": "new",
+                  "body": "Still on a file that left the diff.",
+                  "createdAt": 1754150400000
+                }
+              ],
+              "dismissed": [],
+              "sent": []
+            }
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
     }
   ],
   "invalid": [
@@ -318,6 +396,72 @@
               "scope": "uncommitted"
             },
             "files": []
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 34,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-45",
+          "sid": "s_abc123",
+          "title": "Pull request 45",
+          "kind": "diff",
+          "content": {
+            "unified": "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n",
+            "comments": [
+              { "id": "c1", "path": "x.ts", "line": 1, "body": "first" },
+              { "id": "c1", "path": "x.ts", "line": 1, "body": "same id" }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 35,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-46",
+          "sid": "s_abc123",
+          "title": "Pull request 46",
+          "kind": "diff",
+          "content": {
+            "unified": "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n",
+            "comments": [{ "id": "c1", "path": "x.ts", "line": 1, "body": "", "severity": "nit" }]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 36,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-47",
+          "sid": "s_abc123",
+          "title": "Pull request 47",
+          "kind": "diff",
+          "content": {
+            "unified": "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n",
+            "review": { "drafts": [], "dismissed": [] }
           },
           "placement": "context",
           "pin": false,

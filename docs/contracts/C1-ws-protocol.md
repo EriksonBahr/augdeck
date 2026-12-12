@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.1.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37 · Edited only by the orchestrator.
+Version: 3.2.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -44,6 +44,8 @@ Version: 3.1.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `session.group` | `{ sid, gid: string \| null }` | `session.upsert`; `null` loosens the session |
 | `panel.close` | `{ panelId, sid }` | `panel.removed` |
 | `git.diff` | `{ sid, scope: "uncommitted" \| "branch", reqId, full?: string[] }` | `panel.upsert` of that session's panel `augdeck-diff` (kind `diff`, C3), then `git.diff.ok { reqId, panelId }`; or `error` with `reqId` (F37). See "Git diff" below |
+| `review.save` | `{ sid, panelId, drafts: ReviewDraft[], dismissed: string[] }` | `panel.upsert` with the panel's `review` replaced (F39). See "Review" below |
+| `review.send` | `{ sid, panelId, reqId }` | the review typed into the session, `panel.upsert` with what was sent marked, then `review.send.ok { reqId, count }`; or `error` with `reqId` (F39) |
 | `feedback.resolve` | `{ id, outcome: "opened" \| "dismissed" }` | `feedback.removed { id }` (F35). `opened` = this viewer opened the report's `issueUrl`; the daemon cannot see whether the form was submitted and the name does not pretend it can. An id that is unknown or no longer pending → `error unknown_feedback` |
 | `layout.save` | `{ id: "workspace", json }` | — (persists the window's own arrangement, C6; any other `id` → `error bad_message`) |
 | `panel.action` | `{ panelId, sid, action, payload }` | — (F17: an `html` widget asked for something; the daemon logs it and rebroadcasts the same shape) |
@@ -66,6 +68,7 @@ Version: 3.1.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `panel.state` | `{ sid, panelId, state }` (C3 2.2.0: an `app` panel changed state. Carries the **already merged** state, not the patch — whoever just connected receives the same as whoever was open, with no replay) |
 | `panel.removed` | `{ panelId, sid }` |
 | `git.diff.ok` | `{ reqId, panelId }` (F37: the panel was upserted; sent to the asking client only) |
+| `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
@@ -150,6 +153,36 @@ Therefore the distinction is by **listener**, which is deterministic and does no
   not inside a work tree, or git is not installed), `no_base` (`branch` and no default branch
   found), `git_failed` (timeout or a non-zero exit; `msg` carries git's first line).
 
+## Review (3.2.0, F39)
+
+- A review belongs to one `diff` panel and lives in its content, as C3's `review`: the
+  operator's drafts, the agent comments they dismissed, and the ids already sent. It is stored
+  and broadcast with the panel and goes away with it. No new table.
+- `review.save` replaces `drafts` and `dismissed` whole; the daemon keeps `sent`. Last write
+  wins between two viewers. Limits: 200 drafts, body 1..2000 characters. A panel that does not
+  exist or is not a `diff` → `error unknown_panel`.
+- `review.send` sends, in the diff's file order and then by line, every draft and every agent
+  comment (C3 `comments`) that is neither dismissed nor already sent. Their ids join `sent`.
+- Delivery is the session's composer: the daemon pastes one message as a bracketed paste and
+  submits it. The click is the operator's intent, so it starts the turn. The message:
+
+  ```
+  Review comments on "<panel title>" (<n>):
+
+  1. <path>:<line> [operator] <body>
+  2. <path>:<line> [yours, kept by the operator] <body>
+
+  Ask the operator whether to fix these in the code or post them as review comments, then do it.
+  ```
+
+  A comment on the old side reads `<path>:<line> (old)`. For a panel with `source.kind: "git"`
+  the last line is `These are on the working tree's diff. Ask the operator whether to fix them now.`
+- Bodies are typed into a terminal: every control character but newline and tab is removed
+  before the paste, so a body cannot end the paste or send an escape sequence.
+- AugDeck posts nothing anywhere: fixing or posting is the session's work.
+- Errors, always with `reqId` and nothing marked as sent: `unknown_panel`, `nothing_to_send`,
+  `session_not_running` (the session has no process: the operator starts it and sends again).
+
 ## Flow rules
 
 1. **Coalescing**: the daemon aggregates `pty.data` per session in ~16ms windows before sending.
@@ -159,6 +192,9 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 5. Reconnection: the client sends `hello.client{lastSeq}`; the daemon's event ring (in-memory, 5k) covers short gaps; otherwise a full snapshot solves it.
 
 ## Changelog
+
+- 3.2.0 — `review.save`, `review.send` and `review.send.ok` (F39): the operator's review of a
+  diff panel, kept in the panel and sent to the session in one message.
 
 - 3.1.0 — `git.diff` and `git.diff.ok` (F37): the daemon reads the session folder's diff on
   demand and delivers it as the session's `augdeck-diff` panel. The git panel 2.0.0 removed

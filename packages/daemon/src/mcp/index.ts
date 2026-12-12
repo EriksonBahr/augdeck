@@ -13,7 +13,7 @@ const MCP_SESSION_HEADER = 'mcp-session-id';
  * C3 server on streamable HTTP. One transport per MCP session so concurrent claude sessions
  * cannot collide on JSON-RPC ids; augdeck session identity stays per request (x-augdeck-session).
  */
-export function registerMcpRoutes(app: Hono, ctx: DaemonContext): void {
+export function registerMcpRoutes(app: Hono, ctx: DaemonContext): PanelStore {
   const panels = new PanelStore(ctx);
   ctx.bus.snapshotProvider('panels', () => panels.list());
 
@@ -62,6 +62,7 @@ export function registerMcpRoutes(app: Hono, ctx: DaemonContext): void {
     await createMcpServer({ ctx, panels }).connect(transport);
     return transport.handleRequest(request, { parsedBody });
   });
+  return panels;
 }
 
 function rpcError(code: number, message: string) {

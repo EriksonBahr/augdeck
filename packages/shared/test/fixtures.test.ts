@@ -41,6 +41,9 @@ const REQUIRED = [
   'feedback.resolve',
   'git.diff',
   'git.diff.ok',
+  'review.save',
+  'review.send',
+  'review.send.ok',
 ];
 
 describe('golden fixtures', () => {

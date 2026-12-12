@@ -25,6 +25,14 @@ export interface GitDiffAsk {
   msg?: string;
 }
 
+/** F39: the last `review.send` of a panel, until it is answered (C1 3.2.0). */
+export interface ReviewSend {
+  reqId: string;
+  status: 'pending' | 'ok' | 'refused';
+  code?: string;
+  msg?: string;
+}
+
 export interface AugDeckState {
   connection: ConnectionStatus;
   serverVersion: string | null;
@@ -51,16 +59,19 @@ export interface AugDeckState {
   lastError: ServerError | null;
   /** By sid. A refusal answering one of these is said in the dock, not as `lastError`. */
   gitDiffs: Map<string, GitDiffAsk>;
+  /** By `panelKey`. A refusal answering one of these is said beside its Send, not as `lastError`. */
+  reviewSends: Map<string, ReviewSend>;
   apply: (message: ServerMessage) => void;
   setConnection: (status: ConnectionStatus) => void;
   setFocused: (sid: string | null) => void;
   noteGitDiff: (sid: string, ask: GitDiffAsk | null) => void;
+  noteReviewSend: (key: string, send: ReviewSend) => void;
   reset: () => void;
 }
 
 export type AugDeckData = Omit<
   AugDeckState,
-  'apply' | 'setConnection' | 'setFocused' | 'noteGitDiff' | 'reset'
+  'apply' | 'setConnection' | 'setFocused' | 'noteGitDiff' | 'noteReviewSend' | 'reset'
 >;
 
 export const panelKey = (sid: string, panelId: string): string => `${sid}/${panelId}`;
@@ -82,18 +93,20 @@ function initialData(): AugDeckData {
     focusedSid: null,
     lastError: null,
     gitDiffs: new Map(),
+    reviewSends: new Map(),
   };
 }
 
-function answerGitDiff(
-  asks: Map<string, GitDiffAsk>,
+/** The asks keyed by what they were for, with the one carrying `reqId` answered; null if none. */
+function answer<A extends { reqId: string; status: string; code?: string; msg?: string }>(
+  asks: Map<string, A>,
   reqId: string,
-  answer: Pick<GitDiffAsk, 'status' | 'code' | 'msg'>,
-): Map<string, GitDiffAsk> | null {
-  for (const [sid, ask] of asks) {
+  reply: Pick<A, 'status' | 'code' | 'msg'>,
+): Map<string, A> | null {
+  for (const [key, ask] of asks) {
     if (ask.reqId !== reqId) continue;
     const { code: _code, msg: _msg, ...rest } = ask;
-    return new Map(asks).set(sid, { ...rest, ...answer });
+    return new Map(asks).set(key, { ...rest, ...reply } as A);
   }
   return null;
 }
@@ -136,6 +149,8 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
       return { gitDiffs };
     }),
 
+  noteReviewSend: (key, send) => set((state) => ({ reviewSends: new Map(state.reviewSends).set(key, send) })),
+
   reset: () => {
     ptyStreams.clearStreams();
     set(initialData());
@@ -163,6 +178,9 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
             // A new connection answers nothing asked on the old one.
             gitDiffs: new Map(
               [...state.gitDiffs].filter(([, ask]) => ask.status !== 'pending'),
+            ),
+            reviewSends: new Map(
+              [...state.reviewSends].filter(([, send]) => send.status !== 'pending'),
             ),
           };
         // Archiving moves a session between the two maps; its panels stay for the restore.
@@ -252,14 +270,20 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
         case 'cwd.recent.ok':
           return { ...base, recentCwds: message.data.items };
         case 'git.diff.ok': {
-          const gitDiffs = answerGitDiff(state.gitDiffs, message.data.reqId, { status: 'ok' });
+          const gitDiffs = answer(state.gitDiffs, message.data.reqId, { status: 'ok' });
           return gitDiffs === null ? base : { ...base, gitDiffs };
+        }
+        case 'review.send.ok': {
+          const reviewSends = answer(state.reviewSends, message.data.reqId, { status: 'ok' });
+          return reviewSends === null ? base : { ...base, reviewSends };
         }
         case 'error': {
           const { reqId, code, msg } = message.data;
-          const gitDiffs =
-            reqId === undefined ? null : answerGitDiff(state.gitDiffs, reqId, { status: 'refused', code, msg });
-          return gitDiffs === null ? { ...base, lastError: message.data } : { ...base, gitDiffs };
+          if (reqId === undefined) return { ...base, lastError: message.data };
+          const gitDiffs = answer(state.gitDiffs, reqId, { status: 'refused', code, msg });
+          if (gitDiffs !== null) return { ...base, gitDiffs };
+          const reviewSends = answer(state.reviewSends, reqId, { status: 'refused', code, msg });
+          return reviewSends === null ? { ...base, lastError: message.data } : { ...base, reviewSends };
         }
         default:
           return base;

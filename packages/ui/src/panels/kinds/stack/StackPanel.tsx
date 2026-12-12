@@ -2,7 +2,7 @@ import { useMemo, type JSX } from 'react';
 import { parsePanelContent, type Component } from '@augdeck/shared';
 import { InvalidContent } from '../InvalidContent';
 import { MarkdownPanel } from '../MarkdownPanel';
-import { MermaidPanel } from '../MermaidPanel';
+import { MermaidView } from '../MermaidPanel';
 import { ProgressPanel } from '../ProgressPanel';
 import { TablePanel } from '../TablePanel';
 import { TasklistPanel } from '../TasklistPanel';
@@ -39,7 +39,7 @@ function StackItem({ item, panelId, sid }: { item: Component; panelId: string; s
       return <TasklistPanel content={content} panelId={panelId} sid={sid} />;
     }
     case 'mermaid':
-      return <MermaidPanel content={item.src} panelId={panelId} sid={sid} />;
+      return <MermaidView code={item.src} panelId={panelId} />;
   }
 }
 

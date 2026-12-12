@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type JSX } from 'react';
 import { parsePanelContent } from '@augdeck/shared';
+import { DiagramZoom } from './DiagramZoom';
 import { InvalidContent } from './InvalidContent';
 import { loadMermaid, MERMAID_CONFIG, nextRenderId } from './mermaid-loader';
 import type { PanelKindProps } from './types';
@@ -16,7 +17,16 @@ interface Render {
 
 const PENDING: Render = { svg: null, error: null };
 
-function MermaidView({ code, panelId }: { code: string; panelId: string }): JSX.Element {
+/** The diagram as mermaid draws it; `zoom` only for the mermaid kind itself (C6 4.2.0, F40). */
+export function MermaidView({
+  code,
+  panelId,
+  zoom,
+}: {
+  code: string;
+  panelId: string;
+  zoom?: { expanded: boolean };
+}): JSX.Element {
   const [render, setRender] = useState<Render>(PENDING);
 
   // Keyed on the source: an upsert with the same diagram never re-runs mermaid.
@@ -52,6 +62,9 @@ function MermaidView({ code, panelId }: { code: string; panelId: string }): JSX.
 
   if (render.svg === null) return <p className="panel-note">rendering diagram…</p>;
 
+  // A new source passes through "rendering", so a new diagram always mounts fitted.
+  if (zoom !== undefined) return <DiagramZoom svg={render.svg} expanded={zoom.expanded} />;
+
   return (
     <div
       className="panel-mermaid"
@@ -61,8 +74,8 @@ function MermaidView({ code, panelId }: { code: string; panelId: string }): JSX.
   );
 }
 
-export function MermaidPanel({ content, panelId }: PanelKindProps): JSX.Element {
+export function MermaidPanel({ content, panelId, expanded = false }: PanelKindProps): JSX.Element {
   const parsed = useMemo(() => parsePanelContent('mermaid', content), [content]);
   if (!parsed.success) return <InvalidContent kind="mermaid" error={parsed.error} />;
-  return <MermaidView code={parsed.data} panelId={panelId} />;
+  return <MermaidView code={parsed.data} panelId={panelId} zoom={{ expanded }} />;
 }

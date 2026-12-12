@@ -1,0 +1,93 @@
+{
+  "dir": "c2s",
+  "t": "review.save",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "pr-42",
+        "drafts": [
+          {
+            "id": "draft-1",
+            "path": "src/cart/total.ts",
+            "line": 12,
+            "side": "new",
+            "body": "Round once, on the final total.",
+            "createdAt": 1754150400000
+          },
+          {
+            "id": "draft-2",
+            "path": "src/cart/total.ts",
+            "line": 9,
+            "side": "old",
+            "body": "Why did this go?\nIt was the only guard.",
+            "createdAt": 1754150401000
+          }
+        ],
+        "dismissed": ["c3"]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": { "sid": "s_abc123", "panelId": "augdeck-diff", "drafts": [], "dismissed": [] }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "pr-42",
+        "drafts": [
+          { "id": "draft-1", "path": "src/a.ts", "line": 3, "side": "new", "body": "", "createdAt": 1754150400000 }
+        ],
+        "dismissed": []
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "pr-42",
+        "drafts": [
+          { "id": "draft-1", "path": "src/a.ts", "line": 0, "side": "new", "body": "zero", "createdAt": 1754150400000 }
+        ],
+        "dismissed": []
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "pr-42",
+        "drafts": [
+          { "id": "draft-1", "path": "src/a.ts", "line": 3, "body": "no side", "createdAt": 1754150400000 }
+        ],
+        "dismissed": []
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "review.save",
+      "data": { "sid": "s_abc123", "panelId": "pr-42", "drafts": [] }
+    }
+  ]
+}

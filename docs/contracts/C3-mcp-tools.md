@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.1.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37 · Edited only by the orchestrator.
+Version: 4.2.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Server
 
@@ -37,6 +37,9 @@ already shows your prose - panels are for what text scrolls away from.
 The operator opens the working tree's diff themselves - send a diff panel
 only for a change that is not the working tree (a pull request, a commit
 range) or when asked.
+REVIEWING a change: one diff panel per change, your findings as `comments`
+on its lines, the same panel_id updated as you go. The operator adds their
+own and sends them all back to you here in one message.
 ```
 
 ## Tools
@@ -52,7 +55,8 @@ result: { ok: true, panel_id }
 
 Content["markdown"] = string (GFM)
 Content["mermaid"]  = string (plain mermaid code, no fence)
-Content["diff"]     = { unified: string } | { files: DiffFile[] }   // see "Diff content" below
+Content["diff"]     = { unified: string, comments?: DiffComment[] }
+                    | { files: DiffFile[], comments?: DiffComment[] }   // see "Diff content" below
 Content["table"]    = { columns: string[], rows: (string|number)[][] }
 Content["tasklist"] = { tasks: [{ id, title, status: "todo"|"doing"|"done"|"blocked", note? }] }
 Content["progress"] = { label?: string(<=80), current: number, total?: number,
@@ -86,6 +90,22 @@ DiffFile = { path, unified: string,
   and is written by the daemon alone (C1 `git.diff`); the tool refuses a `content` carrying it.
 - `panel_id: "augdeck-diff"` is the daemon's (C1 `git.diff`): the tool refuses it.
 - One panel per change under review: a second pull request is a second `panel_id`.
+
+#### Review comments (4.2.0, F39)
+
+```ts
+DiffComment = { id: slug, path, line: int>=1, side?: "new"|"old",      // default "new"
+                body: string(1..2000), severity?: "bug"|"question"|"suggestion" }
+ReviewDraft = { id, path, line, side: "new"|"old", body: string(1..2000), createdAt }
+```
+
+- `comments` (up to 200) are the agent's findings, shown under their lines. The agent sends the
+  whole list on every upsert; an `id` it keeps is the same comment.
+- `review: { drafts: ReviewDraft[], dismissed: string[], sent: string[] }` sits beside
+  `comments` and is the daemon's (C1 "Review"): the tool refuses a `content` carrying it, and an
+  upsert of an existing panel keeps the stored `review`.
+- The operator's drafts and the comments they kept reach the model as one message in the
+  terminal (C1 `review.send`), never through a tool result.
 
 Same `panel_id` (per session) = in-place update. Zod validation per kind; invalid content → `isError` with the validation error (the model fixes it and calls again). Convention: task board = `panel_id: "tasks"`, kind `tasklist`.
 
@@ -279,6 +299,9 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 4. Names, schemas and semantics above are immutable without a bump of this contract.
 
 ## Changelog
+
+- 4.2.0 — diff content gains `comments`, the agent's findings on lines, and the daemon-only
+  `review` (F39). The instructions say how to review a change.
 
 - 4.1.0 — diff content gains optional per-file fields (`oldPath`, `status`, `additions`,
   `deletions`, `generated`, `binary`, `omitted`) and the daemon-only `source` (F37). The panel

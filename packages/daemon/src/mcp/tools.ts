@@ -3,10 +3,12 @@ import { z } from 'zod';
 import {
   APP_STATE_MAX_BYTES,
   APP_VIEW_MAX_BYTES,
+  DIFF_COMMENTS_MAX,
   GIT_DIFF_PANEL_ID,
   appOnActionSchema,
   appStateSchema,
   appViewSchema,
+  diffCommentSchema,
   diffFileSchema,
   panelContentSchemas,
   panelPlacementSchema,
@@ -40,13 +42,17 @@ const DIFF_ID_RESERVED =
 const DIFF_SOURCE_REFUSED =
   'content.source is written by AugDeck alone: send the diff as {"files":[...]} without it';
 
+const DIFF_REVIEW_REFUSED =
+  'content.review is written by AugDeck alone: send your findings as "comments" without it';
+
 /**
- * The files arm keeps unknown keys, so a `source` the model sends reaches the handler and is
- * refused with a reason instead of being dropped without a word.
+ * Both arms keep unknown keys, so a `source` or `review` the model sends reaches the handler and
+ * is refused with a reason instead of being dropped without a word.
  */
+const diffCommentsInput = z.array(diffCommentSchema).max(DIFF_COMMENTS_MAX).optional();
 const diffContentInput = z.union([
-  z.object({ unified: z.string() }),
-  z.looseObject({ files: z.array(diffFileSchema).min(1) }),
+  z.looseObject({ unified: z.string(), comments: diffCommentsInput }),
+  z.looseObject({ files: z.array(diffFileSchema).min(1), comments: diffCommentsInput }),
 ]);
 
 const APP_MOVED =
@@ -78,7 +84,9 @@ const panelContentInput = z
     diffContentInput.describe(
       'kind diff. Example: {"unified":"--- a/x.ts\\n+++ b/x.ts\\n@@ -1 +1 @@\\n-a\\n+b"}, or ' +
         '{"files":[{"path":"x.ts","unified":"..."}]}; per file, status, additions, deletions, ' +
-        'oldPath, generated, binary and omitted are optional.',
+        'oldPath, generated, binary and omitted are optional. Findings on lines go beside them: ' +
+        '"comments":[{"id":"c1","path":"x.ts","line":1,"body":"...","severity":"bug"}], ' +
+        'side "old" for a removed line; resend the whole list, same id = same comment.',
     ),
     panelContentSchemas.table.describe(
       'kind table. Example: {"columns":["file","lines"],"rows":[["x.ts",12]]}',
@@ -148,6 +156,9 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
       if (args.panel_id === GIT_DIFF_PANEL_ID) return toolError(DIFF_ID_RESERVED);
       if (args.kind === 'diff' && typeof args.content === 'object' && 'source' in args.content) {
         return toolError(DIFF_SOURCE_REFUSED);
+      }
+      if (args.kind === 'diff' && typeof args.content === 'object' && 'review' in args.content) {
+        return toolError(DIFF_REVIEW_REFUSED);
       }
       if (args.kind === 'html' && !isHtmlEnabled()) {
         return toolError(`panel kind "${args.kind}" is ${NOT_YET_ENABLED}`);

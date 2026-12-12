@@ -237,6 +237,7 @@
 
 .panel-diff-html {
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 /* The row above already names the file. */
@@ -247,4 +248,184 @@
 .panel-diff-html .d2h-file-wrapper {
   border-color: #30363d;
   margin-bottom: 0;
+}
+
+.diff-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.diff-comment-count {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(56, 139, 253, 0.2);
+  color: #79c0ff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* F39: comment rows sit inside diff2html's table, under their line, across every column. */
+.diff-note-row > .diff-note-cell {
+  padding: 6px 8px;
+  background: #0d1117;
+  border-top: 1px solid #21262d;
+  border-bottom: 1px solid #21262d;
+}
+
+.diff-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  left: 8px;
+  max-width: 720px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  white-space: normal;
+}
+
+/*
+ * diff2html's table is wider than a narrow dock and scrolls sideways. A sticky box cannot leave
+ * its cell, so a note no wider than what is visible is what lets it stay in view while scrolling.
+ */
+.diff-note-cell > .diff-notes {
+  width: calc(100cqw - 16px);
+}
+
+.diff-notes-rest {
+  padding: 6px 8px;
+}
+
+.diff-note {
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  background: #161b22;
+  padding: 6px 8px;
+}
+
+.diff-note[data-state='dismissed'] {
+  opacity: 0.5;
+}
+
+.diff-note-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #8b949e;
+}
+
+.diff-note-who {
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+.diff-note-tag {
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 0 6px;
+}
+
+.diff-note-bug {
+  color: #f85149;
+  border-color: rgba(248, 81, 73, 0.4);
+}
+
+.diff-note-question {
+  color: #d29922;
+}
+
+.diff-note-suggestion {
+  color: #58a6ff;
+}
+
+.diff-note-act {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.diff-note-body {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #e6edf3;
+}
+
+.diff-note-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 4px 6px;
+  background: #0d1117;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+.diff-note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.diff-note-button {
+  background: #21262d;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font: inherit;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+
+.diff-note-primary {
+  background: #238636;
+  border-color: #2ea043;
+}
+
+.diff-note-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The bottom padding clears the status pill, fixed over the window's bottom 30px on the right. */
+.diff-review-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 6px 4px 28px;
+  border-top: 1px solid #30363d;
+}
+
+.diff-review-counts {
+  flex: 1 1 auto;
+  color: #8b949e;
+}
+
+.diff-review-refused {
+  color: #f85149;
+}
+
+.diff-outside {
+  padding: 6px 4px;
+}
+
+.diff-outside-title {
+  font-weight: 600;
+  color: #8b949e;
+  margin-bottom: 4px;
+}
+
+.diff-outside-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
 }

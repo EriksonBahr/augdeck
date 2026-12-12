@@ -40,6 +40,25 @@ export const prompts = {
     `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "diff" ` +
     `and content ${json({ files })} — every unified string exactly as given. ${ONLY}`,
 
+  review: (
+    panelId: string,
+    title: string,
+    files: Array<{ path: string; unified: string }>,
+    comments: Array<Record<string, unknown>>,
+  ): string =>
+    `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "diff" ` +
+    `and content ${json({ files, comments })} — every string exactly as given. ${ONLY}`,
+
+  /** The review arrives later as one pasted message; the goal is how a scenario reads what it held. */
+  answerReview: (): string =>
+    'My next message will list review comments. When it arrives, call the augdeck MCP tool ui_status with goal set to ' +
+    'the words written in capital letters in its numbered list, in the order they appear, separated by single spaces, ' +
+    'and do nothing else. Do not call any tool now. Reply with only the word OK.',
+
+  mermaid: (panelId: string, title: string, code: string): string =>
+    `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "mermaid" ` +
+    `and content ${json(code)} — the string exactly as given. ${ONLY}`,
+
   removePanel: (panelId: string): string =>
     `Call the augdeck MCP tool ui_panel_remove with panel_id ${json(panelId)}. ${ONLY}`,
 

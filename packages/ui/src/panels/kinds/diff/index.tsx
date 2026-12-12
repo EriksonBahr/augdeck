@@ -4,12 +4,22 @@ import { parsePanelContent, type PanelContent } from '@augdeck/shared';
 import { actions } from '../../../state';
 import { InvalidContent } from '../InvalidContent';
 import type { PanelKindProps } from '../types';
-import { FileBody } from './FileBody';
+import { FileBody, type BodyLayout } from './FileBody';
 import { Counts, FileRowView } from './FileRow';
 import { groupRows, plural, toRows, totalsOf, type FileRow } from './model';
+import { NoteCard } from './NoteCard';
+import { fileCount, notesByFile, notesOf, type Note, type ReviewHandlers } from './review';
+import { ReviewBar } from './ReviewBar';
 import { SummaryBar } from './Summary';
 import { useViewed, viewedMark } from './viewed';
 import './diff.css';
+
+const NO_NOTES: readonly Note[] = [];
+
+/** Unique within its panel; `crypto.randomUUID` is missing outside a secure context. */
+function draftId(): string {
+  return `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 /** C6 4.1.0: from this width an expanded diff puts its files beside the chosen one. */
 const COLUMNS_MIN_PX = 900;
@@ -40,6 +50,8 @@ function DiffView({
 }): JSX.Element {
   const panel = `${sid}/${panelId}`;
   const rows = useMemo(() => toRows(diff), [diff]);
+  const notes = useMemo(() => notesOf(diff), [diff]);
+  const { byRow, outside } = useMemo(() => notesByFile(notes, rows), [notes, rows]);
   const { files, generated } = useMemo(() => groupRows(rows), [rows]);
   const totals = useMemo(() => totalsOf(files), [files]);
   const generatedTotals = useMemo(() => totalsOf(generated), [generated]);
@@ -84,6 +96,31 @@ function DiffView({
     }
   };
 
+  const { drafts, dismissed } = diff.review ?? { drafts: [], dismissed: [] };
+  const review: ReviewHandlers = {
+    add: (path, side, line, body) =>
+      actions.saveReview(
+        sid,
+        panelId,
+        [...drafts, { id: draftId(), path, line, side, body, createdAt: Date.now() }],
+        dismissed,
+      ),
+    remove: (id) => actions.saveReview(sid, panelId, drafts.filter((d) => d.id !== id), dismissed),
+    dismiss: (id, on) =>
+      actions.saveReview(sid, panelId, drafts, on ? [...dismissed, id] : dismissed.filter((d) => d !== id)),
+  };
+
+  const body = (row: FileRow, layout: BodyLayout): JSX.Element => (
+    <FileBody
+      key={row.path}
+      row={row}
+      layout={layout}
+      notes={byRow.get(row.path) ?? NO_NOTES}
+      review={review}
+      {...(showAnyway === undefined ? {} : { onShowAnyway: showAnyway })}
+    />
+  );
+
   const rowFor = (row: FileRow, reviewable: boolean): JSX.Element => {
     const isOpen = columns ? chosenRow?.path === row.path : open.has(row.path);
     return (
@@ -93,11 +130,10 @@ function DiffView({
         open={isOpen}
         viewed={isViewed(row)}
         onOpen={() => (columns ? setChosen(row.path) : toggleOpen(row.path))}
+        comments={fileCount(byRow.get(row.path) ?? NO_NOTES)}
         {...(reviewable ? { onViewed: () => markViewed(row) } : {})}
       >
-        {isOpen && !columns ? (
-          <FileBody row={row} layout="line-by-line" {...(showAnyway === undefined ? {} : { onShowAnyway: showAnyway })} />
-        ) : null}
+        {isOpen && !columns ? body(row, 'line-by-line') : null}
       </FileRowView>
     );
   };
@@ -127,6 +163,17 @@ function DiffView({
           {generatedOpen ? <ul className="diff-files">{generated.map((row) => rowFor(row, false))}</ul> : null}
         </li>
       )}
+      {outside.length === 0 ? null : (
+        <li className="diff-outside" data-testid="diff-outside">
+          <div className="diff-outside-title">Not in this diff</div>
+          {outside.map((note) => (
+            <div key={note.id} className="diff-outside-note">
+              <div className="diff-dir">{note.path}</div>
+              <NoteCard note={note} review={review} where />
+            </div>
+          ))}
+        </li>
+      )}
     </ul>
   );
 
@@ -139,25 +186,17 @@ function DiffView({
         {...(source === undefined ? {} : { source })}
         {...(updatedAt === undefined ? {} : { updatedAt })}
       />
-      {rows.length === 0 ? (
+      {rows.length === 0 && outside.length === 0 ? (
         <p className="panel-note">No changes.</p>
       ) : columns ? (
         <div className="diff-columns">
           <div className="diff-list">{list}</div>
-          <div className="diff-chosen">
-            {chosenRow === undefined ? null : (
-              <FileBody
-                key={chosenRow.path}
-                row={chosenRow}
-                layout="side-by-side"
-                {...(showAnyway === undefined ? {} : { onShowAnyway: showAnyway })}
-              />
-            )}
-          </div>
+          <div className="diff-chosen">{chosenRow === undefined ? null : body(chosenRow, 'side-by-side')}</div>
         </div>
       ) : (
-        list
+        <div className="diff-scroll">{list}</div>
       )}
+      {notes.length === 0 ? null : <ReviewBar sid={sid} panelId={panelId} notes={notes} />}
     </div>
   );
 }

@@ -19,6 +19,9 @@ RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
 The operator opens the working tree's diff themselves - send a diff panel
 only for a change that is not the working tree (a pull request, a commit
-range) or when asked.`;
+range) or when asked.
+REVIEWING a change: one diff panel per change, your findings as \`comments\`
+on its lines, the same panel_id updated as you go. The operator adds their
+own and sends them all back to you here in one message.`;
 
 export const MCP_SERVER_NAME = 'augdeck';

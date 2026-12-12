@@ -120,6 +120,26 @@ describe('panel content', () => {
     ).toBe(false);
   });
 
+  // C3 4.2.0: comments beside either shape, the daemon's review beside them.
+  it('reads comments and a review on both diff shapes, within the limits', () => {
+    const comment = { id: 'c1', path: 'a.ts', line: 3, body: 'why?' };
+    const draft = { id: 'draft-1', path: 'a.ts', line: 2, side: 'old', body: 'gone', createdAt: 1 };
+    const review = { drafts: [draft], dismissed: ['c1'], sent: [] };
+    expect(parsePanelContent('diff', { unified: '', comments: [comment], review }).success).toBe(true);
+    expect(parsePanelContent('diff', { files: [{ path: 'a', unified: '' }], comments: [comment], review }).success).toBe(true);
+
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ ...comment, id: `c${i}` }));
+    expect(parsePanelContent('diff', { unified: '', comments: many(200) }).success).toBe(true);
+    expect(parsePanelContent('diff', { unified: '', comments: many(201) }).success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '', comments: [comment, comment] }).success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '', comments: [{ ...comment, body: 'x'.repeat(2001) }] }).success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '', comments: [{ ...comment, id: 'not a slug' }] }).success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '', comments: [{ ...comment, side: 'both' }] }).success).toBe(false);
+    expect(parsePanelContent('diff', { unified: '', review: { drafts: [], dismissed: [] } }).success).toBe(false);
+    const drafts = Array.from({ length: 201 }, (_, i) => ({ ...draft, id: `d${i}` }));
+    expect(parsePanelContent('diff', { unified: '', review: { ...review, drafts } }).success).toBe(false);
+  });
+
   it('keeps the source beside the files', () => {
     const parsed = parsePanelContent('diff', {
       files: [{ path: 'a', unified: '' }],

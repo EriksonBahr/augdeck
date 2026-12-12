@@ -414,6 +414,78 @@ describe('ui_panel_upsert', () => {
     expect(ids).not.toContain('augdeck-diff');
     expect(ids).not.toContain('pr-43');
   });
+
+  // C3 4.2.0: `comments` are the agent's; `review` is the daemon's, refused, and kept on update.
+  it('takes comments on both diff shapes, refuses a review, and keeps the stored review', async () => {
+    const client = await mcpClient();
+    const ws = await inbox();
+    const unified = '--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n';
+    const comments = [
+      { id: 'c1', path: 'x.ts', line: 1, body: 'Why b?', severity: 'question' },
+      { id: 'c2', path: 'x.ts', line: 1, side: 'old', body: 'a was tested.' },
+    ];
+    const first = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'rv-1', title: 'Review', kind: 'diff', content: { unified, comments } },
+    });
+    expect(first.isError).toBeFalsy();
+    expect((await ws.next('panel.upsert')).data.panel.content).toEqual({ unified, comments });
+
+    const files = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'rv-2', title: 'Review', kind: 'diff', content: { files: [{ path: 'x.ts', unified }], comments } },
+    });
+    expect(files.isError).toBeFalsy();
+    expect((await ws.next('panel.upsert')).data.panel.content).toEqual({ files: [{ path: 'x.ts', unified }], comments });
+
+    for (const content of [
+      { unified, review: { drafts: [], dismissed: [], sent: [] } },
+      { files: [{ path: 'x.ts', unified }], review: { drafts: [], dismissed: [], sent: [] } },
+    ]) {
+      const refused = await client.callTool({
+        name: 'ui_panel_upsert',
+        arguments: { panel_id: 'rv-3', title: 'Review', kind: 'diff', content },
+      });
+      expect(refused.isError).toBe(true);
+      expect(text(refused)).toContain('content.review is written by AugDeck alone');
+    }
+
+    const invalid: unknown[] = [
+      [comments[0], comments[0]],
+      Array.from({ length: 201 }, (_, i) => ({ ...comments[0], id: `c${i}` })),
+      [{ ...comments[0], body: 'x'.repeat(2001) }],
+      [{ ...comments[0], body: '' }],
+      [{ ...comments[0], line: 0 }],
+      [{ ...comments[0], severity: 'nit' }],
+    ];
+    for (const bad of invalid) {
+      const result = await client.callTool({
+        name: 'ui_panel_upsert',
+        arguments: { panel_id: 'rv-4', title: 'Review', kind: 'diff', content: { unified, comments: bad } },
+      });
+      expect(result.isError).toBe(true);
+    }
+    const ids = (await helloSnapshot(ws)).panels.map((p) => p.panelId);
+    expect(ids).not.toContain('rv-3');
+    expect(ids).not.toContain('rv-4');
+
+    const save = encodeClientMessage(
+      'review.save',
+      { sid, panelId: 'rv-1', drafts: [{ id: 'd1', path: 'x.ts', line: 1, side: 'new', body: 'Mine.', createdAt: 1 }], dismissed: ['c2'] },
+      Date.now(),
+    );
+    ws.send(save);
+    const saved = await ws.next('panel.upsert');
+    const kept = (saved.data.panel.content as { review: unknown }).review;
+    expect(kept).toEqual({ drafts: [expect.objectContaining({ id: 'd1' })], dismissed: ['c2'], sent: [] });
+
+    const again = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'rv-1', title: 'Review', kind: 'diff', content: { unified, comments: [comments[0]] } },
+    });
+    expect(again.isError).toBeFalsy();
+    expect((await ws.next('panel.upsert')).data.panel.content).toEqual({ unified, comments: [comments[0]], review: kept });
+  });
 });
 
 describe('ui_app_upsert and ui_app_state (C3 3.0.0)', () => {

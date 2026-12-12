@@ -263,6 +263,77 @@
   height: auto;
 }
 
+/* F40: the toolbar stays put while the viewport under it scrolls. */
+.diagram-zoom {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.diagram-toolbar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(13, 17, 23, 0.85);
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.diagram-toolbar button {
+  min-width: 22px;
+  padding: 1px 6px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: #e6edf3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.diagram-toolbar button:hover:not(:disabled) {
+  background: #21262d;
+}
+
+.diagram-toolbar button:disabled {
+  color: #6e7681;
+  cursor: default;
+}
+
+.diagram-toolbar button[aria-pressed='true'] {
+  color: #58a6ff;
+}
+
+.diagram-scale {
+  min-width: 38px;
+  text-align: center;
+  color: #8b949e;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagram-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.diagram-viewport:active {
+  cursor: grabbing;
+}
+
+.diagram-canvas svg {
+  display: block;
+}
+
 /* Table */
 
 .panel-table-scroll {

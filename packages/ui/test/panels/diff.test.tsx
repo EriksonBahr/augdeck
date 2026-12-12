@@ -234,7 +234,7 @@ describe('diff panel: expanded (C6 4.1.0)', () => {
     renderHost();
     act(() => usePanelExpand.getState().open());
     expect(screen.getByTestId('panel-diff').dataset['layout']).toBe('columns');
-    expect(document.querySelector('.diff-chosen .d2h-file-side-diff')).toBeTruthy();
+    expect(document.querySelector('.diff-chosen .d2h-files-diff')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'src/a.ts' }).getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'docs/b.md' }));
     expect(screen.getByRole('button', { name: 'docs/b.md' }).getAttribute('aria-expanded')).toBe('true');
@@ -245,6 +245,6 @@ describe('diff panel: expanded (C6 4.1.0)', () => {
       window.dispatchEvent(new Event('resize'));
     });
     expect(screen.getByTestId('panel-diff').dataset['layout']).toBe('list');
-    expect(document.querySelector('.d2h-file-side-diff')).toBeNull();
+    expect(document.querySelector('.d2h-files-diff')).toBeNull();
   });
 });

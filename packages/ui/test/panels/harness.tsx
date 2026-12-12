@@ -46,7 +46,13 @@ export function upsert(panel: Panel): void {
 }
 
 export function resetPanels(): void {
-  useAugDeckStore.setState({ panels: new Map(), sessions: new Map(), focusedSid: null, gitDiffs: new Map() });
+  useAugDeckStore.setState({
+    panels: new Map(),
+    sessions: new Map(),
+    focusedSid: null,
+    gitDiffs: new Map(),
+    reviewSends: new Map(),
+  });
   useShellStore.setState({ activeSid: null });
   usePanelExpand.setState({ active: null, expanded: null });
   vi.useRealTimers();
