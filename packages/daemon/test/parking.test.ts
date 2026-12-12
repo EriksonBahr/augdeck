@@ -368,6 +368,7 @@ describe('parking the process', () => {
 
   it('resumes after the park when the resume comes while the process is still dying', async () => {
     const r = await rig({ killGraceMs: 200 });
+    r.registry.patch(r.sid, { lastActiveAt: r.state().createdAt + 1 });
     r.pty.stubborn = true;
     const parking = r.bus.dispatch('session.park', { sid: r.sid });
     for (let i = 0; i < 100 && r.state().state !== 'parked'; i += 1) await delay(1);

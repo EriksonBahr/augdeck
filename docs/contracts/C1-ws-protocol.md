@@ -190,11 +190,15 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 3. **Attach**: snapshot first, then stream. The UI writes the snapshot and follows frames in order of arrival.
 4. **Session without a viewer**: the daemon keeps consuming the PTY (xterm headless + log), it just does not send frames.
 5. Reconnection: the client sends `hello.client{lastSeq}`; the daemon's event ring (in-memory, 5k) covers short gaps; otherwise a full snapshot solves it.
+6. Shutdown (3.2.1): from the signal on, the daemon accepts no client message; the ones it had
+   accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
 
 - 3.2.1 — `error bad_cwd` on a `session.create` whose `cwd` is not an existing directory, and
-  `error cwd_missing` on a `session.resume` whose folder is gone; neither changes anything.
+  `error cwd_missing` on a `session.resume` whose folder is gone; neither changes anything. The
+  lazy resume on `attach` does not spawn either: the viewer says the folder is gone. Flow rule 6:
+  what the daemon does with client messages at shutdown.
 
 - 3.2.0 — `review.save`, `review.send` and `review.send.ok` (F39): the operator's review of a
   diff panel, kept in the panel and sent to the session in one message.
