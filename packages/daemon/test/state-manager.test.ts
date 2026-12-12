@@ -274,7 +274,10 @@ describe('C1 actions', () => {
 
   it('resumes with the claude session id when there is one', () => {
     const h = harness();
-    h.registry.patch(h.session.sid, { claudeSessionId: 'claude-1' });
+    h.registry.patch(h.session.sid, {
+      claudeSessionId: 'claude-1',
+      lastActiveAt: h.session.createdAt + 1,
+    });
     h.bus.dispatch('session.park', { sid: h.session.sid });
     h.bus.dispatch('session.resume', { sid: h.session.sid });
 

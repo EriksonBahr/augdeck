@@ -120,7 +120,11 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
     const first = await boot(home, { snapshotIntervalMs: 20 });
     const alpha = first.registry.create({ cwd: '/tmp/alpha', name: 'alpha' });
     const beta = first.registry.create({ cwd: '/tmp/beta', name: 'beta' });
-    first.registry.patch(alpha.sid, { claudeSessionId: 'claude-alpha', state: 'working' });
+    first.registry.patch(alpha.sid, {
+      claudeSessionId: 'claude-alpha',
+      state: 'working',
+      lastActiveAt: alpha.createdAt + 1,
+    });
     first.bus.publish('panel.upsert', { panel: panelOf(alpha.sid, 'plan') });
     first.bus.publish('panel.upsert', { panel: panelOf(beta.sid, 'notes', 'Notes') });
 
@@ -174,7 +178,10 @@ describe('F12 acceptance 1 and 3: nothing is lost and nothing spawns on boot', (
     const booted = await boot(home);
     const session = booted.registry.create({ cwd: '/tmp/parked', name: 'parked' });
     booted.registry.patch(session.sid, { state: 'starting' });
-    booted.registry.patch(session.sid, { claudeSessionId: 'claude-parked' });
+    booted.registry.patch(session.sid, {
+      claudeSessionId: 'claude-parked',
+      lastActiveAt: session.createdAt + 1,
+    });
 
     // What F13 does: mark parked, then kill. The SIGTERM is ours and lands inside the window
     // that guards against a start loop -- counting it would block the way back.

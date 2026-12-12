@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.0 · C2 2.0.0 · C3 4.2.0 · C4 3.0.0 · C5 3.0.0 · C6 4.3.0.
+- Contracts: C1 3.2.0 · C2 2.0.0 · C3 4.2.0 · C4 3.0.1 · C5 3.0.0 · C6 4.3.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -50,7 +50,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   3. Policy parking never fires after a turn: Claude Code's idle notification makes the session
      `needs_you`, and C4 never parks that state.
   4. A session that never took a turn comes back dead after a restart, a crash or a restore:
-     `--resume` is passed for a conversation that has no transcript.
+     `--resume` is passed for a conversation that has no transcript. Fixed: it starts fresh.
   5. Shutdown can hang while a page is connected; a second SIGTERM does not help.
   6. Work in flight at shutdown is lost: an archive that finished after SIGTERM was not saved.
   7. The daemon does not check that a session's folder exists.

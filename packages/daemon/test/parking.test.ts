@@ -356,6 +356,7 @@ describe('parking the process', () => {
 
   it('resumes the same conversation', async () => {
     const r = await rig();
+    r.registry.patch(r.sid, { lastActiveAt: r.state().createdAt + 1 });
     await r.parking.parker.tick();
 
     await r.bus.dispatch('session.resume', { sid: r.sid });
@@ -567,6 +568,7 @@ describe('parked session across a restart', () => {
 
     const created = registry.create({ cwd: home, name: 'repo' });
     await bindClaudeSession(ingest, created.sid, 'claude-xyz');
+    registry.patch(created.sid, { lastActiveAt: created.createdAt + 1 });
 
     clock += 60 * MS_PER_MINUTE;
     await parking.parker.tick();

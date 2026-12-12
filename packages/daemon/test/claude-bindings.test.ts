@@ -122,6 +122,28 @@ describe('resume target', () => {
   it('has nothing to say about a tab that was never bound', () => {
     expect(resumeTarget('s_a', undefined, { home: home() })).toEqual({ id: undefined });
   });
+
+  it('starts fresh when a tab that never took a turn has no transcript', () => {
+    const { projectsDir } = claudeConfig();
+    expect(resumeTarget('s_a', 'untouched', { home: home(), projectsDir }, false)).toEqual({
+      id: undefined,
+      replaced: 'untouched',
+    });
+  });
+
+  it('resumes a tab that never took a turn when its conversation has a transcript', () => {
+    const { projectsDir } = claudeConfig('imported');
+    expect(resumeTarget('s_a', 'imported', { home: home(), projectsDir }, false)).toEqual({
+      id: 'imported',
+    });
+  });
+
+  it('keeps the bound id of a tab that never took a turn when the tree cannot be read', () => {
+    const projectsDir = join(scratch, 'does-not-exist');
+    expect(resumeTarget('s_a', 'untouched', { home: home(), projectsDir }, false)).toEqual({
+      id: 'untouched',
+    });
+  });
 });
 
 /**
@@ -183,5 +205,74 @@ describe('resuming a tab whose binding has no transcript', () => {
     expect(readFileSync(join(homePaths(at).sessionDir(sid), BINDINGS_FILE), 'utf8')).toContain('real');
     await viewer.close();
     persistence.close();
+  });
+});
+
+/** C4 3.0.1: Claude Code writes no transcript before the first turn, so `--resume` would fail. */
+describe('resuming a tab that never took a turn', () => {
+  const previousConfig = process.env['CLAUDE_CONFIG_DIR'];
+  let h: Harness;
+  let ctx: DaemonContext;
+
+  beforeEach(async () => {
+    process.env['CLAUDE_CONFIG_DIR'] = claudeConfig().configDir;
+    h = await startBus();
+    ctx = { log, bus: h.bus, pty: h.pty, registry: h.registry, version: TEST_VERSION };
+  });
+
+  afterEach(async () => {
+    await h.close();
+    if (previousConfig === undefined) delete process.env['CLAUDE_CONFIG_DIR'];
+    else process.env['CLAUDE_CONFIG_DIR'] = previousConfig;
+  });
+
+  function untouchedTab(state: 'dead' | 'parked'): string {
+    const sid = h.registry.create({ cwd: '/tmp/repo', name: 'repo' }).sid;
+    h.registry.patch(sid, { claudeSessionId: 'untouched', state });
+    if (state === 'parked') h.pty.dispose(sid);
+    return sid;
+  }
+
+  it('on session.resume starts a new conversation in its folder', async () => {
+    const manager = new SessionStateManager(ctx);
+    manager.attach(createHookIngest(ctx));
+    const sid = untouchedTab('dead');
+
+    const viewer = await connect(h.port);
+    viewer.send('session.resume', { sid });
+    await viewer.waitFor((m) => m.t === 'session.upsert' && m.data.session.state === 'starting');
+    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: '/tmp/repo' });
+    expect(h.pty.spawned.at(-1)?.resume).toBeUndefined();
+    await viewer.close();
+    manager.close();
+  });
+
+  it('on the lazy resume of an attach after a restart', async () => {
+    const persistence = new Persistence(ctx, home(), { handleSignals: false });
+    persistence.start();
+    const sid = untouchedTab('parked');
+
+    const viewer = await connect(h.port);
+    viewer.send('attach', { sid, cols: 80, rows: 24 });
+    await viewer.waitForType('pty.snapshot');
+    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, cwd: '/tmp/repo' });
+    expect(h.pty.spawned.at(-1)?.resume).toBeUndefined();
+    await viewer.close();
+    persistence.close();
+  });
+
+  it('still resumes a tab that took a turn', async () => {
+    const manager = new SessionStateManager(ctx);
+    manager.attach(createHookIngest(ctx));
+    const sid = untouchedTab('dead');
+    const session = h.registry.get(sid)!;
+    h.registry.patch(sid, { lastActiveAt: session.createdAt + 1 });
+
+    const viewer = await connect(h.port);
+    viewer.send('session.resume', { sid });
+    await viewer.waitFor((m) => m.t === 'session.upsert' && m.data.session.state === 'starting');
+    expect(h.pty.spawned.at(-1)).toMatchObject({ sid, resume: 'untouched' });
+    await viewer.close();
+    manager.close();
   });
 });

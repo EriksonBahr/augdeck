@@ -11,7 +11,7 @@ export const CONTRACT_VERSIONS = {
   C1: '3.2.0',
   C2: '2.0.0',
   C3: '4.2.0',
-  C4: '3.0.0',
+  C4: '3.0.1',
   C5: '3.0.0',
   C6: '4.3.0',
 } as const;

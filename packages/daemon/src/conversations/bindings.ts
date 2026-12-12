@@ -83,6 +83,7 @@ export function recordBinding(
 }
 
 export interface ResumeChoice {
+  /** Absent with `replaced` set: start a new conversation. */
   id: string | undefined;
   /** Set when `id` replaces a bound id that has no transcript. */
   replaced?: string;
@@ -90,25 +91,33 @@ export interface ResumeChoice {
 
 /**
  * The conversation a respawn should `--resume`. The bound id unless it positively has no
- * transcript and an earlier binding of the same tab does; any doubt keeps the bound id, and the
- * transcript is only ever checked for existence.
+ * transcript and an earlier binding of the same tab does, or, for a tab that never took a turn,
+ * nothing at all (C4 3.0.1); any doubt keeps the bound id, and the transcript is only ever
+ * checked for existence.
  */
 export function resumeTarget(
   sid: string,
   bound: string | undefined,
   options: BindingOptions = {},
+  tookATurn = true,
 ): ResumeChoice {
   if (bound === undefined) return { id: undefined };
   const earlier = bindingHistory(sid, options)
     .map((entry) => entry.id)
     .filter((id) => id !== bound)
     .reverse();
-  if (earlier.length === 0) return { id: bound };
+  if (earlier.length === 0 && tookATurn) return { id: bound };
 
   const projectsDir = options.projectsDir ?? defaultProjectsDir();
   if (transcriptExists(bound, projectsDir) !== false) return { id: bound };
   const found = earlier.find((id) => transcriptExists(id, projectsDir) === true);
-  return found === undefined ? { id: bound } : { id: found, replaced: bound };
+  if (found !== undefined) return { id: found, replaced: bound };
+  return tookATurn ? { id: bound } : { id: undefined, replaced: bound };
+}
+
+/** `lastActiveAt` moves only with work (C4 2.3.0); a daemon older than it cannot tell. */
+function tookATurn(session: Session): boolean {
+  return session.lastActiveAt === undefined || session.lastActiveAt > session.createdAt;
 }
 
 /** Both resume paths go through here, so a fallback always rebinds the tab before the spawn. */
@@ -117,12 +126,17 @@ export function claudeSessionToResume(
   session: Session,
   options: BindingOptions = {},
 ): string | undefined {
-  const choice = resumeTarget(session.sid, session.claudeSessionId, options);
+  const choice = resumeTarget(session.sid, session.claudeSessionId, options, tookATurn(session));
   if (choice.replaced !== undefined && choice.id !== undefined) {
     registry.patch(session.sid, { claudeSessionId: choice.id });
     log.warn(
       { sid: session.sid, from: choice.replaced, to: choice.id },
       'bound claude session has no transcript; resuming an earlier one',
+    );
+  } else if (choice.replaced !== undefined) {
+    log.warn(
+      { sid: session.sid, claudeSessionId: choice.replaced },
+      'claude session never took a turn and has no transcript; starting a new one',
     );
   }
   return choice.id;

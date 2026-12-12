@@ -43,9 +43,7 @@ Feature: Nothing is lost when AugDeck stops
     And "alpha" is ready
     And the fleet shows the goal "before the stop" for "alpha"
 
-  @fixme
   Scenario: A session opened but never used comes back after a restart
-    Known bug: Claude Code writes no transcript before the first turn, yet the daemon resumes the bound id; Claude Code exits with "No conversation found" and the tab is dead.
     Given AugDeck is running
     And a session "alpha" is ready in "alpha"
     When AugDeck restarts

@@ -1,6 +1,6 @@
 # C4 — Session state machine
 
-Version: 3.0.0 · Consumers: F02, F03, F07, F09, F12, F13, F14, F29, F33 · Edited only by the orchestrator.
+Version: 3.0.1 · Consumers: F02, F03, F07, F09, F12, F13, F14, F29, F33 · Edited only by the orchestrator.
 
 ## Shape (single source: `@augdeck/shared/types.ts`)
 
@@ -56,9 +56,9 @@ Group = { gid: string,          // nanoid, stable identity forever
 | `needs_you` → `working` | source resolved AND turn still active (`PostToolUse` after permission, `ElicitationResult`) |
 | `working` → `idle` | `Stop` / `StopFailure` (if the tab is unfocused → `flags.unread = true`) |
 | `idle` → `parked` | parking policy (F13) or manual `session.park` |
-| `parked` → `starting` | `session.resume` or first `attach` (spawn `claude --resume <claudeSessionId>`) |
+| `parked` → `starting` | `session.resume` or first `attach` (spawn `claude --resume <claudeSessionId>`; a conversation that never took a turn has no transcript and starts fresh in its folder) |
 | any → `dead` | unexpected `SessionEnd` or PTY exit (except a deliberate park) |
-| `dead` → `starting` | `session.resume` (tries `--resume`; without claudeSessionId → new session with a warning) |
+| `dead` → `starting` | `session.resume` (tries `--resume`; without claudeSessionId → new session with a warning; a conversation that never took a turn has no transcript and starts fresh in its folder) |
 
 Precedence rules: `needs_you` is a **set of sources** — the state only leaves `needs_you` when the set empties. `flags.compacting` turns on at `PreCompact`, off at `PostCompact` (does not change `state`). `flags.unread` clears with `session.focus`.
 
@@ -116,6 +116,9 @@ parked or resumed does not vanish from under the cursor).
 3. Message preview (`MessageDisplay`) is best-effort: its absence cannot break anything.
 
 ## Changelog
+
+- 3.0.1 — A conversation that never took a turn has no transcript: `parked`/`dead` → `starting`
+  starts it fresh in its folder instead of `--resume`.
 
 - 3.0.0 — **pre-publication cut.** The `Runner` shape leaves with the runners (F20): a panel
   button ran a shell command outside Claude Code's permission system, which the security review
