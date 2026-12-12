@@ -34,10 +34,12 @@ possible through the UI, and it is what gives meaning to the `0..n` C4 already g
 Full rules in C6 2.2.0 — summary of what changes in the code:
 
 - `TabStrip`: click on a group tab toggles collapse **and** sets the scope; click on a session tab
-  sets the scope to its group (or `null`).
+  sets the scope to its group (or `null`). *F36 / C6 4.0.0: a group tab no longer collapses; it
+  activates its last used session and scopes. A fleet row click scopes too.*
 - `FleetSidebar`: filters the list and the counters by the scope, and shows a header with the
   group name and a control to go back to global.
-- Group removed or emptied → scope goes back to `null`.
+- Group removed or emptied → scope goes back to `null`. *F36: a group selected while empty keeps
+  the scope until it has held a session and lost it.*
 
 The grouping by `cwd` inside the fleet (`fleet/groups.ts`) **stays**: it organizes what is
 listed, and the scope decides what goes into the list. They are different questions.
@@ -62,7 +64,8 @@ C6 forbids mouse-only surfaces. It is also the test path without simulating a ri
 ## Out of scope
 
 Menu on a session tab; reordering groups; moving a session through the menu; color per group; persisted scope;
-multiple scope (two groups at the same time).
+multiple scope (two groups at the same time). *The session menu came with F33 (archive) and F36
+(rename, move, remove from group, close, on tabs and fleet rows).*
 
 ## Acceptance
 
@@ -93,6 +96,8 @@ multiple scope (two groups at the same time).
 - **Scope is not focus**: scoping cannot touch `activeSid` nor send `session.focus`. The fleet
   still navigates (`select`), and navigating still does the three steps `useShellController`
   does — the `focusedSid` bug that emptied the context dock has already happened here.
+  *F36: selecting a group now activates its last used session (an empty group only scopes), and
+  the fleet and the strip share `shell/focus.ts`.*
 - **Menu inside a container with overflow**: the strip scrolls; a menu in normal flow gets cut off. Portal.
 - **Measuring via CDP measures Playwright**: `page.click({button:'right'})` is real input, but
   `evaluate(n => n.dispatchEvent(new MouseEvent('contextmenu')))` does not prove the browser would open it

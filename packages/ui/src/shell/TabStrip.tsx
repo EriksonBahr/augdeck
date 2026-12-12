@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useState, type JSX } from 'react';
 import { lastActiveAt, type Group, type Session } from '@augdeck/shared';
 import type { ShellController } from './useShellController';
 import { activeAgo, formatAgo } from './lastActive';
+import { RenameInput } from './RenameInput';
 import { TabBadge } from './tab-badge';
 import type { GroupStats } from './tabRows';
 import { openNewSession } from './useShellActions';
@@ -36,51 +37,24 @@ function groupTitle(group: Group, members: readonly Session[], now: number): str
   return `${base} · active ${formatAgo(latest, now)}`;
 }
 
-function RenameInput({
-  name,
-  onCommit,
-  onCancel,
-}: {
-  name: string;
-  onCommit: (name: string) => void;
-  onCancel: () => void;
-}): JSX.Element {
-  const [value, setValue] = useState(name);
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => ref.current?.select(), []);
-
-  return (
-    <input
-      ref={ref}
-      className="tab-rename"
-      aria-label={`rename ${name}`}
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      onBlur={onCancel}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') onCommit(value);
-        else if (e.key === 'Escape') onCancel();
-        else return;
-        e.stopPropagation();
-      }}
-    />
-  );
+/** The sid being renamed on the strip; a rename opened from the fleet is edited there. */
+function useStripRenaming(): string | null {
+  return useShellStore((s) => (s.renameSurface === 'strip' ? s.renamingSid : null));
 }
 
+/** A loose session's tab; a grouped session has none (C6 4.0.0). */
 function Tab({
   session,
   index,
   active,
-  inGroup,
   controller,
 }: {
   session: Session;
   index: number;
   active: boolean;
-  inGroup: boolean;
   controller: ShellController;
 }): JSX.Element {
-  const renaming = useShellStore((s) => s.renamingSid) === session.sid;
+  const renaming = useStripRenaming() === session.sid;
   const hover = stampTitle(() => sessionTitle(session, Date.now()));
 
   return (
@@ -89,7 +63,6 @@ function Tab({
       data-testid={`tab-${session.sid}`}
       data-active={active}
       data-state={session.state}
-      data-in-group={inGroup}
       draggable={!renaming}
       onDragStart={(e) => {
         e.dataTransfer.setData(DRAG_MIME, session.sid);
@@ -99,7 +72,7 @@ function Tab({
         e.preventDefault();
         e.stopPropagation();
         useShellStore.getState().openMenu({
-          target: { kind: 'session', sid: session.sid },
+          target: { kind: 'session', sid: session.sid, surface: 'strip' },
           x: e.clientX,
           y: e.clientY,
         });
@@ -111,7 +84,7 @@ function Tab({
         aria-selected={active}
         className="tab-main"
         onClick={() => controller.selectTab(session.sid)}
-        onDoubleClick={() => controller.requestRename(session.sid)}
+        onDoubleClick={() => controller.requestRename(session.sid, 'strip')}
         onMouseEnter={hover}
         onFocus={hover}
       >
@@ -138,30 +111,40 @@ function Tab({
   );
 }
 
-/** C6: total, needs_you (gone at 0), a working dot and an unread dot. In that order, and only these. */
+/**
+ * C6 4.0.0: `group › session` while one of its sessions is on the terminal, then the statistics
+ * (total, needs_you gone at 0, a working dot, an unread dot; in that order and only these). The
+ * whole tab selects, so the statistics stay outside the button and a rename lands in place.
+ */
 function GroupTab({
   group,
+  members,
   stats,
-  expanded,
+  current,
   index,
   controller,
 }: {
   group: Group;
+  members: readonly Session[];
   stats: GroupStats;
-  expanded: boolean;
+  current: Session | undefined;
   index: number;
   controller: ShellController;
 }): JSX.Element {
   const [over, setOver] = useState(false);
-  const renaming = useShellStore((s) => s.renamingGid) === group.gid;
-  const hover = stampTitle(() => groupTitle(group, controller.groupMembers(group.gid), Date.now()));
+  const renamingGroup = useShellStore((s) => s.renamingGid) === group.gid;
+  const stripRenaming = useStripRenaming();
+  const renamingSession = current !== undefined && stripRenaming === current.sid;
+  const active = current !== undefined;
+  const hover = stampTitle(() => groupTitle(group, members, Date.now()));
 
   return (
     <div
-      className="tab tab-group"
+      className={`tab tab-group${active ? ' tab-active' : ''}`}
       data-testid={`group-tab-${group.gid}`}
-      data-expanded={expanded}
+      data-active={active}
       data-drop-target={over}
+      onClick={() => controller.selectGroup(group.gid)}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -188,18 +171,39 @@ function GroupTab({
     >
       <button
         type="button"
+        role="tab"
+        aria-selected={active}
         className="tab-main"
-        aria-expanded={expanded}
         aria-label={`group ${group.name}`}
-        onClick={() => controller.toggleTabGroup(group.gid)}
         onMouseEnter={hover}
         onFocus={hover}
       >
         <span className="tab-index">{index + 1}</span>
-        <span className="group-caret" aria-hidden="true">
-          {expanded ? '▾' : '▸'}
-        </span>
-        {renaming ? null : <span className="tab-name">{group.name}</span>}
+        {renamingGroup ? null : <span className="tab-name">{group.name}</span>}
+        {current === undefined || renamingGroup ? null : (
+          <>
+            <span className="group-sep" aria-hidden="true">
+              ›
+            </span>
+            {renamingSession ? null : <span className="group-session">{current.name}</span>}
+          </>
+        )}
+      </button>
+      {renamingGroup ? (
+        <RenameInput
+          name={group.name}
+          onCommit={(name) => controller.commitGroupRename(group.gid, name)}
+          onCancel={() => useShellStore.getState().setRenamingGroup(null)}
+        />
+      ) : null}
+      {renamingSession ? (
+        <RenameInput
+          name={current.name}
+          onCommit={(name) => controller.commitRename(current.sid, name)}
+          onCancel={() => useShellStore.getState().setRenaming(null)}
+        />
+      ) : null}
+      <span className="group-stats">
         <span className="group-total" aria-label={`${stats.total} sessions`}>
           {stats.total}
         </span>
@@ -210,14 +214,7 @@ function GroupTab({
         ) : null}
         {stats.working ? <span className="group-working" aria-label="working" /> : null}
         {stats.unread ? <span className="group-unread" aria-label="unread" /> : null}
-      </button>
-      {renaming ? (
-        <RenameInput
-          name={group.name}
-          onCommit={(name) => controller.commitGroupRename(group.gid, name)}
-          onCancel={() => useShellStore.getState().setRenamingGroup(null)}
-        />
-      ) : null}
+      </span>
     </div>
   );
 }
@@ -233,23 +230,15 @@ export function TabStrip({ controller }: { controller: ShellController }): JSX.E
         e.preventDefault();
         useShellStore.getState().openMenu({ target: { kind: 'strip' }, x: e.clientX, y: e.clientY });
       }}
-      onDragOver={(e) => e.preventDefault()}
-      // Loose area: dropping here is the way back out of a folder (C6).
-      onDrop={(e) => {
-        e.preventDefault();
-        const sid = draggedSid(e.dataTransfer);
-        if (sid === null) return;
-        const session = controller.sessions.find((s) => s.sid === sid);
-        if (session?.gid !== undefined) controller.setSessionGroup(sid, null);
-      }}
     >
       {controller.rows.map((row, index) =>
         row.kind === 'group' ? (
           <GroupTab
             key={row.group.gid}
             group={row.group}
+            members={row.members}
             stats={row.stats}
-            expanded={row.expanded}
+            current={row.current}
             index={index}
             controller={controller}
           />
@@ -258,7 +247,6 @@ export function TabStrip({ controller }: { controller: ShellController }): JSX.E
             key={row.session.sid}
             session={row.session}
             index={index}
-            inGroup={row.inGroup}
             active={row.session.sid === controller.activeSid}
             controller={controller}
           />

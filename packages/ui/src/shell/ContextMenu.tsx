@@ -13,7 +13,7 @@ interface MenuItem {
 }
 
 /**
- * C6 2.2.0 menu semantics, and nothing invented on top: esc closes, arrows walk, enter picks,
+ * C6 menu semantics, and nothing invented on top: esc closes, arrows walk, enter picks,
  * a click outside closes and acting closes. Rendered in a portal because the strip scrolls and a
  * menu clipped by its container is a broken menu.
  */
@@ -107,8 +107,8 @@ function ContextMenu({
 }
 
 /**
- * The items C6 2.3.0 lists, per target. Every one is a palette action too: the group ones in
- * `useGroupActions`, archive as "Archive session" on the active tab (`useShellActions`).
+ * The items C6 lists, per target. Every one is a palette action too: the group ones and the
+ * session moves in `useGroupActions`, the rest on the active session in `useShellActions`.
  */
 function menuFor(
   controller: ShellController,
@@ -117,15 +117,36 @@ function menuFor(
   if (target.kind === 'session') {
     const session = controller.sessions.find((s) => s.sid === target.sid);
     if (session === undefined) return null;
+    const { sid, name } = session;
+    const own = controller.groups.find((g) => g.gid === session.gid);
+    const others = controller.groups
+      .filter((g) => g.gid !== own?.gid)
+      .sort((a, b) => a.createdAt - b.createdAt);
     return {
-      key: `session:${session.sid}`,
-      label: `session ${session.name}`,
+      key: `session:${sid}:${target.surface}`,
+      label: `session ${name}`,
       items: [
         {
-          id: 'session.archive',
-          label: `Archive ${session.name}`,
-          run: () => controller.archive(session.sid),
+          id: 'session.rename',
+          label: `Rename ${name}`,
+          run: () => controller.requestRename(sid, target.surface),
         },
+        ...others.map((group) => ({
+          id: `session.move.${group.gid}`,
+          label: `Move ${name} to ${group.name}`,
+          run: () => controller.setSessionGroup(sid, group.gid),
+        })),
+        ...(own === undefined
+          ? []
+          : [
+              {
+                id: 'session.ungroup',
+                label: `Remove ${name} from ${own.name}`,
+                run: () => controller.setSessionGroup(sid, null),
+              },
+            ]),
+        { id: 'session.archive', label: `Archive ${name}`, run: () => controller.archive(sid) },
+        { id: 'session.close', label: `Close ${name}`, run: () => controller.requestClose(sid) },
       ],
     };
   }

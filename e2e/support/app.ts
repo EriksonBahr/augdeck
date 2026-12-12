@@ -1,6 +1,6 @@
 import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { Session } from '@augdeck/shared';
+import type { Group, Session } from '@augdeck/shared';
 import type { Deck } from './deck.js';
 import { TEMP_ROOT } from './env.js';
 import type { Observer } from './observer.js';
@@ -127,13 +127,17 @@ export class App {
     await this.newSessionDialog().getByRole('button', { name: 'create', exact: true }).click();
   }
 
-  /** The tab appears when the daemon says the session exists, never before (shell rule). */
+  /**
+   * The tab appears when the daemon says the session exists, never before (shell rule). A session
+   * born in a group gets no tab: its group tab names it, since a new session is selected.
+   */
   async createSession(name: string, cwd: string, group?: string): Promise<string> {
     await this.fillNewSession({ cwd, name, ...(group === undefined ? {} : { group }) });
     await this.submitNewSession();
     await expect(this.newSessionDialog()).toBeHidden({ timeout: 30_000 });
     const sid = await this.sidOf(name);
-    await expect(this.tab(name)).toBeVisible();
+    if (group === undefined) await expect(this.tab(name)).toBeVisible();
+    else await expect(this.groupTabSession(group)).toHaveText(name);
     return sid;
   }
 
@@ -153,20 +157,63 @@ export class App {
     return this.page.getByTestId('tabstrip').locator('[data-testid^="tab-"]');
   }
 
+  /** A loose session's tab; a grouped session has none (C6 4.0.0). */
   tab(name: string): Locator {
     return this.tabs().filter({ has: this.page.locator('.tab-name').getByText(name, { exact: true }) });
   }
 
-  /** A member of a collapsed group has no tab on the strip until the group is opened. */
-  async selectTab(name: string): Promise<void> {
+  /** The group the daemon has the session in; a gid naming no group is loose (C4 rule 2). */
+  groupOf(name: string): Group | undefined {
     const gid = this.session(name)?.gid;
-    const group = gid === undefined ? undefined : this.observer.groups.get(gid);
-    if (group !== undefined && (await this.tab(name).count()) === 0) {
-      const button = this.page.getByTestId('tabstrip').getByRole('button', { name: `group ${group.name}`, exact: true });
-      if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
+    return gid === undefined ? undefined : this.observer.groups.get(gid);
+  }
+
+  /** Whether the terminal shows the session right now. */
+  async isActive(name: string): Promise<boolean> {
+    return (await this.terminal().getAttribute('data-sid')) === (await this.sidOf(name));
+  }
+
+  /** The strip names the session as the active one: its own tab, or its group tab. */
+  async expectActive(name: string): Promise<void> {
+    const group = this.groupOf(name);
+    if (group === undefined) {
+      await expect(this.tab(name)).toHaveAttribute('data-active', 'true');
+      return;
     }
-    await this.tab(name).getByRole('tab').click();
-    await expect(this.tab(name)).toHaveAttribute('data-active', 'true');
+    await expect(this.groupTab(group.name)).toHaveAttribute('data-active', 'true');
+    await expect(this.groupTabSession(group.name)).toHaveText(name);
+  }
+
+  /**
+   * A loose session by its tab. A grouped one by its group tab, which brings the group's last used
+   * session and opens the fleet scoped to the group, then by its fleet row if another one came.
+   */
+  async switchTo(name: string): Promise<void> {
+    const group = this.groupOf(name);
+    if (group === undefined) {
+      await this.tab(name).getByRole('tab').click();
+    } else if (!(await this.isActive(name))) {
+      await this.groupTab(group.name).getByRole('tab', { name: `group ${group.name}`, exact: true }).click();
+      await expect(this.groupTab(group.name)).toHaveAttribute('data-active', 'true');
+      if (!(await this.isActive(name))) await this.selectFromFleet(name);
+    }
+    await this.expectActive(name);
+  }
+
+  async selectFromFleet(name: string): Promise<void> {
+    await this.setDock('sidebar', true);
+    await (await this.fleetRow(name)).click();
+    await expect(this.terminal()).toHaveAttribute('data-sid', await this.sidOf(name));
+  }
+
+  /**
+   * Where the session's C4 state is drawn: its tab, or for a grouped session the fleet row, the
+   * only place it has (C6 4.0.0).
+   */
+  async stateMark(name: string): Promise<Locator> {
+    if (this.groupOf(name) === undefined) return this.tab(name);
+    await this.setDock('sidebar', true);
+    return this.fleetRow(name);
   }
 
   /* ------------------------------ terminal ----------------------------- */
@@ -220,7 +267,7 @@ export class App {
     await expect
       .poll(() => this.session(name)?.state, { timeout: START_MS, message: `"${name}" ready` })
       .toBe('idle');
-    await expect(this.tab(name)).toHaveAttribute('data-state', 'idle');
+    await expect(await this.stateMark(name)).toHaveAttribute('data-state', 'idle');
   }
 
   /**
@@ -231,7 +278,7 @@ export class App {
     if (/[/@!#]/.test(prompt.charAt(0))) throw new Error('a prompt must not open a Claude Code command menu');
     if (/[\r\n]/.test(prompt)) throw new Error('a prompt is one line: Enter submits it');
     const sid = await this.sidOf(name);
-    if ((await this.tab(name).getAttribute('data-active')) !== 'true') await this.selectTab(name);
+    if (!(await this.isActive(name))) await this.switchTo(name);
     await expect(this.terminal()).toHaveAttribute('data-sid', sid);
     await this.focusTerminal();
     await this.page.keyboard.type(prompt, { delay: 4 });
@@ -424,7 +471,12 @@ export class App {
 
   groupTab(name: string): Locator {
     return this.page.getByTestId('tabstrip').locator('[data-testid^="group-tab-"]').filter({
-      has: this.page.getByRole('button', { name: `group ${name}`, exact: true }),
+      has: this.page.getByRole('tab', { name: `group ${name}`, exact: true }),
     });
+  }
+
+  /** The session part of `group › session`, present while one of the group's sessions is active. */
+  groupTabSession(name: string): Locator {
+    return this.groupTab(name).locator('.group-session');
   }
 }

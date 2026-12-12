@@ -245,7 +245,12 @@ describe('F33 tab strip', () => {
     const { sentOf } = renderShell(live());
     fireEvent.contextMenu(screen.getByTestId('tab-s3'), { clientX: 40, clientY: 20 });
     const menu = within(screen.getByTestId('context-menu'));
-    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Archive docs']);
+    // C6 4.0.0: the session menu, loose and with no group to move to.
+    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Rename docs',
+      'Archive docs',
+      'Close docs',
+    ]);
 
     fireEvent.click(menu.getByRole('menuitem', { name: 'Archive docs' }));
     expect(sentOf('session.archive')).toEqual([{ sid: 's3' }]);
@@ -278,7 +283,7 @@ describe('F33 tab strip', () => {
       live().map((s) => (s.sid === 's1' || s.sid === 's3' ? { ...s, gid: 'g1' } : s)),
       [RELEASE],
     );
-    const tab = within(screen.getByTestId('group-tab-g1')).getByRole('button', { name: 'group release' });
+    const tab = within(screen.getByTestId('group-tab-g1')).getByRole('tab', { name: 'group release' });
     fireEvent.mouseEnter(tab);
     expect(tab.getAttribute('title')).toBe('release · 2 sessions · active 3h');
   });

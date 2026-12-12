@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 3.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35 · Edited only by the orchestrator.
+Version: 4.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -12,8 +12,8 @@ Version: 3.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35 · Edited only by
 
 | Key after leader | Action |
 |---|---|
-| `1`..`9` | go to tab N |
-| `n` / `p` | next / previous |
+| `1`..`9` | go to tab N; a group tab goes to that group's last used session |
+| `n` / `p` | next / previous: across the loose session tabs, or, with the active session in a group, across that group's sessions in the fleet's order |
 | `space` | toggle with the last used tab (MRU) |
 | `t` | new session (modal: cwd + name) |
 | `w` | close tab (confirm if the process is active) |
@@ -27,39 +27,41 @@ Version: 3.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35 · Edited only by
 
 Direct extras (no leader, when the browser allows): `ctrl+tab`/`ctrl+shift+tab` = MRU next/prev. Never depend on `cmd+1..9`/`cmd+w` in a browser.
 
-## Tab strip with groups (F29)
+## Tab strip with groups (F29, F36)
 
-The strip stops being a flat list of sessions and now mixes two types of tab: **loose
-session** (exactly as today) and **group**, which contains 0..n sessions (C4).
+The strip holds two types of tab, groups first by creation, then the loose sessions:
+**group**, which contains 0..n sessions (C4), and **loose session**.
 
-- **Collapsed is the default.** A closed group shows name + short statistics and nothing else; clicking
-  toggles open/closed, and when open the members appear as tabs right after it, visually
-  inside. The statistics exist precisely because the group is closed: they are what the operator reads
-  without opening it.
+- **A grouped session has no tab.** It is listed in the fleet and nowhere else; the strip never
+  shows the same session the fleet shows under a group. A group tab does not open or close.
 - **Group statistics, in this order and only these**: total sessions; how many in `needs_you`
   (hidden when 0); a "someone working" dot if there is `working`/`starting`; an unread
   dot if any member has it. All derived from the members on every render (C4 rule 5) — a group
   does not keep its own state, and a counter that remembers is a counter that lies.
-- **A group is not focus.** Clicking a group opens/closes it, never activates a session: `activeSid` is still
-  always a session. An open group containing the active session cannot be closed to the point of
-  hiding what is in the terminal — closing it keeps the active one's tab visible inside it.
-- **`1..9` counts visible tabs.** A closed group counts as 1 and its members as 0; an open group counts as
-  1 and each member as 1. What the operator sees is what they reach — numbering that counts a hidden
-  session is numbering that gets it wrong.
-- **Collapse belongs to the viewer, not the fleet**: it lives in `localStorage`, not in the daemon. Two viewers
-  can look at the same fleet in different ways, and that is not state divergence.
-- **Drag & drop**: dragging a session tab onto a group tab sends `session.group`
-  with that `gid`; dropping on the loose area of the strip sends `gid: null`. Getting in without being able to get out is a
-  one-way door, and we do not do that to the operator's fleet. Reordering groups stays post-v1.
+- **The group tab names what is on the terminal.** While the active session is a member, its group
+  tab is the active tab and reads `group › session`. `activeSid` is still always a session.
+  `leader r` on a grouped session edits its name there, in place of the session part.
+- **Selecting a group tab** (click or `1..9`) activates that group's last used session, or its
+  first when none was used yet, and sets the fleet scope to the group. An empty group only scopes
+  (and still expands a collapsed fleet).
+- **`1..9` counts the tabs in the strip**: each group is 1, each loose session is 1.
+- **`n` / `p`** step across the loose session tabs while the active session is loose. With the
+  active session in a group they step across that group's sessions, in the order the fleet lists
+  them, and wrap inside the group.
+- **Drag & drop**: dragging a loose session tab onto a group tab sends `session.group` with that
+  `gid`. The way out of a group is the session menu (below): a grouped session has no tab to drag.
+  Reordering groups stays post-v1.
+- Collapse state a viewer stored before 4.0.0 (`localStorage`) is ignored.
 
 ## Fleet scope (F30, 2.2.0)
 
 The fleet now has a **scope**, a `gid` or nothing, which is viewer state and is **not** persisted.
 
-- Clicking a **group** tab: toggles collapse **and** sets the scope to that group. It still does not touch
-  `activeSid` — a group is not focus, and now it also scopes.
-- Selecting a **session** tab: scope = its group, or nothing if it is loose. That is, a loose
-  session brings back the global fleet, which is today's behavior.
+- Selecting a **group** tab: scope = that group, and its last used session becomes active (4.0.0).
+  With the fleet collapsed it also expands the fleet: a grouped session has no other clickable
+  place. In zen mode nothing expands; the keyboard still reaches every session.
+- Selecting a **session**, by its tab or its fleet row: scope = its group, or nothing if it is
+  loose. That is, a loose session brings back the global fleet.
 - **Applies to every operator selection, whatever the gesture**: click, `1..9`, `n`/`p`,
   `space`, `ctrl+tab` and the newly created session. The gesture does not change the meaning — if `n` did not
   escape, the fleet would show one group while the terminal shows another.
@@ -73,9 +75,11 @@ The fleet now has a **scope**, a `gid` or nothing, which is viewer state and is 
   surface the operator thinks they lost, and in this fleet "my sessions disappeared" has already
   happened for another reason.
 - **It does not persist** (neither `localStorage` nor layout): coming back from an F5 with the fleet filtered is
-  exactly that scare. Collapse persists because the strip shows the closed group; scope does not,
-  because what it hides leaves no trace.
-- A removed group, or one left with no sessions, returns the scope to global.
+  exactly that scare: what the scope hides leaves no trace.
+- A removed group, or one that loses its last session, returns the scope to global. A group
+  selected while empty keeps the scope until then (4.0.0).
+- Moving the active session to another group, or out of its group, takes the scope along once
+  the daemon confirms the move (4.0.0).
 
 ## Context menu (F30, 2.2.0)
 
@@ -93,9 +97,13 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Menu semantics, no invention: `esc` closes, arrows navigate, `enter` picks, clicking outside
   closes, and the menu closes on acting. Rendered outside the strip's flow — the strip has overflow, and
   a clipped menu is a broken menu.
-- **Session tab** (2.3.0, F33): archive — and only that. From the palette, "Archive session" acts on the active
-  tab, which is how the keyboard gets to the same place. Moving a session is still drag & drop and the
-  modal; the rest of the menu waits for someone to ask.
+- **Session** (4.0.0, F36): the same menu on a loose session's tab and on every fleet row, in this
+  order: rename · move to `<group>` (one item per other group) · remove from group (grouped
+  sessions only) · archive · close. The fleet row is the only surface a grouped session has, so
+  everything its tab used to offer lives here. Rename edits the name in place where the menu was
+  opened; close confirms as `leader w` does.
+- From the palette the same actions act on the active session: "Rename session", "Move session
+  to `<group>`", "Remove session from its group", "Archive session", "Close session".
 
 ## History (F33, 2.3.0)
 
@@ -139,6 +147,16 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 
 ## Changelog
+
+- 4.0.0 — **a grouped session lives only in the fleet (F36).** With a group open the strip showed
+  each member as a tab while the scoped fleet listed the same sessions, and clicking a group left
+  the terminal on another group's session. Removed: member tabs, group open/close and its
+  `localStorage` state, the "closed group still shows the active tab" exception, dropping a tab
+  on the loose area to leave a group. Changed: a group tab activates its last used session and
+  reads `group › session` while one of its sessions is active; `1..9` counts group and loose
+  tabs; `n`/`p` stay inside the active session's group; selecting a group expands a collapsed
+  fleet. Added: the session menu on fleet rows and loose tabs (rename, move, remove from group,
+  archive, close) and its palette actions. No new message on the wire.
 
 - 3.0.0 — **pre-publication cut.** The `runners` group leaves with the runners (F20) — its rail
   badge, its tab strip and the spinner · ✓ · ✗ glyph. Reason: a panel button ran a shell command

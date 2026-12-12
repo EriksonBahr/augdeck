@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.0.0 · C2 2.0.0 · C3 4.0.0 · C4 3.0.0 · C5 3.0.0 · C6 3.0.0.
+- Contracts: C1 3.0.0 · C2 2.0.0 · C3 4.0.0 · C4 3.0.0 · C5 3.0.0 · C6 4.0.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -80,8 +80,6 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - `--dangerously-skip-permissions` as the default.
 - Code comparator: `proposals/P04-code-comparator.md`, undecided. Its step 0: use Claude Code's
   `/diff` in a tab for a week before building anything.
-- Tab strip without member tabs (a grouped session only in the fleet): evaluated, undecided; a
-  mock comes before any code.
 - F22 was designed on the runner pool and needs a redesign before any work.
 - Design-review refactors: one owner for the session lifecycle; one `focusSession` and one send
   path in the UI.
@@ -123,6 +121,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F25 | federation in the viewer (1 UI, N daemons) | 5 | doc accepted, C1 bumped; unblocked (M4 closed), **behind F26** | — |
 | F34 | desktop app (Electron) | 6 | **implemented**; macOS validated without signing; Windows/Linux, signing and auto-update not verified | — |
 | F35 | feedback reports as GitHub issues the operator files | 6 | **implemented**; opening the link from the app is a human check, not done | — |
+| F36 | a grouped session lives only in the fleet (C6 4.0.0) | 6 | **validated · merged**; narrow-strip readability is a human check | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 

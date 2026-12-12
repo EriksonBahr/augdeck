@@ -11,6 +11,8 @@ export const ACTION_IDS = {
   sessionRename: 'session.rename',
   sessionRecreate: 'session.recreate',
   sessionArchive: 'session.archive',
+  sessionMove: (gid: string) => `session.move.${gid}`,
+  sessionUngroup: 'session.ungroup',
   historyOpen: 'history.open',
   feedbackOpen: 'feedback.open',
   toggleSidebar: 'toggle.sidebar',

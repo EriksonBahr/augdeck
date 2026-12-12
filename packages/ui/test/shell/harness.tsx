@@ -7,7 +7,6 @@ import type { Group, Session } from '@augdeck/shared';
 import { Shell } from '../../src/shell/Shell';
 import { ShellServicesProvider } from '../../src/shell/services';
 import { createFakeServices, makeSession } from '../../src/shell/__fixtures__/fakeServices';
-import { useGroupCollapse } from '../../src/shell/groupCollapse';
 import { DEFAULT_UI_FLAGS } from '../../src/shell/layout';
 import { useShellStore } from '../../src/shell/shellStore';
 
@@ -22,7 +21,6 @@ Element.prototype.scrollIntoView = (): void => {};
 
 export function resetShell(): void {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-  useGroupCollapse.getState().reload();
   useShellStore.setState({
     activeSid: null,
     mru: [],
@@ -32,6 +30,7 @@ export function resetShell(): void {
     scopeGid: null,
     menu: null,
     renamingSid: null,
+    renameSurface: 'strip',
     renamingGid: null,
     confirmCloseSid: null,
     confirmRemoveGid: null,

@@ -1,4 +1,35 @@
-import type { Session } from '@augdeck/shared';
+import type { Group, Session } from '@augdeck/shared';
+
+/**
+ * needs_you > working > background > unread > idle > parked > dead (C4 1.2.0). A session
+ * orchestrating subagents is still doing work, so it must not sink to the bottom as idle.
+ */
+export function fleetRank(session: Session): number {
+  if (session.state === 'needs_you') return 0;
+  if (session.state === 'working' || session.state === 'starting') return 1;
+  if (session.flags.bgTasks > 0) return 2;
+  if (session.flags.unread) return 3;
+  if (session.state === 'idle') return 4;
+  return session.state === 'parked' ? 5 : 6;
+}
+
+/** What the fleet lists under a scope; a scope naming a group the daemon no longer sends is none. */
+export function fleetScope(
+  sessions: readonly Session[],
+  groups: readonly Group[],
+  scopeGid: string | null,
+): { scope: Group | undefined; visible: readonly Session[] } {
+  const scope = scopeGid === null ? undefined : groups.find((g) => g.gid === scopeGid);
+  return {
+    scope,
+    visible: scope === undefined ? sessions : sessions.filter((s) => s.gid === scope.gid),
+  };
+}
+
+/** The rows in the order the fleet renders them; `leader n/p` inside a group walks this (C6). */
+export function fleetOrder(sessions: readonly Session[]): Session[] {
+  return groupByCwd(sessions, fleetRank).flatMap((group) => group.sessions);
+}
 
 export interface FleetGroup {
   cwd: string;

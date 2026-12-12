@@ -40,14 +40,15 @@ Then('the group {string} is gone', async ({ app }, name: string) => {
   await expect(app.groupTab(name)).toHaveCount(0);
 });
 
-When('I open the group {string}', async ({ app }, name: string) => {
-  const button = app.groupTab(name).getByRole('button', { name: `group ${name}`, exact: true });
-  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
-  await expect(button).toHaveAttribute('aria-expanded', 'true');
+When('I select the group {string}', async ({ app }, name: string) => {
+  await app.groupTab(name).getByRole('tab', { name: `group ${name}`, exact: true }).click();
 });
 
-When('I select the group {string}', async ({ app }, name: string) => {
-  await app.groupTab(name).getByRole('button', { name: `group ${name}`, exact: true }).click();
+/** C6 4.0.0: while one of its sessions is on the terminal, the group tab is active and names it. */
+Then('the group {string} names {string}', async ({ app }, group: string, name: string) => {
+  await expect(app.groupTab(group)).toHaveAttribute('data-active', 'true');
+  await expect(app.groupTabSession(group)).toHaveText(name);
+  await expect(app.terminal()).toHaveAttribute('data-sid', await app.sidOf(name));
 });
 
 When('I rename the group {string} to {string} from its menu', async ({ app }, name: string, next: string) => {
@@ -82,11 +83,32 @@ When('I confirm the removal', async ({ app }) => {
 });
 
 Then('{string} is a loose session', async ({ app }, name: string) => {
-  await expect(app.tab(name)).toHaveAttribute('data-in-group', 'false');
+  await expect.poll(() => app.session(name)?.gid ?? null, { message: `"${name}" loose on the daemon` }).toBeNull();
+  await expect(app.tab(name)).toBeVisible();
 });
 
-Then('{string} sits inside the group', async ({ app }, name: string) => {
-  await expect(app.tab(name)).toHaveAttribute('data-in-group', 'true');
+/** A grouped session has no tab: the fleet is the only place it is listed (C6 4.0.0). */
+Then('{string} sits inside the group {string}', async ({ app }, name: string, group: string) => {
+  await expect
+    .poll(() => app.groupOf(name)?.name ?? null, { message: `"${name}" grouped on the daemon` })
+    .toBe(group);
+  await expect(app.tab(name)).toHaveCount(0);
+  await app.setDock('sidebar', true);
+  await expect(await app.fleetRow(name)).toBeVisible();
+});
+
+When('I move {string} to the group {string} from its fleet row menu', async ({ app }, name: string, group: string) => {
+  await app.setDock('sidebar', true);
+  await (await app.fleetRow(name)).click({ button: 'right' });
+  await app.pick(`Move ${name} to ${group}`);
+});
+
+When('I take {string} out of its group from its fleet row menu', async ({ app }, name: string) => {
+  const group = app.groupOf(name);
+  if (group === undefined) throw new Error(`"${name}" is in no group`);
+  await app.setDock('sidebar', true);
+  await (await app.fleetRow(name)).click({ button: 'right' });
+  await app.pick(`Remove ${name} from ${group.name}`);
 });
 
 Then('the fleet is scoped to {string}', async ({ app }, group: string) => {

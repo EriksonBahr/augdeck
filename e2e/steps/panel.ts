@@ -83,7 +83,7 @@ When('I ask {string} to remove the panel {string}', async ({ app, world }, name:
 });
 
 Then('{string} shows the panel {string}', async ({ app }, name: string, title: string) => {
-  if ((await app.tab(name).getAttribute('data-active')) !== 'true') await app.selectTab(name);
+  if (!(await app.isActive(name))) await app.switchTo(name);
   await app.setDock('context', true);
   await expect(app.panelTabs().filter({ hasText: title })).toHaveCount(1, { timeout: TURN_MS });
 });

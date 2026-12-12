@@ -10,10 +10,13 @@ export type ShellDialog =
   | 'history'
   | 'feedback';
 
-/** What the strip was right-clicked on; the menu derives its items from this (C6 2.3.0). */
+/** Where a session's name is edited: its tab (or its group's tab) or its fleet row (C6 4.0.0). */
+export type RenameSurface = 'strip' | 'fleet';
+
+/** What was right-clicked; the menu derives its items from this (C6 4.0.0). */
 export type MenuTarget =
   | { kind: 'group'; gid: string }
-  | { kind: 'session'; sid: string }
+  | { kind: 'session'; sid: string; surface: RenameSurface }
   | { kind: 'strip' };
 
 export interface ShellMenu {
@@ -36,6 +39,7 @@ export interface ShellUiState {
   scopeGid: string | null;
   menu: ShellMenu | null;
   renamingSid: string | null;
+  renameSurface: RenameSurface;
   renamingGid: string | null;
   confirmCloseSid: string | null;
   confirmRemoveGid: string | null;
@@ -50,12 +54,14 @@ export interface ShellUiState {
   setUi: (ui: UiFlags) => void;
   toggleGroup: (group: DockGroup) => void;
   toggleZen: () => void;
+  /** Expands a collapsed fleet; zen keeps the terminal alone (C6 4.0.0). */
+  revealFleet: () => void;
   openDialog: (dialog: ShellDialog) => void;
   closeDialog: () => void;
   setScope: (gid: string | null) => void;
   openMenu: (menu: ShellMenu) => void;
   closeMenu: () => void;
-  setRenaming: (sid: string | null) => void;
+  setRenaming: (sid: string | null, surface?: RenameSurface) => void;
   setRenamingGroup: (gid: string | null) => void;
   setConfirmClose: (sid: string | null) => void;
   setConfirmRemoveGroup: (gid: string | null) => void;
@@ -74,6 +80,7 @@ export const useShellStore = create<ShellUiState>((set) => ({
   scopeGid: null,
   menu: null,
   renamingSid: null,
+  renameSurface: 'strip',
   renamingGid: null,
   confirmCloseSid: null,
   confirmRemoveGid: null,
@@ -110,12 +117,15 @@ export const useShellStore = create<ShellUiState>((set) => ({
           },
     ),
 
+  revealFleet: () =>
+    set((s) => (s.ui.zen || s.ui.sidebar ? {} : { ui: { ...s.ui, sidebar: true }, preZen: null })),
+
   openDialog: (dialog) => set({ dialog, createError: null, creating: false }),
   closeDialog: () => set({ dialog: 'none', creating: false }),
   setScope: (gid) => set({ scopeGid: gid }),
   openMenu: (menu) => set({ menu }),
   closeMenu: () => set({ menu: null }),
-  setRenaming: (sid) => set({ renamingSid: sid }),
+  setRenaming: (sid, surface = 'strip') => set({ renamingSid: sid, renameSurface: surface }),
   setRenamingGroup: (gid) => set({ renamingGid: gid }),
   setConfirmClose: (sid) => set({ confirmCloseSid: sid }),
   setConfirmRemoveGroup: (gid) => set({ confirmRemoveGid: gid }),

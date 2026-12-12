@@ -48,4 +48,4 @@ Feature: Journey: a release morning
     When I archive "docs" from its tab menu
     Then "docs" is gone from the tab strip and the fleet
     And 1 Claude Code process runs under AugDeck
-    And the tab of "api" is the active one
+    And the group "release" names "api"

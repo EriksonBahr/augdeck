@@ -96,7 +96,7 @@ Then('only one terminal is mounted', async ({ app }) => {
 
 /** A match scrolls the terminal to it; selecting the tab instead would resume a parked session. */
 Then('searching the scrollback of {string} finds {string}', async ({ app }, name: string, text: string) => {
-  await expect(app.tab(name)).toHaveAttribute('data-active', 'true');
+  await app.expectActive(name);
   await app.runAction('Search scrollback');
   const input = app.page.getByRole('textbox', { name: 'Search scrollback' });
   await input.fill(text);
@@ -110,7 +110,7 @@ Then('searching the scrollback of {string} finds {string}', async ({ app }, name
 });
 
 Then('the terminal of {string} still shows {string}', async ({ app }, name: string, text: string) => {
-  if ((await app.tab(name).getAttribute('data-active')) !== 'true') await app.selectTab(name);
+  if (!(await app.isActive(name))) await app.switchTo(name);
   await expect
     .poll(async () => squash(await app.terminalText()).includes(squash(text)), { timeout: 30_000 })
     .toBe(true);
@@ -153,7 +153,7 @@ Then('{string} worked and went back to idle', async ({ app, world }, name: strin
   const states = app.observer.statesSince(sid, world.turn(name));
   expect(states).toContain('working');
   expect(states.at(-1)).toBe('idle');
-  await expect(app.tab(name)).toHaveAttribute('data-state', 'idle');
+  await expect(await app.stateMark(name)).toHaveAttribute('data-state', 'idle');
 });
 
 /* ------------------------------- renaming ------------------------------- */
@@ -168,7 +168,12 @@ When('I rename {string} to {string}', async ({ app }, name: string, next: string
 });
 
 When('I switch to {string}', async ({ app }, name: string) => {
-  await app.selectTab(name);
+  await app.switchTo(name);
+});
+
+When('I switch to {string} from the fleet', async ({ app }, name: string) => {
+  await app.selectFromFleet(name);
+  await app.expectActive(name);
 });
 
 /* ------------------------------- closing ------------------------------- */

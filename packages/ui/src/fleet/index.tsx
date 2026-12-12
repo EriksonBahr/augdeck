@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type JSX } from 'react';
 import type { Session, SessionState } from '@augdeck/shared';
+import { commitSessionRename, selectSession } from '../shell/focus';
 import { useShellServices } from '../shell/services';
-import { useAugDeckStore } from '../state/store';
 import { activeAgo } from '../shell/lastActive';
+import { RenameInput } from '../shell/RenameInput';
 import { useShellStore } from '../shell/shellStore';
 import { TabBadge } from '../shell/tab-badge';
-import { groupByCwd } from './groups';
+import { fleetRank, fleetScope, groupByCwd } from './groups';
 import './fleet.css';
 
 const CLOCK_MS = 1000;
@@ -26,20 +27,9 @@ export interface FleetCounts {
   background: number;
 }
 
-/**
- * needs_you > working > background > unread > idle > parked > dead (C4 1.2.0). A session
- * orchestrating subagents is still doing work, so it must not sink to the bottom as idle.
- */
-export function fleetRank(session: Session): number {
-  if (session.state === 'needs_you') return 0;
-  if (session.state === 'working' || session.state === 'starting') return 1;
-  if (session.flags.bgTasks > 0) return 2;
-  if (session.flags.unread) return 3;
-  if (session.state === 'idle') return 4;
-  return session.state === 'parked' ? 5 : 6;
-}
+export { fleetRank };
 
-export function fleetCounts(sessions: Session[]): FleetCounts {
+export function fleetCounts(sessions: readonly Session[]): FleetCounts {
   let working = 0;
   let needsYou = 0;
   let unread = 0;
@@ -86,12 +76,52 @@ function FleetRow({
   session: Session;
   active: boolean;
   now: number;
-  onSelect: (sid: string) => void;
+  onSelect: (session: Session) => void;
 }): JSX.Element {
+  const services = useShellServices();
+  const renaming = useShellStore(
+    (s) => s.renameSurface === 'fleet' && s.renamingSid === session.sid,
+  );
   const { activity } = session;
   const tool = activity?.lastTool;
   const preview =
     session.state === 'needs_you' || session.flags.unread ? activity?.lastMsgPreview : undefined;
+
+  const head = (
+    <span className="fleet-head">
+      <TabBadge session={session} />
+      {renaming ? (
+        <RenameInput
+          name={session.name}
+          onCommit={(name) => commitSessionRename(services.send, session, session.sid, name)}
+          onCancel={() => useShellStore.getState().setRenaming(null)}
+        />
+      ) : (
+        <span className="fleet-name">{session.name}</span>
+      )}
+      <span className="fleet-state">{STATE_LABEL[session.state]}</span>
+      <span className="fleet-ago" data-testid={`fleet-ago-${session.sid}`}>
+        {activeAgo(session, now)}
+      </span>
+    </span>
+  );
+
+  // An input cannot live inside a button: while renaming, the row is not a control.
+  if (renaming) {
+    return (
+      <li>
+        <div
+          className="fleet-row"
+          data-testid={`fleet-row-${session.sid}`}
+          data-state={session.state}
+          data-active={active}
+          data-renaming="true"
+        >
+          {head}
+        </div>
+      </li>
+    );
+  }
 
   return (
     <li>
@@ -103,16 +133,21 @@ function FleetRow({
         data-active={active}
         aria-current={active}
         title={`${session.cwd} · ${STATE_LABEL[session.state]} · active ${activeAgo(session, now)}`}
-        onClick={() => onSelect(session.sid)}
+        onClick={() => onSelect(session)}
+        // C6 4.0.0: the fleet row is the only surface a grouped session has, so it carries the
+        // session menu the tab used to.
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.focus();
+          useShellStore.getState().openMenu({
+            target: { kind: 'session', sid: session.sid, surface: 'fleet' },
+            x: e.clientX,
+            y: e.clientY,
+          });
+        }}
       >
-        <span className="fleet-head">
-          <TabBadge session={session} />
-          <span className="fleet-name">{session.name}</span>
-          <span className="fleet-state">{STATE_LABEL[session.state]}</span>
-          <span className="fleet-ago" data-testid={`fleet-ago-${session.sid}`}>
-            {activeAgo(session, now)}
-          </span>
-        </span>
+        {head}
         {session.goal === undefined ? null : <span className="fleet-goal">{session.goal}</span>}
         {tool === undefined ? null : (
           <span className="fleet-activity">{`⚙ ${tool} · ${elapsed(now - (activity?.since ?? session.lastEventAt))}`}</span>
@@ -186,29 +221,18 @@ export function FleetSidebar(): JSX.Element {
   const scopeGid = useShellStore((s) => s.scopeGid);
   const now = useNow();
 
-  // A scope pointing at a group the daemon no longer sends is no scope at all.
-  const scope = scopeGid === null ? undefined : sessionGroups.find((g) => g.gid === scopeGid);
-  const scopedGid = scope?.gid;
-  const visible = useMemo(
-    () => (scopedGid === undefined ? sessions : sessions.filter((s) => s.gid === scopedGid)),
-    [sessions, scopedGid],
+  const { scope, visible } = useMemo(
+    () => fleetScope(sessions, sessionGroups, scopeGid),
+    [sessions, sessionGroups, scopeGid],
   );
 
-  // C6 2.2.0: the counters count the list under them. Grouping by cwd still answers "which repo?",
+  // C6: the counters count the list under them. Grouping by cwd still answers "which repo?",
   // the scope answers "which work?" -- different questions, both kept.
   const groups = useMemo(() => groupByCwd(visible, fleetRank), [visible]);
   const counts = useMemo(() => fleetCounts(visible), [visible]);
 
-  // The three steps the tab strip also takes (`useShellController.activate`). Missing the middle
-  // one left `focusedSid` pointing at the previous session, and `PanelHost` prefers it over the
-  // active tab -- so navigating by the fleet emptied the context dock and clicking the already
-  // active tab could not undo it.
-  const select = (sid: string): void => {
-    if (useShellStore.getState().activeSid === sid) return;
-    useShellStore.getState().activate(sid);
-    useAugDeckStore.getState().setFocused(sid);
-    services.send('session.focus', { sid });
-  };
+  // The same selection a tab makes (C6): focus and scope move together.
+  const select = (session: Session): void => selectSession(services.send, session);
 
   return (
     <div className="fleet" data-testid="fleet">

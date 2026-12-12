@@ -66,7 +66,7 @@ export function Palette({
                 keywords={[session.name, session.cwd, session.sid]}
                 onSelect={() => {
                   close();
-                  controller.activate(session.sid);
+                  controller.selectTab(session.sid);
                 }}
               >
                 <span className="palette-name">{session.name}</span>

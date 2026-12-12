@@ -75,11 +75,17 @@
   background: #58a6ff;
 }
 
-/* Group tab (C6 2.1.0): a folder, never a focus target. */
+/* Group tab (C6 4.0.0): its sessions live in the fleet; it names the one on the terminal. */
 
 .tab-group {
   background: #0b1622;
   border-color: #1f3350;
+  cursor: pointer;
+}
+
+.tab-group.tab-active {
+  background: #12233a;
+  border-color: #30363d;
 }
 
 .tab-group[data-drop-target='true'] {
@@ -87,15 +93,21 @@
   background: #12233a;
 }
 
-.tab[data-in-group='true'] {
-  margin-left: 12px;
-  border-left: 2px solid #1f3350;
-  border-radius: 0 6px 0 0;
+.group-sep {
+  color: #6e7681;
 }
 
-.group-caret {
-  color: #6e7681;
-  font-size: 10px;
+.group-session {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
 }
 
 .group-total {

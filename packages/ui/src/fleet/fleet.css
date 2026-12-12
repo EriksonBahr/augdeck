@@ -159,6 +159,16 @@
   border-color: #30363d;
 }
 
+.fleet-row[data-renaming='true'] {
+  cursor: default;
+}
+
+.fleet-row .tab-rename {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
 .fleet-head {
   display: flex;
   align-items: baseline;

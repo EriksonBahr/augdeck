@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Group, Session } from '@augdeck/shared';
-import { useAugDeckStore } from '../state/store';
-import { useGroupCollapse } from './groupCollapse';
+import { fleetOrder, fleetScope } from '../fleet/groups';
+import { commitSessionRename, focusSession, selectSession } from './focus';
 import type { DockGroup } from './layout';
-import { alternateSid, cycleMru, stepOrder } from './mru';
+import { alternateSid, cycleMru, lastUsedOf, stepOrder } from './mru';
 import { validateCwd } from './newSession';
 import { useShellServices } from './services';
-import { useShellStore } from './shellStore';
+import { useShellStore, type RenameSurface } from './shellStore';
 import { buildTabRows, type TabRow } from './tabRows';
 
 /** What the modal's group combobox resolved to; empty means the session stays loose. */
@@ -32,14 +32,19 @@ export interface ShellController {
   activeSession: Session | undefined;
   activate: (sid: string) => void;
   /**
-   * Selecting a tab: activates it and moves the fleet scope onto its group (C6 2.2.0). Every
+   * Selecting a session: activates it and moves the fleet scope onto its group (C6). Every
    * operator-initiated selection goes through here whatever the gesture, so the fleet never shows
    * one group while the terminal shows another. Automatic focus (a session vanished, boot
    * fallback) uses `activate` and leaves the scope alone.
    */
   selectTab: (sid: string) => void;
+  /**
+   * C6 4.0.0: activates the group's last used session (its first when none was used), scopes the
+   * fleet to the group and expands a collapsed fleet outside zen. An empty group only scopes.
+   */
+  selectGroup: (gid: string) => void;
   gotoIndex: (n: number) => void;
-  toggleTabGroup: (gid: string) => void;
+  /** Moving the active session takes the fleet scope along once the daemon confirms the move. */
   setSessionGroup: (sid: string, gid: string | null) => void;
   requestGroupRename: (gid: string) => void;
   commitGroupRename: (gid: string, name: string) => void;
@@ -52,7 +57,8 @@ export interface ShellController {
   cycle: (delta: number) => void;
   requestClose: (sid?: string) => void;
   closeConfirmed: (sid: string) => void;
-  requestRename: (sid?: string) => void;
+  /** In place on `surface`; by default the strip while the session is named there, else its fleet row. */
+  requestRename: (sid?: string, surface?: RenameSurface) => void;
   commitRename: (sid: string, name: string) => void;
   /** `resume` is an existing Claude Code session id; the tab continues that conversation. */
   createSession: (cwd: string, name: string, resume?: string, group?: GroupChoice) => void;
@@ -70,12 +76,8 @@ export function useShellController(): ShellController {
   const history = services.useHistory();
   const lastError = services.useLastError();
   const activeSid = useShellStore((s) => s.activeSid);
-  const expanded = useGroupCollapse((s) => s.expanded);
   const order = useMemo(() => sessions.map((s) => s.sid), [sessions]);
-  const rows = useMemo(
-    () => buildTabRows(sessions, groups, expanded, activeSid),
-    [sessions, groups, expanded, activeSid],
-  );
+  const rows = useMemo(() => buildTabRows(sessions, groups, activeSid), [sessions, groups, activeSid]);
 
   const cycling = useRef(false);
   const cycleBase = useRef<string[] | null>(null);
@@ -83,22 +85,19 @@ export function useShellController(): ShellController {
   const activate = useCallback(
     (sid: string) => {
       if (!cycling.current) cycleBase.current = null;
-      const store = useShellStore.getState();
-      if (store.activeSid === sid) return;
-      store.activate(sid);
-      // Server state mirrors what we told the daemon; panels and fleet filter on it.
-      useAugDeckStore.getState().setFocused(sid);
-      services.send('session.focus', { sid });
+      focusSession(services.send, sid);
     },
     [services],
   );
 
   const selectTab = useCallback(
     (sid: string) => {
-      useShellStore.getState().setScope(sessions.find((s) => s.sid === sid)?.gid ?? null);
-      activate(sid);
+      const session = sessions.find((s) => s.sid === sid);
+      if (session === undefined) return;
+      if (!cycling.current) cycleBase.current = null;
+      selectSession(services.send, session);
     },
-    [sessions, activate],
+    [sessions, services],
   );
 
   const knownOrder = useRef<string[]>([]);
@@ -112,15 +111,41 @@ export function useShellController(): ShellController {
     useShellStore.getState().setCreateError(lastError.msg);
   }, [lastError]);
 
-  // C6 2.2.0: a group that was removed or ran out of sessions gives the fleet back to the world,
-  // instead of leaving a filtered list with nothing in it and no reason on screen.
+  const movingActive = useRef<{ sid: string; gid: string | null } | null>(null);
+  const scopeHeld = useRef<{ gid: string; held: boolean } | null>(null);
+
+  // C6: a group that was removed or lost its last session gives the fleet back to the world,
+  // instead of leaving a filtered list with nothing in it and no reason on screen. A group
+  // selected while empty keeps the scope until it has held a session and lost it.
   const scopeGid = useShellStore((s) => s.scopeGid);
   useEffect(() => {
-    if (scopeGid === null) return;
-    const alive =
-      groups.some((group) => group.gid === scopeGid) &&
-      sessions.some((session) => session.gid === scopeGid);
-    if (!alive) useShellStore.getState().setScope(null);
+    const store = useShellStore.getState();
+    const moved = movingActive.current;
+    if (moved !== null) {
+      const session = sessions.find((s) => s.sid === moved.sid);
+      if (session === undefined) movingActive.current = null;
+      else if ((session.gid ?? null) === moved.gid) {
+        movingActive.current = null;
+        if (store.activeSid === moved.sid && store.scopeGid !== moved.gid) {
+          store.setScope(moved.gid);
+          return;
+        }
+      }
+    }
+
+    if (scopeGid === null) {
+      scopeHeld.current = null;
+      return;
+    }
+    const held = sessions.some((session) => session.gid === scopeGid);
+    const previous = scopeHeld.current;
+    const emptied = previous !== null && previous.gid === scopeGid && previous.held && !held;
+    if (emptied || !groups.some((group) => group.gid === scopeGid)) {
+      scopeHeld.current = null;
+      store.setScope(null);
+      return;
+    }
+    scopeHeld.current = { gid: scopeGid, held };
   }, [scopeGid, groups, sessions]);
 
   // Sessions that vanish must not keep the focus or the MRU slot.
@@ -205,9 +230,32 @@ export function useShellController(): ShellController {
 
   const groupMembers = (gid: string): Session[] => sessions.filter((s) => s.gid === gid);
 
-  const toggleTabGroup = (gid: string): void => {
-    useGroupCollapse.getState().toggle(gid);
-    useShellStore.getState().setScope(gid);
+  const selectGroup = (gid: string): void => {
+    if (!groups.some((group) => group.gid === gid)) return;
+    const store = useShellStore.getState();
+    const target = lastUsedOf(
+      store.mru,
+      groupMembers(gid).map((s) => s.sid),
+    );
+    store.setScope(gid);
+    store.revealFleet();
+    if (target !== undefined) activate(target);
+  };
+
+  /**
+   * C6 4.0.0: a loose active session steps across the loose tabs; a grouped one across its group,
+   * in the order the fleet lists it, wrapping inside the group.
+   */
+  const stepOrderFor = (sid: string | null): string[] => {
+    const gid = sessions.find((s) => s.sid === sid)?.gid;
+    if (gid === undefined || !groups.some((group) => group.gid === gid)) {
+      return rows.flatMap((row) => (row.kind === 'session' ? [row.session.sid] : []));
+    }
+    const { scope, visible } = fleetScope(sessions, groups, useShellStore.getState().scopeGid);
+    const listed = scope === undefined || scope.gid === gid ? visible : groupMembers(gid);
+    return fleetOrder(listed)
+      .filter((s) => s.gid === gid)
+      .map((s) => s.sid);
   };
 
   const controller: ShellController = {
@@ -235,15 +283,17 @@ export function useShellController(): ShellController {
     activeSession: sessions.find((s) => s.sid === activeSid),
     activate,
     selectTab,
-    // A group tab owns a number too, and opening it is the only thing a group tab does (C6).
+    selectGroup,
     gotoIndex: (n) => {
       const row = rows[n - 1];
       if (row === undefined) return;
-      if (row.kind === 'group') toggleTabGroup(row.group.gid);
+      if (row.kind === 'group') selectGroup(row.group.gid);
       else selectTab(row.session.sid);
     },
-    toggleTabGroup,
-    setSessionGroup: (sid, gid) => services.send('session.group', { sid, gid }),
+    setSessionGroup: (sid, gid) => {
+      movingActive.current = useShellStore.getState().activeSid === sid ? { sid, gid } : null;
+      services.send('session.group', { sid, gid });
+    },
     groupMembers,
     requestGroupRename: (gid) => useShellStore.getState().setRenamingGroup(gid),
     commitGroupRename: (gid, name) => {
@@ -269,7 +319,10 @@ export function useShellController(): ShellController {
       useShellStore.getState().setConfirmRemoveGroup(null);
       services.send('group.remove', { gid });
     },
-    step: (delta) => goto(stepOrder(order, useShellStore.getState().activeSid, delta)),
+    step: (delta) => {
+      const current = useShellStore.getState().activeSid;
+      goto(stepOrder(stepOrderFor(current), current, delta));
+    },
     alternate: () => goto(alternateSid(useShellStore.getState().mru, order)),
     // A burst of ctrl+tab walks the stack as it was when the burst started.
     cycle: (delta) => {
@@ -285,17 +338,24 @@ export function useShellController(): ShellController {
       useShellStore.getState().setConfirmClose(null);
       services.send('session.close', { sid });
     },
-    requestRename: (sid) => {
-      const target = sid ?? useShellStore.getState().activeSid;
-      if (target !== null) useShellStore.getState().setRenaming(target);
+    requestRename: (sid, surface) => {
+      const store = useShellStore.getState();
+      const session = sessions.find((s) => s.sid === (sid ?? store.activeSid));
+      if (session === undefined) return;
+      // A grouped session is named on the strip only while its group tab shows it.
+      const onStrip =
+        session.gid === undefined ||
+        !groups.some((group) => group.gid === session.gid) ||
+        session.sid === store.activeSid;
+      store.setRenaming(session.sid, surface ?? (onStrip ? 'strip' : 'fleet'));
     },
-    commitRename: (sid, name) => {
-      const trimmed = name.trim();
-      useShellStore.getState().setRenaming(null);
-      const current = sessions.find((s) => s.sid === sid);
-      if (trimmed.length === 0 || trimmed === current?.name) return;
-      services.send('session.rename', { sid, name: trimmed });
-    },
+    commitRename: (sid, name) =>
+      commitSessionRename(
+        services.send,
+        sessions.find((s) => s.sid === sid),
+        sid,
+        name,
+      ),
     createSession,
     recreate: (sid) => {
       const target = sid ?? useShellStore.getState().activeSid;

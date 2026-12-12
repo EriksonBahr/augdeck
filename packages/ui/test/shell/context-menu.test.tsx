@@ -4,7 +4,6 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@augdeck/shared';
 import { makeGroup, makeSession } from '../../src/shell/__fixtures__/fakeServices';
-import { useGroupCollapse } from '../../src/shell/groupCollapse';
 import { useShellStore } from '../../src/shell/shellStore';
 import { leader, renderShell } from './harness';
 
@@ -13,7 +12,6 @@ const EMPTY = makeGroup({ gid: 'g2', name: 'spike', createdAt: 2 });
 
 beforeEach(() => {
   localStorage.clear();
-  useGroupCollapse.getState().reload();
 });
 
 afterEach(() => {
@@ -284,5 +282,222 @@ describe('F30 acceptance 12: every menu action is in the palette', () => {
     const palette = within(screen.getByTestId('palette'));
     await waitFor(() => expect(palette.getByText('New group')).toBeTruthy());
     expect(palette.queryByText('Remove group release')).toBeNull();
+  });
+});
+
+/* ---------------------------- F36 session menu ---------------------------- */
+
+/** The fleet lives in the sidebar dock, and a collapsed dock mounts nothing (C6). */
+function withFleet<T>(view: T): T {
+  act(() => useShellStore.getState().toggleGroup('sidebar'));
+  return view;
+}
+
+function openRowMenu(sid: string): void {
+  fireEvent.contextMenu(screen.getByTestId(`fleet-row-${sid}`), { clientX: 40, clientY: 80 });
+}
+
+function openTabMenu(sid: string): void {
+  fireEvent.contextMenu(screen.getByTestId(`tab-${sid}`), { clientX: 40, clientY: 20 });
+}
+
+describe('F36: the session menu on a fleet row and on a loose tab', () => {
+  it('offers rename, a move per other group, remove from group, archive and close on a grouped row', () => {
+    withFleet(renderShell(fleet(), [RELEASE, EMPTY]));
+    openRowMenu('s1');
+
+    expect(screen.getByTestId('context-menu').getAttribute('aria-label')).toBe('session api');
+    expect(items()).toEqual([
+      'Rename api',
+      'Move api to spike',
+      'Remove api from release',
+      'Archive api',
+      'Close api',
+    ]);
+    expect(document.activeElement?.textContent).toBe('Rename api');
+  });
+
+  it('offers the same menu, without remove, on a loose tab and on its fleet row', () => {
+    withFleet(renderShell(fleet(), [RELEASE, EMPTY]));
+    const loose = ['Rename docs', 'Move docs to release', 'Move docs to spike', 'Archive docs', 'Close docs'];
+
+    openTabMenu('s3');
+    expect(items()).toEqual(loose);
+    fireEvent.keyDown(screen.getByTestId('context-menu'), { key: 'Escape' });
+
+    openRowMenu('s3');
+    expect(items()).toEqual(loose);
+  });
+
+  it('suppresses the native menu on a fleet row', () => {
+    withFleet(renderShell(fleet(), [RELEASE]));
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    act(() => {
+      screen.getByTestId('fleet-row-s1').dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('moves a session to another group and out of its own with session.group', () => {
+    const { sentOf } = withFleet(renderShell(fleet(), [RELEASE, EMPTY]));
+    openRowMenu('s2');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move web to spike' }));
+    openRowMenu('s1');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remove api from release' }));
+    openTabMenu('s3');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move docs to release' }));
+
+    expect(sentOf('session.group')).toEqual([
+      { sid: 's2', gid: 'g2' },
+      { sid: 's1', gid: null },
+      { sid: 's3', gid: 'g1' },
+    ]);
+    expect(screen.queryByTestId('context-menu')).toBeNull();
+  });
+
+  it('archives from a fleet row with session.archive', () => {
+    const { sentOf } = withFleet(renderShell(fleet(), [RELEASE]));
+    openRowMenu('s2');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Archive web' }));
+    expect(sentOf('session.archive')).toEqual([{ sid: 's2' }]);
+  });
+
+  it('closes like leader w does: a live session confirms, a dead one goes at once', () => {
+    const { sentOf } = withFleet(
+      renderShell(
+        [
+          makeSession({ sid: 's3', name: 'docs', createdAt: 1 }),
+          makeSession({ sid: 's1', name: 'api', createdAt: 2, gid: 'g1', state: 'working' }),
+          makeSession({ sid: 's2', name: 'web', createdAt: 3, gid: 'g1', state: 'dead' }),
+        ],
+        [RELEASE],
+      ),
+    );
+    openRowMenu('s1');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close api' }));
+    const confirm = screen.getByTestId('confirm-close');
+    expect(confirm.textContent).toContain('api is working');
+    expect(sentOf('session.close')).toHaveLength(0);
+    fireEvent.click(within(confirm).getByRole('button', { name: 'close' }));
+    expect(sentOf('session.close')).toEqual([{ sid: 's1' }]);
+
+    openRowMenu('s2');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close web' }));
+    expect(screen.queryByTestId('confirm-close')).toBeNull();
+    expect(sentOf('session.close')).toEqual([{ sid: 's1' }, { sid: 's2' }]);
+  });
+
+  it('renames in place on the fleet row it was opened from', () => {
+    const { sentOf } = withFleet(renderShell(fleet(), [RELEASE]));
+    openRowMenu('s2');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename web' }));
+
+    const row = screen.getByTestId('fleet-row-s2');
+    const input = within(row).getByLabelText('rename web');
+    expect(within(screen.getByTestId('tabstrip')).queryByLabelText('rename web')).toBeNull();
+    fireEvent.change(input, { target: { value: '  frontend  ' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(sentOf('session.rename')).toEqual([{ sid: 's2', name: 'frontend' }]);
+    expect(within(screen.getByTestId('fleet-row-s2')).queryByLabelText('rename web')).toBeNull();
+  });
+
+  it('renames a loose session on its fleet row too, leaving its tab alone', () => {
+    withFleet(renderShell(fleet(), [RELEASE]));
+    openRowMenu('s3');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename docs' }));
+
+    expect(within(screen.getByTestId('fleet-row-s3')).getByLabelText('rename docs')).toBeTruthy();
+    expect(within(screen.getByTestId('tab-s3')).queryByLabelText('rename docs')).toBeNull();
+    fireEvent.keyDown(screen.getByLabelText('rename docs'), { key: 'Escape' });
+    expect(useShellStore.getState().renamingSid).toBeNull();
+  });
+
+  it('renames in place on the tab it was opened from', () => {
+    const { sentOf } = renderShell(fleet(), [RELEASE]);
+    openTabMenu('s3');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename docs' }));
+
+    const input = within(screen.getByTestId('tab-s3')).getByLabelText('rename docs');
+    fireEvent.change(input, { target: { value: 'guides' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(sentOf('session.rename')).toEqual([{ sid: 's3', name: 'guides' }]);
+  });
+});
+
+describe('F36: leader r on a grouped session edits it inside its group tab', () => {
+  it('replaces the session part of the group tab with the field', () => {
+    const { sentOf } = renderShell(fleet(), [RELEASE]);
+    fireEvent.click(screen.getByLabelText('group release'));
+    expect(useShellStore.getState().activeSid).toBe('s1');
+
+    leader('r');
+
+    const tab = screen.getByTestId('group-tab-g1');
+    const input = within(tab).getByLabelText('rename api');
+    expect(tab.querySelector('.group-session')).toBeNull();
+    expect(within(tab).getByText('release')).toBeTruthy();
+    fireEvent.change(input, { target: { value: 'gateway' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(sentOf('session.rename')).toEqual([{ sid: 's1', name: 'gateway' }]);
+    expect(tab.querySelector('.group-session')?.textContent).toBe('api');
+  });
+
+  it('cancels with esc and sends nothing', () => {
+    const { sentOf } = renderShell(fleet(), [RELEASE]);
+    fireEvent.click(screen.getByLabelText('group release'));
+    leader('r');
+    fireEvent.keyDown(screen.getByLabelText('rename api'), { key: 'Escape' });
+    expect(sentOf('session.rename')).toHaveLength(0);
+    expect(screen.queryByLabelText('rename api')).toBeNull();
+  });
+});
+
+describe('F36: every session menu item is a palette action on the active session', () => {
+  it('moves the active session to another group and out of its own', async () => {
+    const { sentOf } = renderShell(fleet(), [RELEASE, EMPTY]);
+    fireEvent.click(screen.getByLabelText('group release'));
+    expect(useShellStore.getState().activeSid).toBe('s1');
+
+    leader('k');
+    const palette = within(screen.getByTestId('palette'));
+    await waitFor(() => expect(palette.getByText('Move session to spike')).toBeTruthy());
+    // Its own group is not a destination.
+    expect(palette.queryByText('Move session to release')).toBeNull();
+    fireEvent.click(palette.getByText('Move session to spike'));
+    await fromPalette('Remove session from its group');
+
+    expect(sentOf('session.group')).toEqual([
+      { sid: 's1', gid: 'g2' },
+      { sid: 's1', gid: null },
+    ]);
+  });
+
+  it('offers no remove for a loose active session', async () => {
+    renderShell(fleet(), [RELEASE]);
+    expect(useShellStore.getState().activeSid).toBe('s3');
+    leader('k');
+    const palette = within(screen.getByTestId('palette'));
+    await waitFor(() => expect(palette.getByText('Move session to release')).toBeTruthy());
+    expect(palette.queryByText('Remove session from its group')).toBeNull();
+  });
+
+  it('renames, archives and closes the active grouped session', async () => {
+    const { sentOf } = renderShell(fleet(), [RELEASE]);
+    fireEvent.click(screen.getByLabelText('group release'));
+
+    await fromPalette('Rename session');
+    const input = within(screen.getByTestId('group-tab-g1')).getByLabelText('rename api');
+    fireEvent.change(input, { target: { value: 'gateway' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(sentOf('session.rename')).toEqual([{ sid: 's1', name: 'gateway' }]);
+
+    await fromPalette('Archive session');
+    expect(sentOf('session.archive')).toEqual([{ sid: 's1' }]);
+
+    await fromPalette('Close session');
+    fireEvent.click(within(screen.getByTestId('confirm-close')).getByRole('button', { name: 'close' }));
+    expect(sentOf('session.close')).toEqual([{ sid: 's1' }]);
   });
 });

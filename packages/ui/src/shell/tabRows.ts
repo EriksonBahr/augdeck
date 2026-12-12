@@ -1,9 +1,8 @@
 import type { Group, Session } from '@augdeck/shared';
 
 /**
- * C6 2.1.0: the short statistics a closed group shows. Derived from the members on every render
- * (C4 rule 5) -- a group holds no state of its own, and a counter that remembers is a counter
- * that lies.
+ * C6: the short statistics a group tab shows. Derived from the members on every render (C4 rule
+ * 5) -- a group holds no state of its own, and a counter that remembers is a counter that lies.
  */
 export interface GroupStats {
   total: number;
@@ -13,8 +12,15 @@ export interface GroupStats {
 }
 
 export type TabRow =
-  | { kind: 'group'; group: Group; expanded: boolean; stats: GroupStats }
-  | { kind: 'session'; session: Session; inGroup: boolean };
+  | {
+      kind: 'group';
+      group: Group;
+      members: Session[];
+      stats: GroupStats;
+      /** The member on the terminal; the group tab is the active tab and names it (C6 4.0.0). */
+      current: Session | undefined;
+    }
+  | { kind: 'session'; session: Session };
 
 export function groupStats(members: readonly Session[]): GroupStats {
   return {
@@ -26,16 +32,13 @@ export function groupStats(members: readonly Session[]): GroupStats {
 }
 
 /**
- * The rendered strip, in order: groups first by creation, then the loose sessions. `1..9` numbers
- * this list, so what the operator sees is what the key reaches.
- *
- * A `gid` no group in `groups` carries means loose (C4 rule 2), and a collapsed group still shows
- * the active session, because closing a folder must never hide what is on the terminal (C6).
+ * The rendered strip, in order: groups by creation, then the loose sessions. A grouped session
+ * has no tab of its own (C6 4.0.0); `1..9` numbers this list, so what the operator sees is what
+ * the key reaches. A `gid` no group in `groups` carries means loose (C4 rule 2).
  */
 export function buildTabRows(
   sessions: readonly Session[],
   groups: readonly Group[],
-  expanded: ReadonlySet<string>,
   activeSid: string | null,
 ): TabRow[] {
   const members = new Map<string, Session[]>(groups.map((group) => [group.gid, []]));
@@ -49,11 +52,14 @@ export function buildTabRows(
   const rows: TabRow[] = [];
   for (const group of [...groups].sort((a, b) => a.createdAt - b.createdAt)) {
     const own = members.get(group.gid) ?? [];
-    const isExpanded = expanded.has(group.gid);
-    rows.push({ kind: 'group', group, expanded: isExpanded, stats: groupStats(own) });
-    const shown = isExpanded ? own : own.filter((s) => s.sid === activeSid);
-    for (const session of shown) rows.push({ kind: 'session', session, inGroup: true });
+    rows.push({
+      kind: 'group',
+      group,
+      members: own,
+      stats: groupStats(own),
+      current: own.find((s) => s.sid === activeSid),
+    });
   }
-  for (const session of loose) rows.push({ kind: 'session', session, inGroup: false });
+  for (const session of loose) rows.push({ kind: 'session', session });
   return rows;
 }

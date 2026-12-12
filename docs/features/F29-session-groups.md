@@ -59,6 +59,10 @@ Everything C6 2.1.0 describes: group tab collapsed by default with short statist
 expansion, `1..9` counting visible tabs, collapse in `localStorage`, drag & drop in and
 out. A group never becomes focus — `activeSid` is always a session.
 
+> Superseded by F36 / C6 4.0.0: no member tabs, no expansion or collapse state, no drag out;
+> `1..9` counts group and loose tabs; a group tab activates its last used session. `activeSid`
+> is still always a session.
+
 ### 4. UI — new session modal
 
 A second combobox, next to the `cwd` one F27 already delivered: lists the existing groups and accepts
@@ -77,10 +81,12 @@ action (park/close all). None of this was asked for, and each of them is a UX de
 3. Statistics match the members: total, `needs_you` (hidden when 0), working dot, unread
    dot — derived on every render, never accumulated.
 4. Collapsing/expanding does not unmount the active session's `TerminalHost` (C6) and does not change `activeSid`.
+   *F36: no collapse any more; selecting a group changes `activeSid` and keeps the terminal node.*
 5. `1..9` reaches exactly what is visible: with a closed group in the middle, the number of the next
-   session does not skip.
+   session does not skip. *F36: each group and each loose session is one number.*
 6. Dragging a loose tab onto the group moves it (`session.group`); dragging to the loose area takes it out. Both
-   survive F5 and show up in the other open viewer.
+   survive F5 and show up in the other open viewer. *F36: dragging out is gone; the session menu
+   moves a session out.*
 7. `group.remove` leaves the sessions alive and loose — no process dies.
 8. A duplicate name (different case/spacing) does not create a second group: `group.create` returns the same one.
 9. Migration 004 applies over an existing database without losing a session.

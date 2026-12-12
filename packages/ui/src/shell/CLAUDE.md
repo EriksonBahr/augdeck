@@ -13,11 +13,15 @@ belong to the daemon.
   away what the operator already typed.
 - A session that vanishes loses focus and its MRU slot; focus falls back through the MRU, then to the
   first tab.
-- A group tab is never a focus target: `activeSid` is always a session, and `1..9` indexes the
-  rendered rows (`tabRows.ts`), not the session array. Group collapse is viewer state in
-  `localStorage`, never on the wire.
-- The fleet scope is set by pointing at a tab and by nothing else — never by a fallback focus, or an
-  F5 comes back filtered. It is never persisted, and a group that is gone or empty releases it.
+- A grouped session has no tab: the strip is groups, then loose sessions (`tabRows.ts`), and `1..9`
+  indexes those rows, not the session array. `activeSid` is always a session; a group tab is active
+  while it holds it, and selecting one activates the group's last used session (MRU). No group
+  state lives in `localStorage`.
+- The fleet scope follows the operator's selection (tab, fleet row, key, palette) and a move of the
+  active session — never a fallback focus, or an F5 comes back filtered. It is never persisted;
+  a group that is removed or loses its last session releases it.
+- Focus goes through `focus.ts` from the strip and the fleet alike; a copy of its steps is how the
+  context dock once emptied.
 - The context menu renders in a portal, focuses its first item and hands the focus back. Every item
   it offers is also a palette action; a right click is never the only way to an action.
 - Layout persistence saves on debounce and restores **flags only**. Replaying a serialized dockview

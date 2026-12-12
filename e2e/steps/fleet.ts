@@ -69,7 +69,7 @@ Then('{string} is not marked unread', async ({ app }, name: string) => {
 /* ------------------------------ decisions ----------------------------- */
 
 Then('{string} needs me with a decision in the taskbar', async ({ app }, name: string) => {
-  await expect(app.tab(name)).toHaveAttribute('data-state', 'needs_you', { timeout: TURN_MS });
+  await expect(await app.stateMark(name)).toHaveAttribute('data-state', 'needs_you', { timeout: TURN_MS });
   const chip = await app.chip(name);
   await expect(chip).toBeVisible();
   await expect(chip).toHaveAttribute('aria-label', `decision · ${name}`);
@@ -82,7 +82,7 @@ Then('the taskbar holds {int} decision(s)', async ({ app }, count: number) => {
 When('I follow the decision of {string}', async ({ app }, name: string) => {
   const chip = await app.chip(name);
   await chip.getByRole('button', { name: 'go to session' }).click();
-  await expect(app.tab(name)).toHaveAttribute('data-active', 'true');
+  await app.expectActive(name);
 });
 
 /**
@@ -134,5 +134,20 @@ When('I keep {string} hot', async ({ app }, name: string) => {
 
 
 Then('{string} is parked', async ({ app }, name: string) => {
-  await expect(app.tab(name)).toHaveAttribute('data-state', 'parked', { timeout: 4 * 60_000 });
+  await expect(await app.stateMark(name)).toHaveAttribute('data-state', 'parked', { timeout: 4 * 60_000 });
+});
+
+/* ------------------------------ row menu ------------------------------ */
+
+/** C6 4.0.0: the fleet row carries the session menu; rename edits the row in place. */
+When('I rename {string} to {string} from its fleet row menu', async ({ app }, name: string, next: string) => {
+  await app.setDock('sidebar', true);
+  const row = await app.fleetRow(name);
+  await row.click({ button: 'right' });
+  await app.pick(`Rename ${name}`);
+  const input = row.getByLabel(`rename ${name}`, { exact: true });
+  await expect(input).toBeVisible();
+  await input.fill(next);
+  await input.press('Enter');
+  await expect(row.locator('.fleet-name')).toHaveText(next);
 });

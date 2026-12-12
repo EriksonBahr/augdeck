@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeGroup, makeSession } from '../../src/shell/__fixtures__/fakeServices';
+import { lastUsedOf } from '../../src/shell/mru';
 import { buildTabRows, groupStats, type TabRow } from '../../src/shell/tabRows';
 
 const release = makeGroup({ gid: 'g1', name: 'release', createdAt: 1 });
@@ -18,18 +19,25 @@ function labels(rows: TabRow[]): string[] {
   return rows.map((row) => (row.kind === 'group' ? `[${row.group.name}]` : row.session.sid));
 }
 
-describe('F29 acceptance 5: 1..9 counts what is on screen', () => {
-  it('collapses members away and never skips the number of the next session', () => {
-    const collapsed = buildTabRows(fleet(), [release], new Set(), null);
-    expect(labels(collapsed)).toEqual(['[release]', 's3']);
-
-    const open = buildTabRows(fleet(), [release], new Set(['g1']), null);
-    expect(labels(open)).toEqual(['[release]', 's1', 's2', 's3']);
+describe('F36: a grouped session has no tab', () => {
+  it('renders groups by creation, then loose sessions, and never a member', () => {
+    expect(labels(buildTabRows(fleet(), [spike, release], null))).toEqual([
+      '[release]',
+      '[spike]',
+      's3',
+    ]);
   });
 
-  it('keeps a closed group worth one slot when several are closed', () => {
-    const rows = buildTabRows(fleet(), [release, spike], new Set(), null);
-    expect(labels(rows)).toEqual(['[release]', '[spike]', 's3']);
+  it('keeps the active member off the strip and names it on its group row', () => {
+    const rows = buildTabRows(fleet(), [release], 's2');
+    expect(labels(rows)).toEqual(['[release]', 's3']);
+    expect(rows[0]?.kind === 'group' && rows[0].current?.sid).toBe('s2');
+    expect(rows[0]?.kind === 'group' && rows[0].members.map((s) => s.sid)).toEqual(['s1', 's2']);
+  });
+
+  it('names nothing on a group whose sessions are not on the terminal', () => {
+    const rows = buildTabRows(fleet(), [release], 's3');
+    expect(rows[0]?.kind === 'group' && rows[0].current).toBeUndefined();
   });
 });
 
@@ -55,33 +63,34 @@ describe('F29 acceptance 3: statistics are derived from the members', () => {
   });
 
   it('rebuilds the numbers from an empty group that survived its last member', () => {
-    const rows = buildTabRows([makeSession({ sid: 's3', createdAt: 3 })], [release], new Set(), null);
+    const rows = buildTabRows([makeSession({ sid: 's3', createdAt: 3 })], [release], null);
     expect(labels(rows)).toEqual(['[release]', 's3']);
     expect(rows[0]?.kind === 'group' && rows[0].stats.total).toBe(0);
   });
 });
 
 describe('C4 rule 2: the viewer never invents a group', () => {
-  it('renders a session whose gid no group carries as loose', () => {
+  it('renders a session whose gid no group carries as a loose tab', () => {
     const rows = buildTabRows(
       [makeSession({ sid: 's1', createdAt: 1, gid: 'g_ghost' })],
       [release],
-      new Set(),
-      null,
+      's1',
     );
     expect(labels(rows)).toEqual(['[release]', 's1']);
-    expect(rows[1]?.kind === 'session' && rows[1].inGroup).toBe(false);
+    expect(rows[0]?.kind === 'group' && rows[0].current).toBeUndefined();
   });
 });
 
-describe('C6: closing a group never hides the terminal', () => {
-  it('keeps the active member visible inside a collapsed group', () => {
-    const rows = buildTabRows(fleet(), [release], new Set(), 's2');
-    expect(labels(rows)).toEqual(['[release]', 's2', 's3']);
-    expect(rows[1]?.kind === 'session' && rows[1].inGroup).toBe(true);
+describe('F36: a group tab goes to its last used session', () => {
+  it('picks the most recent member in the MRU', () => {
+    expect(lastUsedOf(['s3', 's2', 's1'], ['s1', 's2'])).toBe('s2');
   });
 
-  it('shows no member when the active session lives outside the group', () => {
-    expect(labels(buildTabRows(fleet(), [release], new Set(), 's3'))).toEqual(['[release]', 's3']);
+  it('falls back to the first member when none was used', () => {
+    expect(lastUsedOf(['s3'], ['s1', 's2'])).toBe('s1');
+  });
+
+  it('has nothing to go to in an empty group', () => {
+    expect(lastUsedOf(['s3'], [])).toBeUndefined();
   });
 });

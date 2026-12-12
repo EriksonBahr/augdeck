@@ -14,6 +14,11 @@ export function alternateSid(stack: readonly string[], known: readonly string[])
   return stack.slice(1).find((sid) => known.includes(sid));
 }
 
+/** A group tab's target (C6 4.0.0): its most recently used member, else its first. */
+export function lastUsedOf(stack: readonly string[], members: readonly string[]): string | undefined {
+  return stack.find((sid) => members.includes(sid)) ?? members[0];
+}
+
 /** `ctrl+tab` / `ctrl+shift+tab`: walk the MRU stack, wrapping. */
 export function cycleMru(
   stack: readonly string[],
@@ -29,7 +34,7 @@ function wrap(index: number, length: number): number {
   return ((index % length) + length) % length;
 }
 
-/** `leader+n` / `leader+p`: creation order, wrapping. */
+/** `leader+n` / `leader+p`: the given order, wrapping. */
 export function stepOrder(
   order: readonly string[],
   current: string | null,
