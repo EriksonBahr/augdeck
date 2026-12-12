@@ -1,0 +1,48 @@
+{
+  "dir": "c2s",
+  "t": "git.diff",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "git.diff",
+      "data": { "sid": "s_abc123", "scope": "uncommitted", "reqId": "diff-1" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "git.diff",
+      "data": {
+        "sid": "s_abc123",
+        "scope": "branch",
+        "reqId": "diff-2",
+        "full": ["pnpm-lock.yaml", "src/generated/openapi.json"]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "git.diff",
+      "data": { "sid": "s_abc123", "scope": "staged", "reqId": "diff-3" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "git.diff",
+      "data": { "sid": "s_abc123", "scope": "uncommitted" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "git.diff",
+      "data": { "sid": "s_abc123", "scope": "uncommitted", "reqId": "diff-4", "full": [""] }
+    }
+  ]
+}

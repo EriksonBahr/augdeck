@@ -60,18 +60,19 @@ The agent designs a live panel from a request in plain operator language. Three 
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
 | `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @feedback @generative` |
 | `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @generative` |
-| `packages/ui/src/panels/**` | `@panels @panels-html @panels-app` |
+| `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
 | `packages/ui/src/panels/kinds/html/**` | `@panels-html @panels-app` |
-| `packages/ui/src/shell/**`, C6 | `@sessions @layout @groups @history @fleet` |
+| `packages/ui/src/shell/**`, C6 | `@sessions @layout @groups @history @fleet @expand @diff` |
 | `packages/ui/src/fleet/**`, `packages/ui/src/taskbar/**` | `@fleet @state` |
 | `packages/daemon/src/{db,persist,conversations}/**`, C5 | `@persistence @history @groups` |
 | `packages/daemon/src/{home,identity}.ts` | `@persistence @desktop` |
-| `packages/daemon/src/platform/**` | `@sessions @parking @persistence @desktop` |
+| `packages/daemon/src/platform/**` | `@sessions @parking @persistence @desktop @diff` |
 | `plugin/.claude-plugin/**` | `@smoke @hooks @mcp @plugin` |
 | `packages/ui/src/state/**` | `@smoke @sessions @fleet @panels @groups` |
-| `packages/ui/src/keys/**` | `@layout @sessions` |
+| `packages/ui/src/keys/**` | `@layout @sessions @expand @diff` |
 | `packages/daemon/src/groups/**` | `@groups` |
+| `packages/daemon/src/{git,git-diff}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |

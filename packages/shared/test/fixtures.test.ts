@@ -39,6 +39,8 @@ const REQUIRED = [
   'feedback.upsert',
   'feedback.removed',
   'feedback.resolve',
+  'git.diff',
+  'git.diff.ok',
 ];
 
 describe('golden fixtures', () => {

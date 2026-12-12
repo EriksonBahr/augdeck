@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { act } from 'react';
 import { vi } from 'vitest';
 import type { Panel, PanelPlacement } from '@augdeck/shared';
-import { PanelHost } from '../../src/panels';
+import { PanelHost, usePanelExpand } from '../../src/panels';
 import { makeSession } from '../../src/shell/__fixtures__/fakeServices';
 import { useShellStore } from '../../src/shell/shellStore';
 import { panelKey, useAugDeckStore } from '../../src/state';
@@ -46,8 +46,9 @@ export function upsert(panel: Panel): void {
 }
 
 export function resetPanels(): void {
-  useAugDeckStore.setState({ panels: new Map(), sessions: new Map(), focusedSid: null });
+  useAugDeckStore.setState({ panels: new Map(), sessions: new Map(), focusedSid: null, gitDiffs: new Map() });
   useShellStore.setState({ activeSid: null });
+  usePanelExpand.setState({ active: null, expanded: null });
   vi.useRealTimers();
 }
 

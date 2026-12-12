@@ -2,7 +2,7 @@ import { expect, type Locator } from '@playwright/test';
 import type { DataTable } from 'playwright-bdd';
 import { LOOK_WINDOW_MS, TURN_MS } from '../support/app.js';
 import { Then, When } from '../support/fixtures.js';
-import { COUNTER_VIEW, HOOK_MISUSE_VIEW, SELF_SIZING_VIEW, prompts } from '../support/prompts.js';
+import { COUNTER_VIEW, DETAILS_VIEW, HOOK_MISUSE_VIEW, SELF_SIZING_VIEW, prompts } from '../support/prompts.js';
 
 type DataTableLike = Pick<DataTable, 'hashes'>;
 
@@ -145,6 +145,7 @@ Then('the html panel {string} reports {string}', async ({ app }, panelId: string
 
 const VIEWS: Record<string, string> = {
   counter: COUNTER_VIEW,
+  details: DETAILS_VIEW,
   'hook misuse': HOOK_MISUSE_VIEW,
   'self-sizing banner': SELF_SIZING_VIEW,
 };

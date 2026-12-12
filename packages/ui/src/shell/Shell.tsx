@@ -3,6 +3,7 @@ import type { DockviewApi } from 'dockview';
 import { createActionRegistry } from '../keys/actions';
 import { leaderHints, useActions, useLeader } from '../keys/useLeader';
 import { useNotifications } from '../notify';
+import { usePanelActions } from '../panels';
 import { TaskbarChips } from '../taskbar';
 import { useTerminalActions } from '../terminal';
 import { StripContextMenu } from './ContextMenu';
@@ -41,6 +42,7 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
   useShellActions(registry, controller);
   useGroupActions(registry, controller);
   useTerminalActions(registry);
+  usePanelActions(registry);
   // Registry, not App: passing it is what puts the sound toggle in the palette.
   useNotifications(registry);
   useLayoutRestore();

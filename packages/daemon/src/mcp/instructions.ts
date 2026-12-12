@@ -17,7 +17,8 @@ WHEN TO USE:
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
-Git status/changes are rendered ambiently by the augdeck - do not build git
-panels yourself.`;
+The operator opens the working tree's diff themselves - send a diff panel
+only for a change that is not the working tree (a pull request, a commit
+range) or when asked.`;
 
 export const MCP_SERVER_NAME = 'augdeck';

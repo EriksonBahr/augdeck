@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   parsePanelContent,
+  type DiffScope,
   type FeedbackItem,
   type Group,
   type Panel,
@@ -12,6 +13,17 @@ import { ptyStreams } from './pty-stream';
 import { WsClient, type ConnectionStatus } from './ws-client';
 
 export type ServerError = ServerData['error'];
+
+/** F37: the last `git.diff` a session was asked for, until it is answered (C1 3.1.0). */
+export interface GitDiffAsk {
+  reqId: string;
+  scope: DiffScope;
+  /** Generated paths the operator asked to see anyway; every later ask keeps them. */
+  full: string[];
+  status: 'pending' | 'ok' | 'refused';
+  code?: string;
+  msg?: string;
+}
 
 export interface AugDeckState {
   connection: ConnectionStatus;
@@ -37,15 +49,18 @@ export interface AugDeckState {
   recentCwds: ServerData['cwd.recent.ok']['items'];
   focusedSid: string | null;
   lastError: ServerError | null;
+  /** By sid. A refusal answering one of these is said in the dock, not as `lastError`. */
+  gitDiffs: Map<string, GitDiffAsk>;
   apply: (message: ServerMessage) => void;
   setConnection: (status: ConnectionStatus) => void;
   setFocused: (sid: string | null) => void;
+  noteGitDiff: (sid: string, ask: GitDiffAsk | null) => void;
   reset: () => void;
 }
 
 export type AugDeckData = Omit<
   AugDeckState,
-  'apply' | 'setConnection' | 'setFocused' | 'reset'
+  'apply' | 'setConnection' | 'setFocused' | 'noteGitDiff' | 'reset'
 >;
 
 export const panelKey = (sid: string, panelId: string): string => `${sid}/${panelId}`;
@@ -66,7 +81,21 @@ function initialData(): AugDeckData {
     recentCwds: [],
     focusedSid: null,
     lastError: null,
+    gitDiffs: new Map(),
   };
+}
+
+function answerGitDiff(
+  asks: Map<string, GitDiffAsk>,
+  reqId: string,
+  answer: Pick<GitDiffAsk, 'status' | 'code' | 'msg'>,
+): Map<string, GitDiffAsk> | null {
+  for (const [sid, ask] of asks) {
+    if (ask.reqId !== reqId) continue;
+    const { code: _code, msg: _msg, ...rest } = ask;
+    return new Map(asks).set(sid, { ...rest, ...answer });
+  }
+  return null;
 }
 
 function without<V>(map: Map<string, V>, key: string): Map<string, V> {
@@ -99,6 +128,14 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
 
   setFocused: (sid) => set({ focusedSid: sid }),
 
+  noteGitDiff: (sid, ask) =>
+    set((state) => {
+      const gitDiffs = new Map(state.gitDiffs);
+      if (ask === null) gitDiffs.delete(sid);
+      else gitDiffs.set(sid, ask);
+      return { gitDiffs };
+    }),
+
   reset: () => {
     ptyStreams.clearStreams();
     set(initialData());
@@ -123,6 +160,10 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
             layouts: message.data.layouts,
             keybindings: message.data.keybindings,
             feedback: new Map(message.data.feedback.map((item) => [item.id, item])),
+            // A new connection answers nothing asked on the old one.
+            gitDiffs: new Map(
+              [...state.gitDiffs].filter(([, ask]) => ask.status !== 'pending'),
+            ),
           };
         // Archiving moves a session between the two maps; its panels stay for the restore.
         case 'session.upsert': {
@@ -210,8 +251,16 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
         }
         case 'cwd.recent.ok':
           return { ...base, recentCwds: message.data.items };
-        case 'error':
-          return { ...base, lastError: message.data };
+        case 'git.diff.ok': {
+          const gitDiffs = answerGitDiff(state.gitDiffs, message.data.reqId, { status: 'ok' });
+          return gitDiffs === null ? base : { ...base, gitDiffs };
+        }
+        case 'error': {
+          const { reqId, code, msg } = message.data;
+          const gitDiffs =
+            reqId === undefined ? null : answerGitDiff(state.gitDiffs, reqId, { status: 'refused', code, msg });
+          return gitDiffs === null ? { ...base, lastError: message.data } : { ...base, gitDiffs };
+        }
         default:
           return base;
       }

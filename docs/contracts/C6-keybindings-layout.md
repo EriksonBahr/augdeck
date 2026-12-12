@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 4.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36 · Edited only by the orchestrator.
+Version: 4.1.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36, F37, F38 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -24,6 +24,8 @@ Version: 4.0.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36 · Edited on
 | `k` | command palette (cmdk: fuzzy over sessions + actions; also `cmd+k` directly) |
 | `z` | zen mode (terminal only; repeat to go back) |
 | `s` | search the active terminal's scrollback |
+| `g` | diff of the active session's folder: asks the daemon (C1 `git.diff`, uncommitted), expands the context dock and shows the `Diff` panel; repeat to refresh |
+| `e` | expand the context dock's active panel over the window; repeat to go back |
 
 Direct extras (no leader, when the browser allows): `ctrl+tab`/`ctrl+shift+tab` = MRU next/prev. Never depend on `cmd+1..9`/`cmd+w` in a browser.
 
@@ -136,6 +138,38 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Persistence: on every change (debounce 1s) → `layout.save { id: "workspace", json }` (C1). `json = { dockview: <serialized>, ui: { sidebar: bool, context: bool, zen: bool } }`.
 - A layout change (a dock expanded or collapsed, zen on or off) NEVER unmounts the active tab's TerminalHost (move nodes, do not recreate — xterm survives reparenting; re-fit after the change).
 
+## Expanded panel (F38, 4.1.0)
+
+- Any panel of the context dock, of any kind, can be opened over the whole window: an
+  **Expand** control in the dock's panel header, `leader e`, and "Expand panel" in the palette.
+- Expanded, the panel covers the window under a bar with its title and **Close**. `esc`,
+  **Close** and `leader e` go back. One panel at a time.
+- Nothing is recreated on the way in or out: the terminal is not unmounted, and an `html` or
+  `app` panel keeps its frame (no reload, no lost state).
+- `esc` pressed inside an `app` panel's frame reaches the window and closes it. Inside an `html`
+  frame, which runs no script, it does not: **Close** is always there.
+- Viewer state, never persisted. It ends when the panel is removed or another session becomes
+  active.
+- A panel may lay itself out differently while expanded (the diff does, below).
+
+## Diff panel (F37, 4.1.0)
+
+- A `diff` panel opens as a summary: one collapsed row per file with its status, `+`/`−`
+  counts and a **viewed** box; generated files are gathered under one row at the end and stay
+  out of the totals. Nothing of a file is rendered until the operator opens it.
+- An omitted file says why (generated, binary, too large). A generated one offers
+  **Show anyway**, which asks the daemon again with that path in `full`.
+- **Viewed** is viewer state: it collapses the file, feeds `N of M viewed`, and is dropped when
+  that file's diff changes.
+- A panel whose content has `source.kind: "git"` also shows the scope (**Uncommitted** /
+  **Branch**) and a refresh control with its age; both send `git.diff`. A diff the agent sent
+  shows neither.
+- "Diff: uncommitted changes" and "Diff: branch changes" in the palette do what `leader g` does
+  for each scope. A refused request (`not_a_repo`, `no_base`, `git_failed`) is said in the
+  dock and changes no panel.
+- Expanded and at least 900 px wide: the file list sits in a left column and the chosen file on
+  the right, side by side. Narrower, and in the dock, it is unified.
+
 ## Feedback reports (F35, 2.4.0)
 
 - While at least one report is pending, the status line shows `N report(s) to file` as a button.
@@ -147,6 +181,10 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 
 ## Changelog
+
+- 4.1.0 — the expanded panel (F38) and the diff panel (F37). `leader e` and `leader g`, their
+  palette actions, the summary-first diff with viewed marks, and the git scopes. No dock is
+  added: the diff is a panel of the context dock, asked for and never watching.
 
 - 4.0.0 — **a grouped session lives only in the fleet (F36).** With a group open the strip showed
   each member as a tab while the scoped fleet listed the same sessions, and clicking a group left

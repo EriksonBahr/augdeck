@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import { BIND_HOST, augdeckHome, augdeckPort } from '@augdeck/shared';
 import { attachRemoteListener } from './auth/index.js';
 import { attachFeedback } from './feedback/index.js';
+import { attachGitDiff } from './git-diff/index.js';
 import { attachGroups } from './groups/index.js';
 import { attachParking } from './parking/index.js';
 import { attachPersistence, readKeybindings } from './persist/index.js';
@@ -67,6 +68,7 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
   const groups = attachGroups(context);
   const persistence = attachPersistence(context);
   const feedback = attachFeedback(context);
+  attachGitDiff(context);
   const remote = attachRemoteListener(context, app);
   bus.keybindingsProvider(() => readKeybindings(augdeckHome()));
 

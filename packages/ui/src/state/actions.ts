@@ -1,10 +1,17 @@
-import { WORKSPACE_LAYOUT_ID, type ClientData, type ClientMessageType } from '@augdeck/shared';
+import {
+  WORKSPACE_LAYOUT_ID,
+  type ClientData,
+  type ClientMessageType,
+  type DiffScope,
+} from '@augdeck/shared';
 import { encodeBase64 } from './base64';
 import { getClient, useAugDeckStore } from './store';
 
 function send<T extends ClientMessageType>(t: T, data: ClientData[T]): void {
   getClient()?.send(t, data);
 }
+
+let gitDiffAsks = 0;
 
 export interface TerminalDims {
   cols: number;
@@ -72,6 +79,16 @@ export const actions = {
 
   closePanel(sid: string, panelId: string): void {
     send('panel.close', { sid, panelId });
+  },
+
+  /** C1 3.1.0: the answer is the session's `augdeck-diff` panel, or a refusal said in the dock. */
+  requestGitDiff(sid: string, scope: DiffScope, showAnyway: readonly string[] = []): void {
+    const store = useAugDeckStore.getState();
+    const full = [...new Set([...(store.gitDiffs.get(sid)?.full ?? []), ...showAnyway])];
+    gitDiffAsks += 1;
+    const reqId = `diff-${gitDiffAsks}-${Date.now().toString(36)}`;
+    store.noteGitDiff(sid, { reqId, scope, full, status: 'pending' });
+    send('git.diff', { sid, scope, reqId, ...(full.length === 0 ? {} : { full }) });
   },
 
   saveLayout(json: Record<string, unknown>): void {

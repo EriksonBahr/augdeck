@@ -35,6 +35,8 @@ describe('default keybindings', () => {
       k: 'palette.open',
       z: 'toggle.zen',
       s: 'terminal.search',
+      g: 'diff.uncommitted',
+      e: 'panel.expand',
     });
   });
 

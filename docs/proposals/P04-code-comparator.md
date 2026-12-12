@@ -1,5 +1,7 @@
 # P04 — Code comparator: reviewing what a session changed
 
+> **Its first step is built as [F37](../features/F37-diff-panel.md)** (C1 3.1.0, C3 4.1.0, C6 4.1.0): the diff panel in the context dock, not an overlay.
+
 Status: proposal (author: research session, 2026-12-11; decision/numbering/contracts: orchestrator)
 Affects: C1 (new on-demand request/response pair), C2 (documents which payload fields are read; no shape change), C4/C5 (one or two session fields), C6 (one leader key, one overlay), plugin skill text (a stale line) · No C3 delta in the first step · Effort of the first step: M
 

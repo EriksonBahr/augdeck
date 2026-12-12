@@ -50,6 +50,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | fleet, decisions, parking | `steps/fleet.ts` | the fleet lists "x" as "<state>" · the fleet counts … · "x" needs me with a decision in the taskbar · I follow the decision · I allow it in the terminal · I park / resume "x" from the fleet · I keep "x" hot · I rename "x" to "y" from its fleet row menu |
 | panels | `steps/panel.ts` | task list · progress · generic panel · cage probe · live "<view>" panel with state · I click "B" in the panel · AugDeck hears the action · the click reached "x" and it took a turn |
 | layout | `steps/layout.ts` | I open / close the "fleet" / "context dock" · I toggle … with the leader key · zen mode on / off · I remember the terminal · the terminal is the same one |
+| diff, expand | `steps/diff.ts` | a git project folder "f" with a commit · I change / add the file "p" in "f" · I start a branch "b" / commit everything in "f" · I ask for the diff with the leader key / from the palette with "<action>" · I ask "x" to show the diff "id" titled "t" changing "p" · the diff lists "p" as "<status>" / does not list "p" · the diff summary reads · I open "p" in the diff · the diff shows "text" · I mark "p" as viewed · the diff reads "N of M viewed" · I refresh the diff · I pick the "<scope>" scope / the diff scope is · the diff has no scope or refresh · puts the files beside the chosen one · the dock says there is no diff because "…" · I expand the panel "x" [with the leader key] · I close the expanded panel with esc / Close · I press esc inside the panel "x" · the panel "x" is expanded / back in the dock · the expanded panel "x" shows "text" |
 | groups, history, feedback | `steps/group.ts`, `steps/history.ts`, `steps/feedback.ts` | create / rename / remove / select a group · the group "g" names "x" · "x" sits inside the group "g" / is a loose session · I move "x" to the group "g" / take "x" out of its group from its fleet row menu · the fleet is scoped to · archive · history · palette · report a missing circular gauge · review on GitHub (stubbed) · dismiss |
 | generated panels | `steps/generated-panel.ts` | I ask "x" in plain words for "…", judged by the "<rubric>" rubric · builds a live panel · is healthy · offers "<capabilities>" · costs no turn · the judge finds … meets its rubric |
 | desktop | `steps/desktop.ts` | I start the desktop app [on the same home and port] · its window shows … · I quit the desktop app · nothing the app started is left running |
@@ -76,6 +77,8 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@mcp` | area | the daemon's MCP tools as the agent calls them |
 | `@plugin` | area | the plugin's skills and the MCP instructions |
 | `@layout` | area | docks, rails, zen |
+| `@expand` | area | a context dock panel opened over the window and back |
+| `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes |
 | `@persistence` | area | restart, crash, resume |
 | `@groups` | area | groups, fleet scope, context menu |
 | `@parking` | area | park and resume |
@@ -101,18 +104,19 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
 | `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @feedback @generative` |
 | `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @generative` |
-| `packages/ui/src/panels/**` | `@panels @panels-html @panels-app` |
+| `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
 | `packages/ui/src/panels/kinds/html/**` | `@panels-html @panels-app` |
-| `packages/ui/src/shell/**`, C6 | `@sessions @layout @groups @history @fleet` |
+| `packages/ui/src/shell/**`, C6 | `@sessions @layout @groups @history @fleet @expand @diff` |
 | `packages/ui/src/fleet/**`, `packages/ui/src/taskbar/**` | `@fleet @state` |
 | `packages/daemon/src/{db,persist,conversations}/**`, C5 | `@persistence @history @groups` |
 | `packages/daemon/src/{home,identity}.ts` | `@persistence @desktop` |
-| `packages/daemon/src/platform/**` | `@sessions @parking @persistence @desktop` |
+| `packages/daemon/src/platform/**` | `@sessions @parking @persistence @desktop @diff` |
 | `plugin/.claude-plugin/**` | `@smoke @hooks @mcp @plugin` |
 | `packages/ui/src/state/**` | `@smoke @sessions @fleet @panels @groups` |
-| `packages/ui/src/keys/**` | `@layout @sessions` |
+| `packages/ui/src/keys/**` | `@layout @sessions @expand @diff` |
 | `packages/daemon/src/groups/**` | `@groups` |
+| `packages/daemon/src/{git,git-diff}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |

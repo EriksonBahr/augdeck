@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { parsePanelContent, type Panel, type PanelKind } from '@augdeck/shared';
 import { AppPanel } from './app';
-import { DiffPanel } from './DiffPanel';
+import { DiffPanel } from './diff';
 import { HtmlPanel } from './html';
 import { MarkdownPanel } from './MarkdownPanel';
 import { MermaidPanel } from './MermaidPanel';
@@ -25,9 +25,17 @@ const RENDERERS: Record<PanelKind, (props: PanelKindProps) => JSX.Element> = {
   app: AppPanel,
 };
 
-export function PanelBody({ panel }: { panel: Panel }): JSX.Element {
+export function PanelBody({ panel, expanded = false }: { panel: Panel; expanded?: boolean }): JSX.Element {
   const Renderer = RENDERERS[panel.kind];
-  return <Renderer content={panel.content} panelId={panel.panelId} sid={panel.sid} />;
+  return (
+    <Renderer
+      content={panel.content}
+      panelId={panel.panelId}
+      sid={panel.sid}
+      expanded={expanded}
+      updatedAt={panel.updatedAt}
+    />
+  );
 }
 
 /** Tasklists carry their progress in the tab; other kinds have nothing worth counting. */

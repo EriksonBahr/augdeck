@@ -46,6 +46,14 @@ function AppView({
         setReloads((count) => count + 1);
         return;
       }
+      // A key pressed in the frame never reaches this document; this one is replayed from the
+      // frame element so it bubbles to the window like any other.
+      if (message.type === 'augdeck:escape') {
+        frame.current?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }),
+        );
+        return;
+      }
       emitPanelAction({ panelId, sid, action: message.action, payload: message.payload });
     };
     window.addEventListener('message', onMessage);

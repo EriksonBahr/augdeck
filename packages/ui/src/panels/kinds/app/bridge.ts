@@ -6,6 +6,7 @@ import { fromFrame } from '../html/bridge';
 const appFrameMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('augdeck:resize'), height: z.number().finite() }),
   z.object({ type: z.literal('augdeck:reload') }),
+  z.object({ type: z.literal('augdeck:escape') }),
   z.object({
     type: z.literal('augdeck:action'),
     action: z.string().min(1).max(64),

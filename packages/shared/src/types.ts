@@ -213,12 +213,44 @@ const appContentSchema = z.object({
   onAction: appOnActionSchema.optional(),
 });
 
+/** C3 4.1.0: every field past `unified` is optional; the viewer derives status and counts. */
+export const diffFileSchema = z.object({
+  path: z.string(),
+  unified: z.string(),
+  oldPath: z.string().optional(),
+  status: z.enum(['added', 'modified', 'deleted', 'renamed']).optional(),
+  additions: z.number().int().nonnegative().optional(),
+  deletions: z.number().int().nonnegative().optional(),
+  generated: z.boolean().optional(),
+  binary: z.boolean().optional(),
+  /** Counts only: `unified` is "". */
+  omitted: z.boolean().optional(),
+});
+export type DiffFile = z.infer<typeof diffFileSchema>;
+
+export const diffScopeSchema = z.enum(['uncommitted', 'branch']);
+export type DiffScope = z.infer<typeof diffScopeSchema>;
+
+/** C3 4.1.0: written by the daemon alone (C1 `git.diff`); `ui_panel_upsert` refuses it. */
+export const diffSourceSchema = z.object({
+  kind: z.literal('git'),
+  scope: diffScopeSchema,
+  base: z.string().min(1).optional(),
+});
+export type DiffSource = z.infer<typeof diffSourceSchema>;
+
 export const panelContentSchemas = {
   markdown: z.string(),
   mermaid: z.string(),
   diff: z.union([
     z.object({ unified: z.string() }),
-    z.object({ files: z.array(z.object({ path: z.string(), unified: z.string() })).min(1) }),
+    z
+      .object({ files: z.array(diffFileSchema), source: diffSourceSchema.optional() })
+      // A clean working tree is still an answer; a diff the agent sends with nothing in it is not.
+      .refine((value) => value.files.length > 0 || value.source !== undefined, {
+        message: 'files must not be empty',
+        path: ['files'],
+      }),
   ]),
   table: tableContentSchema,
   tasklist: tasklistContentSchema,

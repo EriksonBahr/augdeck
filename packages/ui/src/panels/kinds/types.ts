@@ -4,4 +4,8 @@ export interface PanelKindProps {
   panelId: string;
   /** The panel's owner, which for a pinned panel is not the focused session. */
   sid: string;
+  /** Opened over the whole window (C6 4.1.0): a kind may lay itself out differently. */
+  expanded?: boolean;
+  /** When the panel last changed. */
+  updatedAt?: number;
 }

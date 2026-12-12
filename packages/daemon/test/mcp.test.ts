@@ -352,6 +352,68 @@ describe('ui_panel_upsert', () => {
     expect(huge.isError).toBe(true);
     expect(text(huge)).toBe(`html panel is larger than ${512 * 1024} bytes`);
   });
+
+  // C3 4.1.0: the per-file fields are the agent's to send; `source` and `augdeck-diff` are not.
+  it('takes the optional per-file diff fields and refuses what only git.diff writes', async () => {
+    const client = await mcpClient();
+    const ws = await inbox();
+    const files = [
+      {
+        path: 'src/cart.ts',
+        oldPath: 'src/basket.ts',
+        unified: '--- a/src/basket.ts\n+++ b/src/cart.ts\n@@ -1 +1 @@\n-a\n+b\n',
+        status: 'renamed',
+        additions: 1,
+        deletions: 1,
+      },
+      { path: 'pnpm-lock.yaml', unified: '', generated: true, omitted: true, additions: 40, deletions: 2 },
+    ];
+    const pr = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'pr-42', title: 'PR 42', kind: 'diff', content: { files } },
+    });
+    expect(pr.structuredContent).toEqual({ ok: true, panel_id: 'pr-42' });
+    const upsert = await ws.next('panel.upsert');
+    expect(upsert.data.panel.content).toEqual({ files });
+
+    const reserved = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'augdeck-diff', title: 'Diff', kind: 'diff', content: { files } },
+    });
+    expect(reserved.isError).toBe(true);
+    expect(text(reserved)).toContain('panel_id "augdeck-diff"');
+    expect(text(reserved)).toContain('pick another panel_id');
+
+    const reservedApp = await client.callTool({
+      name: 'ui_app_upsert',
+      arguments: { panel_id: 'augdeck-diff', title: 'Diff', view: 'augdeck.view(() => null);', state: {} },
+    });
+    expect(reservedApp.isError).toBe(true);
+    expect(text(reservedApp)).toContain('panel_id "augdeck-diff"');
+
+    const sourced = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: {
+        panel_id: 'pr-43',
+        title: 'PR 43',
+        kind: 'diff',
+        content: { files, source: { kind: 'git', scope: 'uncommitted' } },
+      },
+    });
+    expect(sourced.isError).toBe(true);
+    expect(text(sourced)).toContain('content.source is written by AugDeck alone');
+
+    const empty = await client.callTool({
+      name: 'ui_panel_upsert',
+      arguments: { panel_id: 'pr-44', title: 'PR 44', kind: 'diff', content: { files: [] } },
+    });
+    expect(empty.isError).toBe(true);
+
+    const ids = (await helloSnapshot(ws)).panels.map((p) => p.panelId);
+    expect(ids).toContain('pr-42');
+    expect(ids).not.toContain('augdeck-diff');
+    expect(ids).not.toContain('pr-43');
+  });
 });
 
 describe('ui_app_upsert and ui_app_state (C3 3.0.0)', () => {

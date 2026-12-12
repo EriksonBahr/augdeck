@@ -82,6 +82,94 @@
   white-space: nowrap;
 }
 
+/* Expanded (C6 4.1.0, F38): the host itself goes fixed, so nothing below it is moved or
+   rebuilt. Over dockview's sashes (z-index 99), under the shell's overlays (120 and up). */
+
+.panel-host-expanded {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  z-index: 100;
+  padding: 0 12px 12px;
+  background: #0d1117;
+}
+
+.panel-expand,
+.panel-expanded-close {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #8b949e;
+  font: inherit;
+  cursor: pointer;
+  padding: 1px 6px;
+}
+
+.panel-expand:hover,
+.panel-expanded-close:hover {
+  color: #e6edf3;
+  border-color: #30363d;
+}
+
+.panel-expanded-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-height: 34px;
+  border-bottom: 1px solid #21262d;
+}
+
+.panel-expanded-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-expanded-close {
+  margin-left: auto;
+}
+
+.panel-expanded-close kbd {
+  color: #6e7681;
+  font: inherit;
+  font-size: 11px;
+}
+
+/* A git.diff the daemon refused, or one still being read (C6 4.1.0). */
+
+.panel-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #8b949e;
+  font-size: 12px;
+}
+
+.panel-notice[data-status='refused'] {
+  border-color: #6e3630;
+  color: #e6edf3;
+}
+
+.panel-notice-detail {
+  color: #8b949e;
+  overflow-wrap: anywhere;
+}
+
+.panel-notice button {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: #6e7681;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Body */
 
 .panel-body {
@@ -113,24 +201,6 @@
   margin: 0;
   overflow-x: auto;
   font-size: 12px;
-}
-
-.panel-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-bottom: 4px;
-}
-
-.panel-toolbar button {
-  background: #21262d;
-  border: 1px solid #30363d;
-  border-radius: 5px;
-  color: inherit;
-  font: inherit;
-  font-size: 11px;
-  padding: 2px 8px;
-  cursor: pointer;
 }
 
 /* Markdown */
@@ -191,23 +261,6 @@
 .panel-mermaid svg {
   max-width: 100%;
   height: auto;
-}
-
-/* Diff */
-
-.panel-diff-path {
-  font-size: 12px;
-  color: #8b949e;
-  margin: 6px 0 2px;
-}
-
-.panel-diff-html {
-  overflow-x: auto;
-  font-size: 12px;
-}
-
-.panel-diff-html .d2h-file-wrapper {
-  border-color: #30363d;
 }
 
 /* Table */

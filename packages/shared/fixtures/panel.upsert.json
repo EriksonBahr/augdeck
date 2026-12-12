@@ -76,6 +76,117 @@
           "updatedAt": 1754150400000
         }
       }
+    },
+    {
+      "v": 1,
+      "seq": 25,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "source": {
+              "kind": "git",
+              "scope": "branch",
+              "base": "origin/main"
+            },
+            "files": [
+              {
+                "path": "src/total.ts",
+                "unified": "diff --git a/src/total.ts b/src/total.ts\nindex 3b18e51..a1c2d3e 100644\n--- a/src/total.ts\n+++ b/src/total.ts\n@@ -1,2 +1,2 @@\n-export const total = 1;\n+export const total = 2;\n",
+                "status": "modified",
+                "additions": 1,
+                "deletions": 1
+              },
+              {
+                "path": "src/cart.ts",
+                "oldPath": "src/basket.ts",
+                "unified": "",
+                "status": "renamed",
+                "additions": 0,
+                "deletions": 0
+              },
+              {
+                "path": "pnpm-lock.yaml",
+                "unified": "",
+                "status": "modified",
+                "additions": 212,
+                "deletions": 180,
+                "generated": true,
+                "omitted": true
+              },
+              {
+                "path": "assets/logo.png",
+                "unified": "",
+                "status": "added",
+                "binary": true,
+                "omitted": true
+              }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 26,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "source": {
+              "kind": "git",
+              "scope": "uncommitted"
+            },
+            "files": []
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-42",
+          "sid": "s_abc123",
+          "title": "Pull request 42",
+          "kind": "diff",
+          "content": {
+            "files": [
+              {
+                "path": "src/total.ts",
+                "unified": "diff --git a/src/total.ts b/src/total.ts\nindex 3b18e51..a1c2d3e 100644\n--- a/src/total.ts\n+++ b/src/total.ts\n@@ -1,2 +1,2 @@\n-export const total = 1;\n+export const total = 2;\n"
+              },
+              {
+                "path": "README.md",
+                "unified": "--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-old\n+new\n",
+                "status": "modified"
+              }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
     }
   ],
   "invalid": [
@@ -111,6 +222,102 @@
           "content": {
             "current": -3,
             "total": 0
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 28,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "pr-43",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "files": []
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 29,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "files": [
+              {
+                "path": "src/total.ts",
+                "unified": "diff --git a/src/total.ts b/src/total.ts\nindex 3b18e51..a1c2d3e 100644\n--- a/src/total.ts\n+++ b/src/total.ts\n@@ -1,2 +1,2 @@\n-export const total = 1;\n+export const total = 2;\n",
+                "status": "copied"
+              }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 30,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "files": [
+              {
+                "path": "src/total.ts",
+                "unified": "diff --git a/src/total.ts b/src/total.ts\nindex 3b18e51..a1c2d3e 100644\n--- a/src/total.ts\n+++ b/src/total.ts\n@@ -1,2 +1,2 @@\n-export const total = 1;\n+export const total = 2;\n",
+                "additions": -1
+              }
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 31,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "augdeck-diff",
+          "sid": "s_abc123",
+          "title": "Diff",
+          "kind": "diff",
+          "content": {
+            "source": {
+              "kind": "svn",
+              "scope": "uncommitted"
+            },
+            "files": []
           },
           "placement": "context",
           "pin": false,

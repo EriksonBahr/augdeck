@@ -44,6 +44,18 @@ Feature: The agent draws typed panels next to its terminal
     When I open the reports
     Then the reports list one report of a missing "circular gauge" component
 
+  Scenario: A diff the agent sends gets the summary, without scope or refresh
+    F37, C3 4.1.0: only path and unified per file; the viewer derives the rest.
+    Given AugDeck is running
+    And a session "alpha" is ready in "alpha"
+    When I ask "alpha" to show the diff "pr-7" titled "PR 7" changing "src/app.ts"
+    Then "alpha" shows the panel "PR 7"
+    And the diff lists "src/app.ts" as "modified"
+    And the diff summary reads "1 file +1 −1"
+    And the diff has no scope or refresh
+    When I open "src/app.ts" in the diff
+    Then the diff shows "export const answer = 2;"
+
   Scenario: Removing a panel takes its tab away
     Given AugDeck is running
     And a session "alpha" is ready in "alpha"

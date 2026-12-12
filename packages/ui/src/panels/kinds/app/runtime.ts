@@ -116,6 +116,10 @@ export const APP_RUNTIME = `
     state = data.state;
     draw();
   });
+  // C6 4.1.0: an esc the view leaves alone belongs to the host.
+  addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !event.defaultPrevented) post({ type: 'augdeck:escape' });
+  });
   addEventListener('load', report);
   if (typeof ResizeObserver === 'function') new ResizeObserver(report).observe(document.documentElement);
 })();

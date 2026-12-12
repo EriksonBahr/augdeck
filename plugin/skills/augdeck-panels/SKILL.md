@@ -1,6 +1,6 @@
 ---
 name: augdeck-panels
-description: Use before any ui_panel_upsert, ui_app_upsert, ui_app_state or ui_panel_remove call, and whenever the work itself calls for one - multi-step jobs (3+ files or 3+ steps) that need a task list kept current, explaining a flow or architecture that wants a diagram, landing a substantial change worth a summary or diff to review later, or running a countable loop (files migrated, rows fixed, iterations run) that should report progress. Picks the panel kind, holds the live-panel budget, names the panels never to build, sets the progress cadence, and gives the ladder from typed kinds to stack to html to the live panel.
+description: Use before any ui_panel_upsert, ui_app_upsert, ui_app_state or ui_panel_remove call, and whenever the work itself calls for one - multi-step jobs (3+ files or 3+ steps) that need a task list kept current, explaining a flow or architecture that wants a diagram, landing a substantial change worth a summary to review later, showing a change that is not the working tree (a pull request, a commit range) as a diff, or running a countable loop (files migrated, rows fixed, iterations run) that should report progress. Picks the panel kind, holds the live-panel budget, names the panels never to build, sets the progress cadence, and gives the ladder from typed kinds to stack to html to the live panel.
 ---
 
 # AugDeck panels
@@ -21,18 +21,25 @@ step, never a `tasks-2`. Put the reason in `note` when a task goes `blocked`.
 is the explanation, and the prose then points at it instead of repeating it.
 Send raw mermaid, no code fence.
 
-**`markdown` / `diff`** — one summary when a substantial change lands and the
-operator will want to review it later; `diff` when the change itself is the
-point.
+**`markdown`** — one summary when a substantial change lands and the operator
+will want to review it later.
+
+**`diff`** — a change that is not the working tree (a pull request, a commit
+range), or when asked: one `panel_id` per change (`pr-42`, never a reused
+`diff`). The operator opens the working tree's diff themselves, and its panel
+id `augdeck-diff` is refused. Per file only `path` and `unified` are needed;
+`status`, `additions`, `deletions`, `oldPath`, `generated`, `binary` and
+`omitted` are optional.
 
 **`table`** — a comparison or a result set that is genuinely tabular.
 
 **`progress`** — a loop with a countable unit; see below.
 
 Never build: a git panel (status, branch, working-tree diff — the operator
-reads git in the terminal, and yours would be a stale copy); a panel restating
-the message you just wrote; a panel for one file read, a one-line answer or a
-search hit; a `notes`/`log` panel beside `tasks` — fold it in.
+opens the working tree's diff themselves, and yours would be a stale copy); a
+panel restating the message you just wrote; a panel for one file read, a
+one-line answer or a search hit; a `notes`/`log` panel beside `tasks` — fold it
+in.
 
 ## progress: send numbers, do not draw
 

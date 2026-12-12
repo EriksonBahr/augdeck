@@ -56,6 +56,8 @@ export interface ShellUiState {
   toggleZen: () => void;
   /** Expands a collapsed fleet; zen keeps the terminal alone (C6 4.0.0). */
   revealFleet: () => void;
+  /** Expands a collapsed context dock, leaving zen: the operator asked for a panel (C6 4.1.0). */
+  revealContext: () => void;
   openDialog: (dialog: ShellDialog) => void;
   closeDialog: () => void;
   setScope: (gid: string | null) => void;
@@ -119,6 +121,9 @@ export const useShellStore = create<ShellUiState>((set) => ({
 
   revealFleet: () =>
     set((s) => (s.ui.zen || s.ui.sidebar ? {} : { ui: { ...s.ui, sidebar: true }, preZen: null })),
+
+  revealContext: () =>
+    set((s) => (s.ui.context && !s.ui.zen ? {} : { ui: { ...s.ui, context: true, zen: false }, preZen: null })),
 
   openDialog: (dialog) => set({ dialog, createError: null, creating: false }),
   closeDialog: () => set({ dialog: 'none', creating: false }),

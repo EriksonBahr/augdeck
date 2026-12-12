@@ -127,6 +127,9 @@ export function resolveAugdeckHome(env: EnvLike, exists: (path: string) => boole
   return exists(homePaths(legacy).db) ? legacy : home;
 }
 
+/** C1 3.1.0: the session's working-tree diff panel; the daemon's alone (C3 4.1.0). */
+export const GIT_DIFF_PANEL_ID = 'augdeck-diff';
+
 /** C6: the one `layouts` row the daemon keeps, the window's own arrangement. */
 export const WORKSPACE_LAYOUT_ID = 'workspace';
 

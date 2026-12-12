@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ROW_HEIGHT, VIRTUAL_THRESHOLD } from '../../src/panels';
+import { ROW_HEIGHT, VIRTUAL_THRESHOLD, usePanelExpand } from '../../src/panels';
 import { makePanel, renderHost, resetPanels, setPanels } from './harness';
 
 const DIFF_LINES = 2000;
@@ -38,8 +38,9 @@ beforeEach(resetPanels);
 afterEach(cleanup);
 
 describe('large payloads', () => {
-  // Acceptance 3, diff half.
-  it(`renders a ${DIFF_LINES} line diff and toggles side-by-side`, () => {
+  // Acceptance 3, diff half. F37: the summary mounts first, a file opens at 300 lines, and the
+  // whole file and the side-by-side layout (expanded, wide) stay within the same budget.
+  it(`renders a ${DIFF_LINES} line diff whole and side by side`, () => {
     setPanels(
       [makePanel({ panelId: 'big', sid: 's1', kind: 'diff', content: { unified: unifiedDiff(DIFF_LINES) } })],
       's1',
@@ -48,17 +49,30 @@ describe('large payloads', () => {
     const mount = measure(() => {
       renderHost();
     });
+    expect(document.querySelectorAll('.d2h-code-line')).toHaveLength(0);
+    const open = measure(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'src/big.ts' }));
+    });
+    const first = document.querySelectorAll('.d2h-code-line').length;
+    const whole = measure(() => {
+      fireEvent.click(screen.getByRole('button', { name: /^Show \d+ more lines$/ }));
+    });
     const rendered = document.querySelectorAll('.d2h-code-line').length;
-    const toggle = measure(() => {
-      fireEvent.click(screen.getByRole('button', { name: 'side by side' }));
+    const sideBySide = measure(() => {
+      usePanelExpand.getState().open();
     });
 
     console.log(
-      `diff ${DIFF_LINES} lines: mount ${mount.toFixed(0)}ms, ${rendered} code lines, side-by-side toggle ${toggle.toFixed(0)}ms`,
+      `diff ${DIFF_LINES} lines: mount ${mount.toFixed(0)}ms, open ${open.toFixed(0)}ms (${first} lines), ` +
+        `whole ${whole.toFixed(0)}ms (${rendered} lines), expanded side by side ${sideBySide.toFixed(0)}ms`,
     );
+    expect(first).toBeLessThan(300);
     expect(rendered).toBeGreaterThan(DIFF_LINES);
+    expect(document.querySelector('.d2h-file-side-diff')).toBeTruthy();
     expect(mount).toBeLessThan(BUDGET_MS);
-    expect(toggle).toBeLessThan(BUDGET_MS);
+    expect(open).toBeLessThan(BUDGET_MS);
+    expect(whole).toBeLessThan(BUDGET_MS);
+    expect(sideBySide).toBeLessThan(BUDGET_MS);
   });
 
   // Acceptance 3, table half.

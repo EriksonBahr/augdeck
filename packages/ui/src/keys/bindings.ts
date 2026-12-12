@@ -20,6 +20,8 @@ export const DEFAULT_LEADER_BINDINGS: Readonly<Record<string, string>> = Object.
   k: ACTION_IDS.paletteOpen,
   z: ACTION_IDS.toggleZen,
   s: ACTION_IDS.terminalSearch,
+  g: ACTION_IDS.diffUncommitted,
+  e: ACTION_IDS.panelExpand,
 });
 
 /**

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -187,4 +187,69 @@ export async function endPty(
   }
   await tree(pty.pid, platform);
   pty.kill();
+}
+
+export interface PipedRun {
+  /** null when the program never ran, or was killed. */
+  code: number | null;
+  /** The program is not installed, or `cwd` does not exist. */
+  missing: boolean;
+  timedOut: boolean;
+  /** At most `STDERR_KEEP` bytes: only its first line is ever shown. */
+  stderr: string;
+}
+
+const STDERR_KEEP = 8 * 1024;
+
+/**
+ * Runs a program without a shell, every argument one argv entry, and streams its stdout. Killed,
+ * not asked, when `timeoutMs` runs out.
+ */
+export function runPiped(
+  file: string,
+  args: readonly string[],
+  options: {
+    cwd: string;
+    env: NodeJS.ProcessEnv;
+    timeoutMs: number;
+    input?: string;
+    onStdout(chunk: Buffer): void;
+  },
+): Promise<PipedRun> {
+  return new Promise((resolve) => {
+    let stderr = '';
+    let timedOut = false;
+    let settled = false;
+    const done = (run: PipedRun): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(run);
+    };
+    const child = spawn(file, [...args], {
+      cwd: options.cwd,
+      env: options.env,
+      shell: false,
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, Math.max(0, options.timeoutMs));
+    child.stdout.on('data', (chunk: Buffer) => {
+      if (!settled) options.onStdout(chunk);
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      if (stderr.length < STDERR_KEEP) stderr += chunk.toString('utf8');
+    });
+    child.on('error', (err: NodeJS.ErrnoException) => {
+      done({ code: null, missing: err.code === 'ENOENT', timedOut, stderr });
+    });
+    child.on('close', (code) => {
+      done({ code, missing: false, timedOut, stderr: stderr.slice(0, STDERR_KEEP) });
+    });
+    child.stdin.on('error', () => {});
+    child.stdin.end(options.input ?? '');
+  });
 }

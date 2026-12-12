@@ -1,0 +1,29 @@
+{
+  "dir": "s2c",
+  "t": "git.diff.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 31,
+      "ts": 1754150400000,
+      "t": "git.diff.ok",
+      "data": { "reqId": "diff-1", "panelId": "augdeck-diff" }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 31,
+      "ts": 1754150400000,
+      "t": "git.diff.ok",
+      "data": { "reqId": "diff-1" }
+    },
+    {
+      "v": 1,
+      "seq": 31,
+      "ts": 1754150400000,
+      "t": "git.diff.ok",
+      "data": { "reqId": "", "panelId": "augdeck-diff" }
+    }
+  ]
+}

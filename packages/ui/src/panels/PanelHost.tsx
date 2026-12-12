@@ -1,29 +1,14 @@
-import { useEffect, useMemo, useState, type JSX } from 'react';
-import type { PanelPlacement } from '@augdeck/shared';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { GIT_DIFF_PANEL_ID, type PanelPlacement } from '@augdeck/shared';
 import { useShellStore } from '../shell/shellStore';
 import { actions, panelKey, useAugDeckStore } from '../state';
+import { useEscapeCloses, usePanelExpand } from './expand';
+import { GitDiffNotice } from './GitDiffNotice';
 import { PanelBody, titleBadge } from './kinds';
 import { visiblePanels } from './selectors';
-import { relativeTime } from './time';
+import { relativeTime, useNow } from './time';
+import { useVisibleSid } from './visible';
 import './panels.css';
-
-const CLOCK_MS = 15_000;
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), CLOCK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
-
-/** The shell tab sends `session.focus` straight over the wire; `focusedSid` is the store's copy. */
-function useVisibleSid(): string | null {
-  const focused = useAugDeckStore((s) => s.focusedSid);
-  const active = useShellStore((s) => s.activeSid);
-  return focused ?? active;
-}
 
 export interface PanelHostProps {
   placement: PanelPlacement;
@@ -31,7 +16,8 @@ export interface PanelHostProps {
 
 /**
  * Only the selected panel of the focused session is mounted: everything else lives in the store,
- * so hidden sessions cost no DOM.
+ * so hidden sessions cost no DOM. Expanded (F38), the same host covers the window: its children
+ * keep their slots, so the body below is never remounted and a frame in it never reloads.
  */
 export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   const panels = useAugDeckStore((s) => s.panels);
@@ -39,76 +25,154 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   const sid = useVisibleSid();
   const [selected, setSelected] = useState<string | null>(null);
   const now = useNow();
+  const host = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const expandedRef = usePanelExpand((s) => s.expanded);
+  const dockShown = useShellStore((s) => s.ui.context && !s.ui.zen);
+  const askedDiff = useAugDeckStore((s) => (sid === null ? undefined : s.gitDiffs.get(sid)?.reqId));
 
   const visible = useMemo(
     () => visiblePanels(panels, sid, placement, sessions),
     [panels, sid, placement, sessions],
   );
   const active = visible.find((panel) => panelKey(panel.sid, panel.panelId) === selected) ?? visible[0];
+  const activeKey = active === undefined ? null : panelKey(active.sid, active.panelId);
+  const hostsExpand = placement === 'context';
+  const expanded =
+    hostsExpand &&
+    dockShown &&
+    expandedRef !== null &&
+    expandedRef.key === activeKey &&
+    expandedRef.sid === sid;
 
-  if (active === undefined) {
+  // Asking for a diff is asking to see it: the panel is shown as soon as it arrives.
+  useEffect(() => {
+    if (askedDiff !== undefined && sid !== null) setSelected(panelKey(sid, GIT_DIFF_PANEL_ID));
+  }, [askedDiff, sid]);
+
+  useEffect(() => {
+    if (!hostsExpand) return;
+    usePanelExpand.getState().setActive(activeKey === null || sid === null ? null : { key: activeKey, sid });
+  }, [hostsExpand, activeKey, sid]);
+
+  // Another session, a removed panel or a hidden dock ends the expansion for good.
+  useEffect(() => {
+    if (hostsExpand && expandedRef !== null && !expanded) usePanelExpand.getState().close();
+  }, [hostsExpand, expandedRef, expanded]);
+
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const before = document.activeElement;
+    closeButton.current?.focus();
+    return () => {
+      if (before instanceof HTMLElement && before.isConnected) before.focus();
+    };
+  }, [expanded]);
+
+  useEscapeCloses(host, expanded);
+
+  const hasDiff = sid !== null && visible.some((p) => p.sid === sid && p.panelId === GIT_DIFF_PANEL_ID);
+  const notice = hostsExpand ? <GitDiffNotice sid={sid} hasDiff={hasDiff} /> : null;
+
+  if (active === undefined || activeKey === null) {
     return (
-      <p className="pane-empty" data-testid="panel-host-empty">
-        no panels
-      </p>
+      <>
+        {notice}
+        <p className="pane-empty" data-testid="panel-host-empty">
+          no panels
+        </p>
+      </>
     );
   }
 
-  const activeKey = panelKey(active.sid, active.panelId);
-
   return (
-    <div className="panel-host" data-testid="panel-host" data-placement={placement}>
-      <div className="panel-tabs" role="tablist">
-        {visible.map((panel) => {
-          const key = panelKey(panel.sid, panel.panelId);
-          const badge = titleBadge(panel);
-          const current = key === activeKey;
-          return (
-            <span
-              className={current ? 'panel-tab panel-tab-active' : 'panel-tab'}
-              key={key}
-              data-panel-id={panel.panelId}
-              data-sid={panel.sid}
-              data-active={current}
+    <div
+      ref={host}
+      className={expanded ? 'panel-host panel-host-expanded' : 'panel-host'}
+      data-testid="panel-host"
+      data-placement={placement}
+      data-expanded={expanded}
+      role={expanded ? 'dialog' : undefined}
+      aria-label={expanded ? active.title : undefined}
+    >
+      {expanded ? null : notice}
+      {expanded ? (
+        <div className="panel-expanded-bar">
+          <span className="panel-expanded-title">{active.title}</span>
+          <button
+            ref={closeButton}
+            type="button"
+            className="panel-expanded-close"
+            aria-keyshortcuts="Escape"
+            onClick={() => usePanelExpand.getState().close()}
+          >
+            Close <kbd>esc</kbd>
+          </button>
+        </div>
+      ) : (
+        <div className="panel-tabs" role="tablist">
+          {visible.map((panel) => {
+            const key = panelKey(panel.sid, panel.panelId);
+            const badge = titleBadge(panel);
+            const current = key === activeKey;
+            return (
+              <span
+                className={current ? 'panel-tab panel-tab-active' : 'panel-tab'}
+                key={key}
+                data-panel-id={panel.panelId}
+                data-sid={panel.sid}
+                data-active={current}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={current}
+                  className="panel-tab-main"
+                  title={panel.title}
+                  onClick={() => setSelected(key)}
+                >
+                  {panel.pin ? (
+                    <span className="panel-pin" aria-label="pinned">
+                      ⚲
+                    </span>
+                  ) : null}
+                  <span className="panel-tab-title">{panel.title}</span>
+                  {badge === null ? null : <span className="panel-tab-badge">{badge}</span>}
+                </button>
+                <button
+                  type="button"
+                  className="panel-tab-close"
+                  aria-label={`Close ${panel.title}`}
+                  onClick={() => actions.closePanel(panel.sid, panel.panelId)}
+                >
+                  ×
+                </button>
+              </span>
+            );
+          })}
+          <span className="panel-meta" data-testid="panel-updated">
+            {relativeTime(active.updatedAt, now)}
+          </span>
+          {hostsExpand ? (
+            <button
+              type="button"
+              className="panel-expand"
+              aria-label="Expand panel"
+              title="Expand over the window"
+              onClick={() => usePanelExpand.getState().open()}
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={current}
-                className="panel-tab-main"
-                title={panel.title}
-                onClick={() => setSelected(key)}
-              >
-                {panel.pin ? (
-                  <span className="panel-pin" aria-label="pinned">
-                    ⚲
-                  </span>
-                ) : null}
-                <span className="panel-tab-title">{panel.title}</span>
-                {badge === null ? null : <span className="panel-tab-badge">{badge}</span>}
-              </button>
-              <button
-                type="button"
-                className="panel-tab-close"
-                aria-label={`Close ${panel.title}`}
-                onClick={() => actions.closePanel(panel.sid, panel.panelId)}
-              >
-                ×
-              </button>
-            </span>
-          );
-        })}
-        <span className="panel-meta" data-testid="panel-updated">
-          {relativeTime(active.updatedAt, now)}
-        </span>
-      </div>
+              ⤢
+            </button>
+          ) : null}
+        </div>
+      )}
       <div
         className="panel-body"
         data-testid="panel-body"
         data-kind={active.kind}
         data-panel-id={active.panelId}
       >
-        <PanelBody key={activeKey} panel={active} />
+        <PanelBody key={activeKey} panel={active} expanded={expanded} />
       </div>
     </div>
   );

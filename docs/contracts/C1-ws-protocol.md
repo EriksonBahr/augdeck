@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.0.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35 · Edited only by the orchestrator.
+Version: 3.1.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -43,6 +43,7 @@ Version: 3.0.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `group.remove` | `{ gid }` | `group.removed` + one `session.upsert` per orphaned session, which becomes **loose** — removing a folder does not kill a session (C4) |
 | `session.group` | `{ sid, gid: string \| null }` | `session.upsert`; `null` loosens the session |
 | `panel.close` | `{ panelId, sid }` | `panel.removed` |
+| `git.diff` | `{ sid, scope: "uncommitted" \| "branch", reqId, full?: string[] }` | `panel.upsert` of that session's panel `augdeck-diff` (kind `diff`, C3), then `git.diff.ok { reqId, panelId }`; or `error` with `reqId` (F37). See "Git diff" below |
 | `feedback.resolve` | `{ id, outcome: "opened" \| "dismissed" }` | `feedback.removed { id }` (F35). `opened` = this viewer opened the report's `issueUrl`; the daemon cannot see whether the form was submitted and the name does not pretend it can. An id that is unknown or no longer pending → `error unknown_feedback` |
 | `layout.save` | `{ id: "workspace", json }` | — (persists the window's own arrangement, C6; any other `id` → `error bad_message`) |
 | `panel.action` | `{ panelId, sid, action, payload }` | — (F17: an `html` widget asked for something; the daemon logs it and rebroadcasts the same shape) |
@@ -64,6 +65,7 @@ Version: 3.0.0 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `panel.upsert` | `{ panel: Panel }` |
 | `panel.state` | `{ sid, panelId, state }` (C3 2.2.0: an `app` panel changed state. Carries the **already merged** state, not the patch — whoever just connected receives the same as whoever was open, with no replay) |
 | `panel.removed` | `{ panelId, sid }` |
+| `git.diff.ok` | `{ reqId, panelId }` (F37: the panel was upserted; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
@@ -124,6 +126,30 @@ Therefore the distinction is by **listener**, which is deterministic and does no
   that points to the remote port (`tailscale serve --bg localhost:<remote-port>`).
 - Token comparison in constant time; missing/wrong token → closes the handshake without details.
 
+## Git diff (3.1.0, F37)
+
+- On demand only: the daemon runs git when a viewer sends `git.diff`, never on a timer or a file
+  watcher, and keeps nothing between requests but the panel it upserted.
+- Runs in the session's `cwd`. `uncommitted` = the working tree against `HEAD`, staged or not,
+  plus untracked files that are not ignored. `branch` = the working tree against the merge base
+  of `HEAD` and the repository's default branch (`origin/HEAD`, else `main`, else `master`),
+  untracked files included.
+- The result is one panel per session, `panelId: "augdeck-diff"`, title `Diff`, stored and
+  broadcast like any panel. Asking again replaces it. Its content is C3's `Content["diff"]` with
+  `source: { kind: "git", scope, base? }` and, per file, `status`, `additions`, `deletions`,
+  `generated`, `binary`, `omitted`.
+- Limits: a file's `unified` over 200 KB, a binary file and a generated file come with counts
+  and `omitted: true` and no text; once the texts sent add up to 1 MB the remaining files are
+  omitted too. `full` names paths of this diff whose text is sent although generated (the
+  200 KB and 1 MB limits still apply); a path that is not in the diff is ignored.
+- Generated = a lockfile by name, `*.min.*`, `*.map`, `*.snap`, a path segment `generated` or
+  `__generated__`, or the git attribute `linguist-generated`.
+- git is run without a shell, with a 10 s timeout, external diff drivers and textconv off, and
+  never writes: no index refresh, no lock.
+- Errors, always with `reqId` and no panel change: `unknown_session`, `not_a_repo` (the `cwd` is
+  not inside a work tree, or git is not installed), `no_base` (`branch` and no default branch
+  found), `git_failed` (timeout or a non-zero exit; `msg` carries git's first line).
+
 ## Flow rules
 
 1. **Coalescing**: the daemon aggregates `pty.data` per session in ~16ms windows before sending.
@@ -133,6 +159,10 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 5. Reconnection: the client sends `hello.client{lastSeq}`; the daemon's event ring (in-memory, 5k) covers short gaps; otherwise a full snapshot solves it.
 
 ## Changelog
+
+- 3.1.0 — `git.diff` and `git.diff.ok` (F37): the daemon reads the session folder's diff on
+  demand and delivers it as the session's `augdeck-diff` panel. The git panel 2.0.0 removed
+  watched the tree and showed a permanent indicator; this one runs only when asked.
 
 - 3.0.0 — **pre-publication cut.** Panel actions and runners leave (F20): `action.invoke`,
   `runner.attach`/`detach`/`input`/`resize`/`kill`, `runner.upsert`, `runner.removed` and

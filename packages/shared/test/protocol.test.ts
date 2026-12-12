@@ -94,6 +94,43 @@ describe('panel content', () => {
     expect(parsePanelContent('diff', { unified: '--- a\n+++ b\n' }).success).toBe(true);
     expect(parsePanelContent('table', { columns: ['a'], rows: [['1']] }).success).toBe(true);
   });
+
+  // C3 4.1.0: the per-file fields are optional, and only the daemon's own diff may be empty.
+  it('reads a diff with per-file fields, and an empty one only when git wrote it', () => {
+    const file = {
+      path: 'src/a.ts',
+      oldPath: 'src/b.ts',
+      unified: '',
+      status: 'renamed',
+      additions: 0,
+      deletions: 0,
+      generated: false,
+      binary: false,
+      omitted: true,
+    };
+    expect(parsePanelContent('diff', { files: [file] }).success).toBe(true);
+    expect(parsePanelContent('diff', { files: [{ path: 'a', unified: '' }] }).success).toBe(true);
+    expect(
+      parsePanelContent('diff', { files: [], source: { kind: 'git', scope: 'uncommitted' } }).success,
+    ).toBe(true);
+    expect(parsePanelContent('diff', { files: [] }).success).toBe(false);
+    expect(parsePanelContent('diff', { files: [{ ...file, status: 'copied' }] }).success).toBe(false);
+    expect(
+      parsePanelContent('diff', { files: [file], source: { kind: 'git', scope: 'staged' } }).success,
+    ).toBe(false);
+  });
+
+  it('keeps the source beside the files', () => {
+    const parsed = parsePanelContent('diff', {
+      files: [{ path: 'a', unified: '' }],
+      source: { kind: 'git', scope: 'branch', base: 'origin/main' },
+    });
+    expect(parsed.success && 'files' in parsed.data ? parsed.data.source : null).toEqual({
+      kind: 'git',
+      scope: 'branch',
+      base: 'origin/main',
+    });
+  });
 });
 
 describe('constants', () => {

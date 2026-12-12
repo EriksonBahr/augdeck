@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.0.0 · C2 2.0.0 · C3 4.0.0 · C4 3.0.0 · C5 3.0.0 · C6 4.0.0.
+- Contracts: C1 3.1.0 · C2 2.0.0 · C3 4.1.0 · C4 3.0.0 · C5 3.0.0 · C6 4.1.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -71,15 +71,15 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Human checks: Open at Login on an ad-hoc-signed build; the "Review on GitHub" click.
 - Whether `@generative` stays in the default `pnpm e2e` (it fails about half the full runs), and the
   skill text for narrow docks. For bug 3 above, whether C4 lets an idle prompt be parked.
-- A diagram too large for the dock cannot be zoomed or opened larger; a mock is with the owner.
+- A diagram too large for the dock opens over the window with Expand (F38); zoom inside it is undecided.
 - Next in the release order: macOS signing and notarization, then Windows. Signing is deferred:
   there is no Apple Developer account yet, so auto-update stays off on macOS and Windows.
 - Never exercised: an automatic update end to end, and the `v0.7.0` installers on Windows and Linux.
 - Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
 - `--dangerously-skip-permissions` as the default.
-- Code comparator: `proposals/P04-code-comparator.md`, undecided. Its step 0: use Claude Code's
-  `/diff` in a tab for a week before building anything.
+- Code comparator (`proposals/P04-code-comparator.md`): its first step is F37. Review comments on
+  diff lines are next; the rest of the proposal is undecided.
 - F22 was designed on the runner pool and needs a redesign before any work.
 - Design-review refactors: one owner for the session lifecycle; one `focusSession` and one send
   path in the UI.
@@ -122,6 +122,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F34 | desktop app (Electron) | 6 | **implemented**; macOS validated without signing; Windows/Linux, signing and auto-update not verified | — |
 | F35 | feedback reports as GitHub issues the operator files | 6 | **implemented**; opening the link from the app is a human check, not done | — |
 | F36 | a grouped session lives only in the fleet (C6 4.0.0) | 6 | **validated · merged**; narrow-strip readability is a human check | — |
+| F37 | diff panel: the session folder's git diff on demand (C1 3.1.0, C3 4.1.0, C6 4.1.0) | 6 | **validated · merged** | — |
+| F38 | expanded panel: any context panel over the window (C6 4.1.0) | 6 | **validated · merged** | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 

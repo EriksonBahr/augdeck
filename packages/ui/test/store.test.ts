@@ -222,7 +222,13 @@ describe('store: C1 fixtures', () => {
     }
     const state = useAugDeckStore.getState();
     expect(state.sessions.get('s_abc123')?.state).toBe('needs_you');
-    expect([...state.panels.keys()].sort()).toEqual(['s_abc123/arch', 's_abc123/progress', 's_abc123/tasks']);
+    expect([...state.panels.keys()].sort()).toEqual([
+      's_abc123/arch',
+      's_abc123/augdeck-diff',
+      's_abc123/pr-42',
+      's_abc123/progress',
+      's_abc123/tasks',
+    ]);
   });
 
   it('round-trips every client fixture through the encoder', () => {

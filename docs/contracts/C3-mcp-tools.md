@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.0.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35 · Edited only by the orchestrator.
+Version: 4.1.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37 · Edited only by the orchestrator.
 
 ## Server
 
@@ -34,8 +34,9 @@ WHEN TO USE:
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
-Git status/changes are rendered ambiently by the augdeck - do not build git
-panels yourself.
+The operator opens the working tree's diff themselves - send a diff panel
+only for a change that is not the working tree (a pull request, a commit
+range) or when asked.
 ```
 
 ## Tools
@@ -51,7 +52,7 @@ result: { ok: true, panel_id }
 
 Content["markdown"] = string (GFM)
 Content["mermaid"]  = string (plain mermaid code, no fence)
-Content["diff"]     = { unified: string } | { files: [{ path, unified }] }
+Content["diff"]     = { unified: string } | { files: DiffFile[] }   // see "Diff content" below
 Content["table"]    = { columns: string[], rows: (string|number)[][] }
 Content["tasklist"] = { tasks: [{ id, title, status: "todo"|"doing"|"done"|"blocked", note? }] }
 Content["progress"] = { label?: string(<=80), current: number, total?: number,
@@ -68,6 +69,23 @@ hint in prose. The discriminated union over the `{kind, content}` pair would be 
 SDK emits `properties: {}` for a union at the top of `inputSchema`; the kind↔content pairing is
 validated in the handler and returns an actionable `isError` (rule 1). Verified by inspecting the
 real `tools/list`, not only by a test.
+
+#### Diff content (4.1.0)
+
+```ts
+DiffFile = { path, unified: string,
+             oldPath?: string,                                   // a rename
+             status?: "added"|"modified"|"deleted"|"renamed",
+             additions?: number, deletions?: number,
+             generated?: boolean, binary?: boolean,
+             omitted?: boolean }     // counts only; `unified` is ""
+```
+
+- Every optional field may be left out: the viewer derives status and counts from `unified`.
+- `source: { kind: "git", scope: "uncommitted"|"branch", base?: string }` sits beside `files`
+  and is written by the daemon alone (C1 `git.diff`); the tool refuses a `content` carrying it.
+- `panel_id: "augdeck-diff"` is the daemon's (C1 `git.diff`): the tool refuses it.
+- One panel per change under review: a second pull request is a second `panel_id`.
 
 Same `panel_id` (per session) = in-place update. Zod validation per kind; invalid content → `isError` with the validation error (the model fixes it and calls again). Convention: task board = `panel_id: "tasks"`, kind `tasklist`.
 
@@ -261,6 +279,13 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 4. Names, schemas and semantics above are immutable without a bump of this contract.
 
 ## Changelog
+
+- 4.1.0 — diff content gains optional per-file fields (`oldPath`, `status`, `additions`,
+  `deletions`, `generated`, `binary`, `omitted`) and the daemon-only `source` (F37). The panel
+  id `augdeck-diff` is reserved. The instructions stop saying git changes are rendered
+  ambiently (that surface left in C6 2.0.0) and say when a diff panel is worth sending.
+  The `app` runtime forwards `esc` to the window (C6 4.1.0, F38): the embedded runtime is
+  20,635 bytes (shim 4,164), still under the 24 KB cap.
 
 - 4.0.0 — **pre-publication cut.** Panel actions leave (F20): the `actions` field of
   `ui_panel_upsert`, the `Action` shape, the `action` item of `stack`, and the instructions line

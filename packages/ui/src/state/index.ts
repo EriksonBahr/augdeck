@@ -17,6 +17,7 @@ export {
   useAugDeckStore,
   type AugDeckData,
   type AugDeckState,
+  type GitDiffAsk,
   type ServerError,
 } from './store';
 export { daemonWsUrl, nextBackoffMs, WsClient, type ConnectionStatus, type WsClientOptions } from './ws-client';

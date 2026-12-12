@@ -8,6 +8,7 @@ import {
 } from './constants.js';
 import {
   appStateSchema,
+  diffScopeSchema,
   feedbackIdSchema,
   feedbackItemSchema,
   gidSchema,
@@ -98,6 +99,13 @@ export const clientDataSchemas = {
   /** C1 2.5.0: archived sessions never ride `hello`; a viewer asks when it needs them. */
   'session.history': z.object({}),
   'panel.close': z.object({ panelId: slugSchema, sid: sidSchema }),
+  /** C1 3.1.0: `full` names paths of this diff whose text is sent although generated. */
+  'git.diff': z.object({
+    sid: sidSchema,
+    scope: diffScopeSchema,
+    reqId: z.string().min(1),
+    full: z.array(z.string().min(1).max(4096)).max(1000).optional(),
+  }),
   /** C1 2.7.0: `opened` means this viewer opened the `issueUrl`, not that the issue exists. */
   'feedback.resolve': z.object({ id: feedbackIdSchema, outcome: z.enum(['opened', 'dismissed']) }),
   'layout.save': z.object({
@@ -135,6 +143,7 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   envelope('session.restore', clientDataSchemas['session.restore']),
   envelope('session.history', clientDataSchemas['session.history']),
   envelope('panel.close', clientDataSchemas['panel.close']),
+  envelope('git.diff', clientDataSchemas['git.diff']),
   envelope('feedback.resolve', clientDataSchemas['feedback.resolve']),
   envelope('layout.save', clientDataSchemas['layout.save']),
   envelope('panel.action', clientDataSchemas['panel.action']),
@@ -192,6 +201,8 @@ export const serverDataSchemas = {
    */
   'panel.state': z.object({ sid: sidSchema, panelId: slugSchema, state: appStateSchema }),
   'panel.removed': z.object({ panelId: slugSchema, sid: sidSchema }),
+  /** C1 3.1.0: the asking client's answer; the panel itself rode `panel.upsert` just before. */
+  'git.diff.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */
   'feedback.removed': z.object({ id: feedbackIdSchema }),
@@ -238,6 +249,7 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('panel.upsert', serverDataSchemas['panel.upsert']),
   envelope('panel.state', serverDataSchemas['panel.state']),
   envelope('panel.removed', serverDataSchemas['panel.removed']),
+  envelope('git.diff.ok', serverDataSchemas['git.diff.ok']),
   envelope('feedback.upsert', serverDataSchemas['feedback.upsert']),
   envelope('feedback.removed', serverDataSchemas['feedback.removed']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),

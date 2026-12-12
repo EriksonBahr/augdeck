@@ -116,14 +116,18 @@ describe('diff panel', () => {
     '\n',
   );
 
-  it('accepts the single-file C3 shape and toggles the layout', () => {
-    render(<DiffPanel panelId="d" sid="s1" content={{ unified }} />);
-    const diff = screen.getByTestId('panel-diff');
-    expect(diff.dataset['format']).toBe('line-by-line');
-    expect(diff.textContent).toContain('const a = 2;');
+  // C6 4.1.0: a summary first, unified in the dock, side by side once expanded on a wide window.
+  it('accepts the single-file C3 shape: a row that opens unified, side by side when expanded', () => {
+    const view = render(<DiffPanel panelId="d" sid="s1" content={{ unified }} />);
+    expect(screen.getByTestId('panel-diff').dataset['layout']).toBe('list');
+    expect(screen.queryByText('const a = 2;')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'side by side' }));
-    expect(screen.getByTestId('panel-diff').dataset['format']).toBe('side-by-side');
+    fireEvent.click(screen.getByRole('button', { name: 'x.ts' }));
+    expect(screen.getByTestId('panel-diff').textContent).toContain('const a = 2;');
+    expect(document.querySelector('.d2h-file-side-diff')).toBeNull();
+
+    view.rerender(<DiffPanel panelId="d" sid="s1" content={{ unified }} expanded />);
+    expect(screen.getByTestId('panel-diff').dataset['layout']).toBe('columns');
     expect(document.querySelector('.d2h-file-side-diff')).toBeTruthy();
   });
 
@@ -140,9 +144,9 @@ describe('diff panel', () => {
       />,
     );
 
-    expect(screen.getByText('src/one.ts')).toBeTruthy();
-    expect(screen.getByText('src/two.ts')).toBeTruthy();
-    expect(document.querySelectorAll('.panel-diff-file')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'src/one.ts' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'src/two.ts' })).toBeTruthy();
+    expect(document.querySelectorAll('.diff-file')).toHaveLength(2);
   });
 
   it('escapes diff content instead of injecting it', () => {
@@ -154,6 +158,7 @@ describe('diff panel', () => {
         }}
       />,
     );
+    fireEvent.click(screen.getByRole('button', { name: 'x' }));
     expect(view.container.querySelector('img')).toBeNull();
     expect(view.container.textContent).toContain('<img src=x');
   });

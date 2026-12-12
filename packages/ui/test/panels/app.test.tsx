@@ -386,3 +386,38 @@ describe('app panel reload', () => {
     expect(sender).toEqual([]);
   });
 });
+
+describe('esc from inside the frame (C6 4.1.0)', () => {
+  it('hands the host an esc the view leaves alone, and keeps one the view handles', () => {
+    const frame = runFrame(VIEW, { done: 1 });
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(frame.posts).toContainEqual({ type: 'augdeck:escape' });
+
+    frame.posts.length = 0;
+    const own = (event: Event): void => event.preventDefault();
+    document.addEventListener('keydown', own);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    document.removeEventListener('keydown', own);
+    expect(frame.posts).not.toContainEqual({ type: 'augdeck:escape' });
+  });
+
+  it('replays the esc from the frame element, so it bubbles to the window', () => {
+    setPanels([appPanel({ done: 1 })], 's1');
+    renderHost();
+    const frame = frameOf();
+    const heard: EventTarget[] = [];
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') heard.push(event.target as EventTarget);
+    };
+    window.addEventListener('keydown', onKey);
+    act(() => {
+      const event = new MessageEvent('message', { data: { type: 'augdeck:escape' }, origin: 'null' });
+      Object.defineProperty(event, 'source', { value: frame.contentWindow });
+      window.dispatchEvent(event);
+    });
+    window.removeEventListener('keydown', onKey);
+    expect(heard).toEqual([frame]);
+    expect(frameOf()).toBe(frame);
+  });
+});

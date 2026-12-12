@@ -36,6 +36,10 @@ export const prompts = {
     `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "html" ` +
     `and content ${json({ html })} — the html string exactly as given, character for character. ${ONLY}`,
 
+  diff: (panelId: string, title: string, files: Array<{ path: string; unified: string }>): string =>
+    `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "diff" ` +
+    `and content ${json({ files })} — every unified string exactly as given. ${ONLY}`,
+
   removePanel: (panelId: string): string =>
     `Call the augdeck MCP tool ui_panel_remove with panel_id ${json(panelId)}. ${ONLY}`,
 
@@ -71,6 +75,12 @@ export const prompts = {
 export const COUNTER_VIEW =
   'augdeck.view(s => html`<div><p id="count">Count: ${s.count}</p>' +
   '<button onclick=${() => augdeck.action("bump", { by: 1 })}>Bump</button></div>`)';
+
+/** View-local state only: a section the operator opens, which a rebuilt frame would close again. */
+export const DETAILS_VIEW =
+  'function Details() { const [open, setOpen] = useState(false); return html`<div>' +
+  '<button onclick=${() => setOpen(!open)}>Details</button>${open ? html`<p>Details open</p>` : null}</div>`; }; ' +
+  'augdeck.view(s => html`<${Details} />`)';
 
 /** A hook called where the runtime forbids it: the view fails on every render. */
 export const HOOK_MISUSE_VIEW = 'augdeck.view(s => { const [n] = useState(0); return html`<p>Clicks: ${n}</p>`; })';
