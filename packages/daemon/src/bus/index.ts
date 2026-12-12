@@ -29,6 +29,9 @@ import { registerRuntimeHandlers } from './handlers.js';
 import { PtyBroadcaster } from './pty-stream.js';
 import { EventRing } from './ring.js';
 
+/** How long a client gets to answer the close before its socket is cut. */
+export const CLOSE_HANDSHAKE_MS = 1_000;
+
 /** A bus built without identity still has to emit a C1-valid hello. */
 const FALLBACK_IDENTITY: DaemonIdentity = { daemonId: 'unknown', hostName: 'unknown' };
 
@@ -68,6 +71,7 @@ export class Bus implements AttachableBus {
   private registryOverride: SessionRegistryLike | null;
   private ptySubscribed = false;
   private wss: WebSocketServer | null = null;
+  private closing: Promise<void> | null = null;
 
   constructor(private readonly options: BusOptions) {
     this.pty = options.pty ?? null;
@@ -192,13 +196,22 @@ export class Bus implements AttachableBus {
     return this.seq;
   }
 
-  async close(): Promise<void> {
+  close(): Promise<void> {
+    this.closing ??= this.shutdown();
+    return this.closing;
+  }
+
+  private async shutdown(): Promise<void> {
+    const wss = this.wss;
+    const closed =
+      wss === null ? Promise.resolve() : new Promise<void>((resolve) => wss.close(() => resolve()));
     this.streams.disposeAll();
     for (const client of this.clients.values()) client.close();
+    if (!(await within(closed, CLOSE_HANDSHAKE_MS))) {
+      for (const client of this.clients.values()) client.terminate();
+      await closed;
+    }
     this.clients.clear();
-    const wss = this.wss;
-    if (!wss) return;
-    await new Promise<void>((resolve) => wss.close(() => resolve()));
     this.wss = null;
   }
 
@@ -314,4 +327,12 @@ export class Bus implements AttachableBus {
 
 export function createBus(options: BusOptions): Bus {
   return new Bus(options);
+}
+
+function within(promise: Promise<unknown>, ms: number): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(false), ms);
+  });
+  return Promise.race([promise.then(() => true), late]).finally(() => clearTimeout(timer));
 }

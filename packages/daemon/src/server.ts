@@ -82,22 +82,32 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
 
   log.info({ host, port: boundPort }, 'augdeckd listening');
 
+  const shutdown = async (): Promise<void> => {
+    const closed = new Promise<void>((resolve, reject) =>
+      server.close((err) => (err ? reject(err) : resolve())),
+    );
+    await bus.close();
+    parking.close();
+    await feedback.close();
+    remote.close();
+    groups.close();
+    // `close` ends only idle connections, so a socket a browser opened and never used, or a stream
+    // still open, would hold it forever. In the db close's tick: no request lands after it.
+    server.closeAllConnections();
+    await persistence.close();
+    pty.disposeAll();
+    await closed;
+  };
+  let closing: Promise<void> | null = null;
+
   return {
     app,
     port: boundPort,
     host,
     context,
-    async close() {
-      await bus.close();
-      parking.close();
-      await feedback.close();
-      remote.close();
-      groups.close();
-      await persistence.close();
-      pty.disposeAll();
-      await new Promise<void>((resolve, reject) =>
-        server.close((err) => (err ? reject(err) : resolve())),
-      );
+    close() {
+      closing ??= shutdown();
+      return closing;
     },
   };
 }

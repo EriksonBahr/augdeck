@@ -18,4 +18,8 @@ export class SocketClient implements BusClient {
   close(): void {
     this.socket.close();
   }
+
+  terminate(): void {
+    this.socket.terminate();
+  }
 }
