@@ -52,7 +52,7 @@ Group = { gid: string,          // nanoid, stable identity forever
 | `starting` → `idle` | `SessionStart` |
 | `idle`/`needs_you` → `working` | `UserPromptSubmit` |
 | `working` → `working` (watchdog) | `PreToolUse` writes `activity.toolStartedAt`; `PostToolUse`/`PostToolUseFailure` erase it. Present for >10min = stuck tool, and the taskbar shows the chip. Does **not** change `state`: the session is working, just too much |
-| `working` → `needs_you` | `PermissionRequest` · `Elicitation` · `Notification`(idle/permission matcher) |
+| `working` → `needs_you` | `PermissionRequest` · `Elicitation` · `Notification`(idle/permission matcher). The idle notification counts only from `working`; in any other state it changes nothing: not `state`, not `needsYou`, not `lastEventAt` |
 | `needs_you` → `working` | source resolved AND turn still active (`PostToolUse` after permission, `ElicitationResult`) |
 | `working` → `idle` | `Stop` / `StopFailure` (if the tab is unfocused → `flags.unread = true`) |
 | `idle` → `parked` | parking policy (F13) or manual `session.park` |
@@ -119,6 +119,7 @@ parked or resumed does not vanish from under the cursor).
 
 - 3.0.1 — A conversation that never took a turn has no transcript: `parked`/`dead` → `starting`
   starts it fresh in its folder instead of `--resume`.
+  The idle notification counts only from `working`; elsewhere it changes nothing, so parking can fire.
 
 - 3.0.0 — **pre-publication cut.** The `Runner` shape leaves with the runners (F20): a panel
   button ran a shell command outside Claude Code's permission system, which the security review

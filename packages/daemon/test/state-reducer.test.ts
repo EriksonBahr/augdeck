@@ -97,6 +97,28 @@ describe('needsYou precedence', () => {
     expect(answered.state).toBe('working');
   });
 
+  it('ignores the idle notification outside a turn: state, sources and clock stay', () => {
+    const idleNotification = hook('Notification', {
+      notification_type: 'idle_prompt',
+      message: 'Claude is waiting for your input',
+    });
+    const outsideATurn: Partial<Session>[] = [
+      { state: 'idle' },
+      { state: 'idle', flags: { unread: true, compacting: false, bgTasks: 0, keepHot: false } },
+      { state: 'starting' },
+      { state: 'needs_you', needsYou: ['permission'] },
+    ];
+    for (const from of outsideATurn) {
+      const before = session(from);
+      expect(reduce(before, idleNotification)).toBe(before);
+    }
+    expect(reduce(session({ state: 'working' }), idleNotification)).toMatchObject({
+      state: 'needs_you',
+      needsYou: ['idle_prompt'],
+      lastEventAt: AT,
+    });
+  });
+
   it('drops sources that cannot outlive the turn on Stop', () => {
     const pending = session({ state: 'needs_you', needsYou: ['permission', 'elicitation'] });
     const stopped = reduce(pending, hook('Stop'));

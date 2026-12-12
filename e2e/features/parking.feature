@@ -49,9 +49,7 @@ Feature: Idle sessions give their memory back and resume where they were
     And the fleet lists "beta" as "idle"
     And 1 Claude Code process runs under AugDeck
 
-  @fixme
   Scenario: A session that answered and was left alone is parked by the policy too
-    Known bug: about a minute after a turn Claude Code's idle notification makes the session needs_you (idle_prompt), which C4 never parks, so the policy never parks a session that has answered once.
     Given AugDeck parks sessions left idle for 1 minute
     And AugDeck is running
     And a session "alpha" is ready in "alpha"

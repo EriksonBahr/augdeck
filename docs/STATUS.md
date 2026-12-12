@@ -48,7 +48,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   1. A session parked while in view loses its scrollback (F13 acceptance 1).
   2. A session resumed from the fleet while in view keeps a dead terminal until a tab switch.
   3. Policy parking never fires after a turn: Claude Code's idle notification makes the session
-     `needs_you`, and C4 never parks that state.
+     `needs_you`, and C4 never parks that state. Fixed: it counts only while `working`.
   4. A session that never took a turn comes back dead after a restart, a crash or a restore:
      `--resume` is passed for a conversation that has no transcript. Fixed: it starts fresh.
   5. Shutdown can hang while a page is connected; a second SIGTERM does not help.

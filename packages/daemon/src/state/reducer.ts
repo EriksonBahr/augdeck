@@ -104,6 +104,8 @@ function applyHook(
 
     case 'Notification': {
       const source = notificationSource(body);
+      // C4 3.0.1: Claude Code sends it after every turn; outside one it would block parking.
+      if (source === 'idle_prompt' && session.state !== 'working') return session;
       return source === null ? patch(session, { lastEventAt: at }) : addSource(session, source, at);
     }
 

@@ -138,7 +138,8 @@ describe('C4 2.3.0 lastActiveAt is real activity only', () => {
   const stays: Array<[string, Partial<Session>, StateEvent]> = [
     ['SessionStart of a lazy resume', { state: 'starting' }, hook('SessionStart', { source: 'resume' })],
     ['SessionStart of a fresh start', { state: 'starting' }, hook('SessionStart', { source: 'startup' })],
-    ['an idle reminder', {}, hook('Notification', { message: 'Claude is waiting for your input' })],
+    // Outside a turn it is no event at all (C4 3.0.1): the reducer test covers that.
+    ['an idle reminder', { state: 'working' }, hook('Notification', { message: 'Claude is waiting for your input' })],
     ['a redrawn message', {}, hook('MessageDisplay', { message: 'old text' })],
     ['SessionEnd', {}, hook('SessionEnd')],
     ['a park', {}, { kind: 'action', action: 'park', at: NOW }],

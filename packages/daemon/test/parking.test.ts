@@ -420,6 +420,19 @@ describe('parking the process', () => {
     expect(r.pty.signals).toEqual([]);
   });
 
+  it('parks a session that answered and was then reminded it is idle', async () => {
+    const r = await rig();
+    await r.post('UserPromptSubmit');
+    await r.post('Stop');
+    await r.post('Notification', {
+      notification_type: 'idle_prompt',
+      message: 'Claude is waiting for your input',
+    });
+    expect(r.state()).toMatchObject({ state: 'idle', needsYou: [] });
+    await r.parking.parker.tick();
+    expect(r.state().state).toBe('parked');
+  });
+
   it('never parks a session with background tasks', async () => {
     const r = await rig();
     await r.post('SubagentStart');
