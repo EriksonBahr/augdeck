@@ -10,6 +10,7 @@ import {
   augdeckRoot,
   daemonEntry,
   daemonPath,
+  dockIcon,
   lastLines,
   menuTemplate,
   navigationVerdict,
@@ -124,6 +125,8 @@ function openWindow(): void {
 }
 
 async function boot(): Promise<void> {
+  const icon = dockIcon(process.platform, app.isPackaged, app.getAppPath());
+  if (icon !== null) app.dock?.setIcon(icon);
   const template = menuTemplate(process.platform, app.name, {
     enabled: app.getLoginItemSettings().openAtLogin,
     set(enabled) {

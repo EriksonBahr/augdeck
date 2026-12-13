@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "stage": "node scripts/stage.mjs",
+    "icon": "install-electron && electron scripts/icon.mjs",
     "dev": "pnpm -w build && install-electron && node scripts/stage.mjs && electron .",
     "dist": "pnpm -w build && install-electron && node scripts/stage.mjs && node scripts/dist.mjs"
   },

@@ -10,6 +10,11 @@ export function daemonEntry(root: string): string {
   return join(root, 'packages', 'daemon', 'dist', 'index.js');
 }
 
+/** A packaged app carries its icon in the bundle; an unpackaged run on macOS would show Electron's. */
+export function dockIcon(platform: NodeJS.Platform, packaged: boolean, appPath: string): string | null {
+  return platform === 'darwin' && !packaged ? join(appPath, 'build', 'icon.png') : null;
+}
+
 /**
  * An explicit AUGDECK_HOME also isolates the app's own profile, and with it the single-instance
  * lock: one app per home, never two daemons on one home.
