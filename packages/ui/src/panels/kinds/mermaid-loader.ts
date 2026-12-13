@@ -1,3 +1,5 @@
+import { mermaidThemeVariables } from '../../theme';
+
 export interface MermaidRenderer {
   initialize: (config: Record<string, unknown>) => void;
   parse: (text: string) => Promise<unknown>;
@@ -5,20 +7,23 @@ export interface MermaidRenderer {
 }
 
 /**
- * Dark palette matching the shell; `strict` keeps mermaid from emitting raw HTML labels.
+ * The shell's palette, read when a diagram is set up; `strict` keeps mermaid from emitting raw HTML labels.
  * Layout, look and flowchart node sizing are pinned: mermaid's own defaults re-lay and widen diagrams.
  */
-export const MERMAID_CONFIG: Record<string, unknown> = {
-  startOnLoad: false,
-  theme: 'dark',
-  layout: 'dagre',
-  look: 'classic',
-  flowchart: { minNodeWidth: 0, wrappingWidth: 200 },
-  darkMode: true,
-  securityLevel: 'strict',
-  fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
-  themeVariables: { background: '#0d1117', primaryTextColor: '#e6edf3', lineColor: '#8b949e' },
-};
+export function mermaidConfig(): Record<string, unknown> {
+  const themeVariables = mermaidThemeVariables();
+  return {
+    startOnLoad: false,
+    theme: 'dark',
+    layout: 'dagre',
+    look: 'classic',
+    flowchart: { minNodeWidth: 0, wrappingWidth: 200 },
+    darkMode: true,
+    securityLevel: 'strict',
+    fontFamily: themeVariables.fontFamily,
+    themeVariables,
+  };
+}
 
 const importMermaid = async (): Promise<MermaidRenderer> => (await import('mermaid')).default;
 

@@ -18,6 +18,7 @@ import {
   settle,
   shown,
 } from './harness';
+import { applyTokens, token } from '../theme/tokens';
 
 const idle = (sid: string, name = sid): Session => makeSession({ sid, name });
 
@@ -89,6 +90,7 @@ describe('F14 acceptance', () => {
 
   it('3 · favicon and title count pending items and clear when they are resolved', () => {
     setWindowState({ hidden: false, focused: true });
+    const removeTokens = applyTokens(document);
     mount();
 
     push('session.upsert', { session: needsYou('s1', 'api') });
@@ -96,7 +98,8 @@ describe('F14 acceptance', () => {
 
     expect(document.title).toBe('(2●) AugDeck');
     expect(canvasLog.texts.at(-1)).toBe('2');
-    expect(canvasLog.fills.at(-1)).toBe('#e5484d');
+    expect(canvasLog.fills.at(-1)).toBe(token('--attention'));
+    removeTokens();
     expect(favicon()?.href).toBe(FAVICON_DATA_URL);
 
     push('session.upsert', { session: idle('s1', 'api') });

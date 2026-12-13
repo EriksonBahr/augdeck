@@ -1,9 +1,8 @@
+import { tokenValue } from '../theme';
 import { BASE_TITLE, pageTitle, type BadgeState } from './model';
 
 const LINK_ID = 'augdeck-favicon';
 const SIZE = 32;
-const ALERT = '#e5484d';
-const NEUTRAL = '#8b8d98';
 const COUNTER_PREFIX = /^\(\d*●\)\s*/u;
 
 export interface Badge {
@@ -50,13 +49,13 @@ export function createBadge(doc: Document): Badge {
     const alert = state.needsYou > 0;
     const label = state.needsYou > 9 ? '9+' : String(state.needsYou);
     c.clearRect(0, 0, SIZE, SIZE);
-    c.fillStyle = alert ? ALERT : NEUTRAL;
+    c.fillStyle = tokenValue(alert ? '--attention' : '--text-subtle');
     c.beginPath();
     c.arc(SIZE / 2, SIZE / 2, alert ? SIZE / 2 : SIZE / 4, 0, Math.PI * 2);
     c.fill();
     if (alert) {
-      c.fillStyle = '#ffffff';
-      c.font = `bold ${label.length > 1 ? 16 : 21}px sans-serif`;
+      c.fillStyle = tokenValue('--on-accent');
+      c.font = `bold ${label.length > 1 ? 16 : 21}px ${tokenValue('--font-ui')}`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(label, SIZE / 2, SIZE / 2 + 1);

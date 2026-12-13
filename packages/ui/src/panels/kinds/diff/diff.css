@@ -4,7 +4,7 @@
   gap: 6px;
   min-height: 0;
   height: 100%;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .diff-bar {
@@ -21,15 +21,15 @@
 
 .diff-base,
 .diff-viewed-count {
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .diff-add {
-  color: #3fb950;
+  color: var(--success);
 }
 
 .diff-del {
-  color: #f85149;
+  color: var(--danger);
 }
 
 .diff-git {
@@ -41,8 +41,8 @@
 
 .diff-scope {
   display: inline-flex;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -50,15 +50,15 @@
 .diff-refresh {
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--text-muted);
   font: inherit;
   padding: 2px 8px;
   cursor: pointer;
 }
 
 .diff-scope button[aria-pressed='true'] {
-  background: #21262d;
-  color: #e6edf3;
+  background: var(--bg-hover);
+  color: var(--text);
 }
 
 .diff-refresh:disabled {
@@ -73,7 +73,7 @@
 
 .diff-file,
 .diff-generated {
-  border-bottom: 1px solid #21262d;
+  border-bottom: 1px solid var(--border);
 }
 
 .diff-row {
@@ -97,11 +97,11 @@
 }
 
 .diff-row-main:hover {
-  background: #161b22;
+  background: var(--bg-hover);
 }
 
 .diff-file[data-viewed='true'] .diff-path {
-  color: #6e7681;
+  color: var(--text-subtle);
 }
 
 .diff-status {
@@ -109,27 +109,27 @@
   width: 14px;
   height: 14px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 14px;
   text-align: center;
-  color: #0d1117;
+  color: var(--on-accent);
 }
 
 .diff-status-added {
-  background: #3fb950;
+  background: var(--success);
 }
 
 .diff-status-modified {
-  background: #d29922;
+  background: var(--accent);
 }
 
 .diff-status-deleted {
-  background: #f85149;
+  background: var(--danger);
 }
 
 .diff-status-renamed {
-  background: #58a6ff;
+  background: var(--text-muted);
 }
 
 .diff-path {
@@ -141,7 +141,7 @@
 }
 
 .diff-dir {
-  color: #6e7681;
+  color: var(--text-subtle);
 }
 
 .diff-counts {
@@ -150,7 +150,7 @@
 }
 
 .diff-tag {
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .diff-squares {
@@ -163,15 +163,15 @@
   width: 7px;
   height: 7px;
   border-radius: 1px;
-  background: #30363d;
+  background: var(--border-strong);
 }
 
 .diff-square-add {
-  background: #3fb950;
+  background: var(--success);
 }
 
 .diff-square-del {
-  background: #f85149;
+  background: var(--danger);
 }
 
 .diff-viewed {
@@ -181,11 +181,11 @@
 
 .diff-caret {
   width: 14px;
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .diff-generated .diff-path {
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .diff-generated > .diff-files {
@@ -199,14 +199,14 @@
 .diff-body-note {
   display: flex;
   gap: 8px;
-  color: #8b949e;
+  color: var(--text-muted);
   padding: 4px 26px 8px;
 }
 
 .diff-link {
   background: none;
   border: none;
-  color: #58a6ff;
+  color: var(--accent);
   font: inherit;
   padding: 0;
   cursor: pointer;
@@ -232,12 +232,42 @@
 }
 
 .diff-columns .diff-file[data-open='true'] > .diff-row {
-  background: #161b22;
+  background: var(--accent-soft);
 }
 
+/* diff2html's dark scheme reads these; its own values are another product's palette. */
 .panel-diff-html {
+  --d2h-dark-color: var(--text);
+  --d2h-dark-bg-color: var(--bg-surface);
+  --d2h-dark-border-color: var(--border-strong);
+  --d2h-dark-dim-color: var(--text-subtle);
+  --d2h-dark-line-border-color: var(--border);
+  --d2h-dark-file-header-bg-color: var(--bg-raised);
+  --d2h-dark-file-header-border-color: var(--border-strong);
+  --d2h-dark-empty-placeholder-bg-color: color-mix(in srgb, var(--text-subtle) 10%, transparent);
+  --d2h-dark-empty-placeholder-border-color: var(--border-strong);
+  --d2h-dark-selected-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  --d2h-dark-ins-bg-color: color-mix(in srgb, var(--success) 15%, transparent);
+  --d2h-dark-ins-border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  --d2h-dark-ins-highlight-bg-color: color-mix(in srgb, var(--success) 40%, transparent);
+  --d2h-dark-ins-label-color: var(--success);
+  --d2h-dark-del-bg-color: color-mix(in srgb, var(--danger) 10%, transparent);
+  --d2h-dark-del-border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  --d2h-dark-del-highlight-bg-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  --d2h-dark-del-label-color: var(--danger);
+  --d2h-dark-change-del-color: color-mix(in srgb, var(--danger) 20%, transparent);
+  --d2h-dark-change-ins-color: color-mix(in srgb, var(--success) 25%, transparent);
+  --d2h-dark-info-bg-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  --d2h-dark-info-border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  --d2h-dark-change-label-color: var(--accent);
+  --d2h-dark-moved-label-color: var(--text-muted);
+
   overflow-x: auto;
   container-type: inline-size;
+}
+
+.panel-diff-html .d2h-diff-table {
+  font: var(--text-base) var(--font-mono);
 }
 
 /* The row above already names the file. */
@@ -246,7 +276,7 @@
 }
 
 .panel-diff-html .d2h-file-wrapper {
-  border-color: #30363d;
+  border-color: var(--border);
   margin-bottom: 0;
 }
 
@@ -260,18 +290,18 @@
   flex: 0 0 auto;
   padding: 0 6px;
   border-radius: 8px;
-  background: rgba(56, 139, 253, 0.2);
-  color: #79c0ff;
-  font-size: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
 /* F39: comment rows sit inside diff2html's table, under their line, across every column. */
 .diff-note-row > .diff-note-cell {
   padding: 6px 8px;
-  background: #0d1117;
-  border-top: 1px solid #21262d;
-  border-bottom: 1px solid #21262d;
+  background: var(--bg-app);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .diff-notes {
@@ -281,8 +311,7 @@
   position: sticky;
   left: 8px;
   max-width: 720px;
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  font-size: 12px;
+  font: var(--text-sm) var(--font-ui);
   white-space: normal;
 }
 
@@ -299,9 +328,9 @@
 }
 
 .diff-note {
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  background: #161b22;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
   padding: 6px 8px;
 }
 
@@ -313,44 +342,44 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  color: #8b949e;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 .diff-note-who {
   font-weight: 600;
-  color: #e6edf3;
+  color: var(--text);
 }
 
 .diff-note-tag {
-  border: 1px solid #30363d;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 0 6px;
 }
 
 .diff-note-bug {
-  color: #f85149;
-  border-color: rgba(248, 81, 73, 0.4);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
 }
 
 .diff-note-question {
-  color: #d29922;
+  color: var(--text);
 }
 
 .diff-note-suggestion {
-  color: #58a6ff;
+  color: var(--accent);
 }
 
 .diff-note-act {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .diff-note-body {
   margin-top: 4px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #e6edf3;
+  color: var(--text);
 }
 
 .diff-note-input {
@@ -359,10 +388,10 @@
   box-sizing: border-box;
   margin-top: 4px;
   padding: 4px 6px;
-  background: #0d1117;
-  color: #e6edf3;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   font: inherit;
   resize: vertical;
 }
@@ -375,18 +404,19 @@
 }
 
 .diff-note-button {
-  background: #21262d;
-  color: #e6edf3;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  background: var(--bg-hover);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   font: inherit;
   padding: 2px 10px;
   cursor: pointer;
 }
 
 .diff-note-primary {
-  background: #238636;
-  border-color: #2ea043;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .diff-note-button:disabled {
@@ -402,16 +432,16 @@
   gap: 10px;
   flex: 0 0 auto;
   padding: 6px 4px calc(28px / var(--panel-zoom, 1));
-  border-top: 1px solid #30363d;
+  border-top: 1px solid var(--border);
 }
 
 .diff-review-counts {
   flex: 1 1 auto;
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .diff-review-refused {
-  color: #f85149;
+  color: var(--danger);
 }
 
 .diff-outside {
@@ -420,7 +450,7 @@
 
 .diff-outside-title {
   font-weight: 600;
-  color: #8b949e;
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 

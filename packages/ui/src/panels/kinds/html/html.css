@@ -1,9 +1,9 @@
 .panel-html {
   display: block;
   width: 100%;
-  border: 1px solid #21262d;
-  border-radius: 6px;
-  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
   transition: height 120ms ease-out;
 }
 

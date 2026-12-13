@@ -1,0 +1,52 @@
+:root {
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}
+
+kbd,
+code,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* Inset: every strip, list and pane here clips what overflows it. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* `:root` outranks dockview's own `.dockview-theme-dark`, which loads after this file. */
+:root .dockview-theme-dark {
+  --dv-paneview-active-outline-color: var(--accent);
+  --dv-tabs-and-actions-container-font-size: var(--text-base);
+  --dv-drag-over-background-color: var(--accent-soft);
+  --dv-drag-over-border-color: var(--accent);
+  --dv-tabs-container-scrollbar-color: var(--border-strong);
+  --dv-icon-hover-background-color: var(--bg-hover);
+  --dv-floating-box-shadow: var(--shadow-overlay);
+  --dv-group-view-background-color: var(--bg-surface);
+  --dv-tabs-and-actions-container-background-color: var(--bg-app);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--bg-surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--bg-app);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--bg-surface);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--bg-app);
+  --dv-tab-divider-color: var(--border);
+  --dv-activegroup-visiblepanel-tab-color: var(--text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text-muted);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text-muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text-subtle);
+  --dv-separator-border: var(--border);
+  --dv-paneview-header-border-color: var(--border);
+}

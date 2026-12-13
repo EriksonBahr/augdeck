@@ -37,6 +37,7 @@
 | Markdown | `react-markdown` + `remark-gfm` | sanitized |
 | Mermaid | `mermaid` | lazy import; layout, look and node sizing pinned in `mermaid-loader.ts` |
 | Diff | `diff2html` | |
+| Fonts | `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono` | SIL OFL 1.1; bundled, no network at run time (F42) |
 | Tests | `vitest` (+ `@testing-library/react` for component logic) | `jsdom@29`: 31 needs Node ≥22.22.2 |
 | End to end | `@playwright/test` + `playwright-bdd` | Gherkin in `e2e/features`; pinned together, bddgen follows Playwright's minor |
 

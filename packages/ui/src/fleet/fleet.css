@@ -7,8 +7,8 @@
   min-width: 8px;
   border-radius: 0;
   background: none;
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
   line-height: 1;
   text-align: center;
 }
@@ -19,7 +19,7 @@
 
 .tab-state[data-state='working'],
 .tab-state[data-state='starting'] {
-  color: #58a6ff;
+  color: var(--accent);
   animation: augdeck-blink 1.2s ease-in-out infinite;
 }
 
@@ -28,21 +28,21 @@
 }
 
 .tab-state[data-state='needs_you'] {
-  color: #d29922;
+  color: var(--attention);
   animation: augdeck-pulse 1s ease-in-out infinite;
 }
 
 .tab-state[data-state='parked'] {
-  color: #6e7681;
+  color: var(--text-subtle);
 }
 
 .tab-state[data-state='dead'] {
-  color: #f85149;
+  color: var(--danger);
 }
 
 .tab-sublabel {
-  color: #6e7681;
-  font-size: 10px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
 }
 
 @keyframes augdeck-pulse {
@@ -89,10 +89,10 @@
   gap: 6px;
   margin: 0;
   padding: 3px 6px;
-  border: 1px solid #1f3350;
-  border-radius: 6px;
-  background: #0b1622;
-  font-size: 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface));
+  font-size: var(--text-sm);
 }
 
 .fleet-scope-name {
@@ -104,25 +104,26 @@
 .fleet-scope-clear {
   margin-left: auto;
   padding: 0 5px;
-  border: 1px solid #30363d;
-  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: none;
-  color: #8b949e;
+  color: var(--text-muted);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
 .fleet-scope-clear:hover {
-  color: #e6edf3;
+  color: var(--text);
 }
 
 .fleet-counts {
   display: flex;
   gap: 6px;
   margin: 0;
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .fleet-list {
@@ -142,7 +143,7 @@
   width: 100%;
   padding: 5px 6px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: none;
   color: inherit;
   font: inherit;
@@ -150,13 +151,16 @@
   cursor: pointer;
 }
 
+.fleet-row[data-state='needs_you'] {
+  background: var(--attention-soft);
+}
+
 .fleet-row:hover {
-  background: #161b22;
+  background: var(--bg-hover);
 }
 
 .fleet-row[data-active='true'] {
-  background: #161b22;
-  border-color: #30363d;
+  background: var(--accent-soft);
 }
 
 .fleet-row[data-renaming='true'] {
@@ -184,38 +188,39 @@
 
 .fleet-state {
   margin-left: auto;
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 
 .fleet-ago {
-  color: #6e7681;
-  font-size: 11px;
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .fleet-row[data-state='needs_you'] .fleet-state {
-  color: #d29922;
+  color: var(--attention);
+  font-weight: 600;
 }
 
 .fleet-row[data-state='dead'] .fleet-state {
-  color: #f85149;
+  color: var(--danger);
 }
 
 .fleet-goal,
 .fleet-activity,
 .fleet-preview {
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .fleet-preview {
-  color: #6e7681;
+  color: var(--text-subtle);
   font-style: italic;
 }
 
@@ -224,16 +229,18 @@
   min-width: 15px;
   padding: 0 4px;
   border-radius: 7px;
-  background: #1f6feb;
-  color: #fff;
-  font-size: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 15px;
   text-align: center;
 }
 
 .fleet-background {
-  color: #58a6ff;
-  font-size: 11px;
+  color: var(--accent);
+  font-size: var(--text-sm);
 }
 
 /* Sessions belong to a repository; several on one repository is the normal case here. */
@@ -247,16 +254,17 @@
   gap: 6px;
   margin: 0 0 2px;
   padding: 0 4px;
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   letter-spacing: 0.03em;
 }
 
 .fleet-group-count {
   padding: 0 5px;
   border-radius: 7px;
-  background: #21262d;
-  font-size: 10px;
+  background: var(--bg-hover);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .fleet-group-list {
@@ -282,15 +290,15 @@ li:focus-within .fleet-actions,
 
 .fleet-action {
   background: none;
-  border: 1px solid var(--border, #3a3a3a);
-  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   color: inherit;
   cursor: pointer;
-  font-size: 0.72em;
+  font-size: var(--text-xs);
   padding: 0.05rem 0.4rem;
 }
 
 .fleet-keephot[aria-pressed='true'] {
   opacity: 1;
-  border-color: var(--accent, #7aa2f7);
+  border-color: var(--accent);
 }

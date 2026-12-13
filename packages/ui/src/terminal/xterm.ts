@@ -2,38 +2,10 @@ import { FitAddon } from '@xterm/addon-fit';
 import { SearchAddon } from '@xterm/addon-search';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
-import { Terminal, type ITheme } from '@xterm/xterm';
+import { Terminal } from '@xterm/xterm';
 import { HEADLESS_SCROLLBACK } from '@augdeck/shared';
+import { TERMINAL_FONT_SIZE, TERMINAL_THEME, tokenValue, whenTerminalFontReady } from '../theme';
 import '@xterm/xterm/css/xterm.css';
-
-/** Mono font is a CSS var on the host element; there is no settings system in v1. */
-const FONT_VAR = '--augdeck-font-mono';
-const FALLBACK_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-const FONT_SIZE = 13;
-
-const THEME: ITheme = {
-  background: '#0d1117',
-  foreground: '#e6edf3',
-  cursor: '#e6edf3',
-  cursorAccent: '#0d1117',
-  selectionBackground: '#264f78',
-  black: '#484f58',
-  red: '#ff7b72',
-  green: '#3fb950',
-  yellow: '#d29922',
-  blue: '#58a6ff',
-  magenta: '#bc8cff',
-  cyan: '#39c5cf',
-  white: '#b1bac4',
-  brightBlack: '#6e7681',
-  brightRed: '#ffa198',
-  brightGreen: '#56d364',
-  brightYellow: '#e3b341',
-  brightBlue: '#79c0ff',
-  brightMagenta: '#d2a8ff',
-  brightCyan: '#56d4dd',
-  brightWhite: '#f0f6fc',
-};
 
 export type RendererKind = 'webgl' | 'dom';
 
@@ -43,11 +15,6 @@ export interface XtermMount {
   search: SearchAddon;
   renderer: RendererKind;
   dispose: () => void;
-}
-
-function fontFamily(host: HTMLElement): string {
-  const value = getComputedStyle(host).getPropertyValue(FONT_VAR).trim();
-  return value.length > 0 ? value : FALLBACK_FONT;
 }
 
 /** Shells bind word motion to these, not to the plain alt-modified CSI xterm sends. */
@@ -78,13 +45,17 @@ function altArrowsAsWordMotion(term: Terminal): void {
 }
 
 export function mountXterm(host: HTMLElement): XtermMount {
+  const family = tokenValue('--font-mono');
+  const fontArrival = whenTerminalFontReady();
   const term = new Terminal({
     allowProposedApi: true,
     cursorBlink: true,
-    fontFamily: fontFamily(host),
-    fontSize: FONT_SIZE,
+    // A cell measured on a face still loading keeps the fallback's metrics: xterm's own monospace
+    // stands in until the face is here.
+    ...(fontArrival === null && family !== '' ? { fontFamily: family } : {}),
+    fontSize: TERMINAL_FONT_SIZE,
     scrollback: HEADLESS_SCROLLBACK,
-    theme: THEME,
+    theme: TERMINAL_THEME,
   });
   const fit = new FitAddon();
   const search = new SearchAddon();
@@ -109,6 +80,14 @@ export function mountXterm(host: HTMLElement): XtermMount {
     webgl = null;
   }
 
+  let disposed = false;
+  void fontArrival?.then(() => {
+    if (disposed) return;
+    // A new family re-measures the cell and gives the WebGL renderer a fresh atlas.
+    term.options.fontFamily = family;
+    fit.fit();
+  });
+
   return {
     term,
     fit,
@@ -116,6 +95,7 @@ export function mountXterm(host: HTMLElement): XtermMount {
     renderer: webgl === null ? 'dom' : 'webgl',
     // A WebGL context survives its terminal unless the addon is disposed first.
     dispose: () => {
+      disposed = true;
       webgl?.dispose();
       webgl = null;
       term.dispose();

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type JSX } from 'react';
 import { parsePanelContent } from '@augdeck/shared';
 import { DiagramZoom } from './DiagramZoom';
 import { InvalidContent } from './InvalidContent';
-import { loadMermaid, MERMAID_CONFIG, nextRenderId } from './mermaid-loader';
+import { loadMermaid, mermaidConfig, nextRenderId } from './mermaid-loader';
 import type { PanelKindProps } from './types';
 
 function message(error: unknown): string {
@@ -36,7 +36,7 @@ export function MermaidView({
     void (async () => {
       try {
         const mermaid = await loadMermaid();
-        mermaid.initialize(MERMAID_CONFIG);
+        mermaid.initialize(mermaidConfig());
         await mermaid.parse(code);
         const { svg } = await mermaid.render(nextRenderId(panelId), code);
         if (live) setRender({ svg, error: null });

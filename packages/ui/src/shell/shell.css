@@ -3,7 +3,7 @@
   grid-template-rows: auto 1fr auto;
   height: 100vh;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .augdeck-shell[data-zen='true'] .tabstrip {
@@ -17,8 +17,8 @@
   align-items: stretch;
   gap: 2px;
   padding: 4px 4px 0;
-  background: #010409;
-  border-bottom: 1px solid #21262d;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border);
   overflow-x: auto;
 }
 
@@ -27,14 +27,21 @@
   align-items: center;
   border: 1px solid transparent;
   border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  background: #0d1117;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--bg-surface);
+  color: var(--text-muted);
   max-width: 240px;
 }
 
+.tab:hover {
+  color: var(--text);
+}
+
 .tab-active {
-  background: #161b22;
-  border-color: #30363d;
+  background: var(--bg-raised);
+  border-color: var(--border-strong);
+  color: var(--text);
+  box-shadow: inset 0 2px 0 var(--accent);
 }
 
 .tab-main {
@@ -51,15 +58,16 @@
 }
 
 .tab-index {
-  color: #6e7681;
-  font-size: 11px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .tab-state {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #6e7681;
+  background: var(--text-subtle);
 }
 
 .tab-name {
@@ -72,29 +80,29 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #58a6ff;
+  background: var(--accent);
 }
 
 /* Group tab (C6 4.0.0): its sessions live in the fleet; it names the one on the terminal. */
 
 .tab-group {
-  background: #0b1622;
-  border-color: #1f3350;
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface));
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
   cursor: pointer;
 }
 
-.tab-group.tab-active {
-  background: #12233a;
-  border-color: #30363d;
+.tab-group.tab-active,
+.tab-group[data-drop-target='true'] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-raised));
+  border-color: var(--border-strong);
 }
 
 .tab-group[data-drop-target='true'] {
-  border-color: #58a6ff;
-  background: #12233a;
+  border-color: var(--accent);
 }
 
 .group-sep {
-  color: #6e7681;
+  color: var(--text-subtle);
 }
 
 .group-session {
@@ -111,17 +119,20 @@
 }
 
 .group-total {
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .group-needs {
   min-width: 14px;
   padding: 0 3px;
   border-radius: 7px;
-  background: #f85149;
-  color: #fff;
-  font-size: 10px;
+  background: var(--attention);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 14px;
   text-align: center;
 }
@@ -133,19 +144,27 @@
   border-radius: 50%;
 }
 
+/* Working and unread share the accent: a blinking ring against a still dot. */
 .group-working {
-  background: #d29922;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  animation: augdeck-blink 1.2s ease-in-out infinite;
 }
 
 .group-unread {
-  background: #58a6ff;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group-working {
+    animation: none;
+  }
 }
 
 .tab-rename {
-  background: #0d1117;
+  background: var(--bg-surface);
   color: inherit;
-  border: 1px solid #30363d;
-  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 2px 4px;
   font: inherit;
   width: 140px;
@@ -155,7 +174,7 @@
 .tab-new {
   background: none;
   border: none;
-  color: #8b949e;
+  color: var(--text-subtle);
   cursor: pointer;
   padding: 4px 8px;
   font: inherit;
@@ -163,7 +182,7 @@
 
 .tab-close:hover,
 .tab-new:hover {
-  color: #e6edf3;
+  color: var(--text);
 }
 
 /* Context menu (C6 2.2.0): fixed, above every dock, because the strip itself scrolls. Every
@@ -176,16 +195,16 @@
   flex-direction: column;
   min-width: 180px;
   padding: 4px;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  background: #161b22;
-  box-shadow: 0 8px 24px rgb(1 4 9 / 70%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
 }
 
 .context-menu-item {
   padding: 6px 10px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: none;
   color: inherit;
   font: inherit;
@@ -196,8 +215,8 @@
 
 .context-menu-item:hover,
 .context-menu-item:focus {
-  background: #1f6feb;
-  color: #fff;
+  background: var(--accent-soft);
+  color: var(--text);
   outline: none;
 }
 
@@ -218,22 +237,21 @@
   flex: 0 0 auto;
   padding: 6px 2px;
   border: 0;
-  background: #0d1117;
-  color: #6e7681;
+  background: var(--bg-app);
+  color: var(--text-subtle);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
   cursor: pointer;
 }
 
-.dock-rail:hover,
-.dock-rail:focus-visible {
-  color: #e6edf3;
-  background: #161b22;
+.dock-rail:hover {
+  color: var(--text);
+  background: var(--bg-hover);
 }
 
 .dock-rail[data-expanded='true'] {
-  color: #58a6ff;
+  color: var(--accent);
 }
 
 .dock-rail-left,
@@ -247,11 +265,11 @@
 }
 
 .dock-rail-left {
-  border-right: 1px solid #21262d;
+  border-right: 1px solid var(--border);
 }
 
 .dock-rail-right {
-  border-left: 1px solid #21262d;
+  border-left: 1px solid var(--border);
   transform: rotate(180deg);
 }
 
@@ -259,9 +277,11 @@
   min-width: 15px;
   padding: 0 3px;
   border-radius: 7px;
-  background: #1f6feb;
-  color: #fff;
-  font-size: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 15px;
 }
 
@@ -300,7 +320,7 @@
 
 .pane-empty,
 .pane-meta {
-  color: #8b949e;
+  color: var(--text-muted);
   margin: 0;
 }
 
@@ -311,16 +331,17 @@
   left: 50%;
   bottom: 48px;
   transform: translateX(-50%);
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 8px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
   padding: 8px 12px;
   max-width: 720px;
   z-index: 120;
 }
 
 .leader-chord {
-  color: #58a6ff;
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -340,14 +361,15 @@
 }
 
 .leader-hints kbd {
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0 4px;
+  font-size: var(--text-xs);
 }
 
 .leader-hints span {
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 /* Overlays */
@@ -359,15 +381,16 @@
   align-items: flex-start;
   justify-content: center;
   padding-top: 12vh;
-  background: rgba(1, 4, 9, 0.6);
+  background: var(--scrim);
   z-index: 130;
 }
 
 .palette,
 .modal {
-  background: #161b22;
-  border: 1px solid #30363d;
-  border-radius: 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
   width: min(560px, 92vw);
   padding: 10px;
 }
@@ -375,9 +398,9 @@
 .palette [cmdk-input] {
   width: 100%;
   box-sizing: border-box;
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   color: inherit;
   font: inherit;
   padding: 6px 8px;
@@ -390,8 +413,8 @@
 }
 
 .palette [cmdk-group-heading] {
-  color: #6e7681;
-  font-size: 11px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   padding: 6px 4px 2px;
 }
@@ -401,16 +424,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 5px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .palette [cmdk-item][data-selected='true'] {
-  background: #21262d;
+  background: var(--accent-soft);
 }
 
 .palette-meta {
-  color: #6e7681;
+  color: var(--text-subtle);
 }
 
 .palette-name,
@@ -427,17 +450,18 @@
 
 .palette-age {
   flex: none;
-  color: #8b949e;
+  color: var(--text-subtle);
   font-variant-numeric: tabular-nums;
 }
 
 .palette-archived {
-  color: #d29922;
+  color: var(--text-muted);
 }
 
 .history-title {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .history [cmdk-item] {
@@ -458,13 +482,14 @@
 .history-dates {
   flex: none;
   align-items: flex-end;
-  font-size: 12px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .history-restore {
   flex: none;
-  color: #6e7681;
-  font-size: 12px;
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
   visibility: hidden;
 }
 
@@ -478,8 +503,8 @@
 
 .feedback-note {
   margin: 0 0 8px;
-  color: #8b949e;
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .feedback-list {
@@ -495,11 +520,11 @@
   align-items: center;
   gap: 12px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .feedback-row:hover {
-  background: #21262d;
+  background: var(--bg-hover);
 }
 
 .feedback-main {
@@ -510,7 +535,7 @@
 }
 
 .feedback-main .palette-meta {
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .feedback-actions {
@@ -520,12 +545,12 @@
 }
 
 .feedback-actions button {
-  background: #21262d;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-sm);
   padding: 3px 8px;
   cursor: pointer;
 }
@@ -538,7 +563,7 @@
 .status-feedback {
   background: none;
   border: none;
-  color: #d29922;
+  color: var(--accent);
   font: inherit;
   padding: 0;
   text-decoration: underline;
@@ -547,7 +572,8 @@
 
 .modal h2 {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .modal label {
@@ -555,14 +581,14 @@
   flex-direction: column;
   gap: 3px;
   margin-bottom: 8px;
-  color: #8b949e;
+  color: var(--text-muted);
 }
 
 .modal input {
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  color: #e6edf3;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
   font: inherit;
   padding: 6px 8px;
 }
@@ -588,10 +614,10 @@
   max-height: 190px;
   overflow-y: auto;
   list-style: none;
-  background: #0d1117;
-  border: 1px solid #30363d;
-  border-radius: 6px;
-  box-shadow: 0 8px 20px rgb(1 4 9 / 60%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
 }
 
 .cwd-suggestions li {
@@ -599,22 +625,22 @@
   align-items: baseline;
   gap: 8px;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .cwd-suggestions li.active,
 .cwd-suggestions li:hover {
-  background: #21262d;
+  background: var(--bg-hover);
 }
 
 .cwd-name {
-  color: #e6edf3;
+  color: var(--text);
 }
 
 .cwd-path {
-  color: #6e7681;
-  font-size: 11px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
   /* The tail of a path is what tells two worktrees apart. */
   direction: rtl;
   text-align: left;
@@ -624,7 +650,7 @@
 }
 
 .modal-error {
-  color: #f85149;
+  color: var(--danger);
   margin: 0 0 8px;
 }
 
@@ -635,9 +661,9 @@
 }
 
 .modal-actions button {
-  background: #21262d;
-  border: 1px solid #30363d;
-  border-radius: 6px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   color: inherit;
   font: inherit;
   padding: 5px 12px;
@@ -648,7 +674,24 @@
   position: fixed;
   right: 8px;
   bottom: 6px;
-  color: #8b949e;
-  font-size: 11px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
   z-index: 10;
+}
+
+.status::before {
+  content: '●';
+  margin-right: 8px;
+}
+
+.status-open::before {
+  color: var(--success);
+}
+
+.status-connecting::before {
+  color: var(--text-subtle);
+}
+
+.status-closed::before {
+  color: var(--danger);
 }
