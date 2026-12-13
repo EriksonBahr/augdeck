@@ -1,36 +1,84 @@
 .augdeck-shell {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'top' 'work' 'status';
   height: 100vh;
   overflow: hidden;
   font-size: var(--text-base);
 }
 
-.augdeck-shell[data-zen='true'] .tabstrip {
+.titlebar,
+.zen-bar {
+  grid-area: top;
+}
+
+.workspace-area {
+  grid-area: work;
+}
+
+.statusbar {
+  grid-area: status;
+}
+
+.augdeck-shell[data-zen='true'] .titlebar,
+.augdeck-shell[data-zen='true'] .statusbar {
   display: none;
 }
 
-/* TabStrip */
+/* Title bar: the tab strip, and on macOS' inset chrome the window's own (C6 5.1.0) */
+
+.titlebar {
+  display: flex;
+  align-items: stretch;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border);
+}
+
+.zen-bar {
+  display: none;
+  height: 28px;
+  background: var(--bg-app);
+}
+
+/* The window controls sit over the first 78 px. A drag region swallows clicks: every control
+   inside opts out. */
+:root[data-chrome='inset'] .titlebar {
+  padding-left: 78px;
+  -webkit-app-region: drag;
+}
+
+:root[data-chrome='inset'] .zen-bar {
+  display: block;
+  -webkit-app-region: drag;
+}
+
+:root[data-chrome='inset'] .titlebar .tab,
+:root[data-chrome='inset'] .titlebar button,
+:root[data-chrome='inset'] .titlebar input {
+  -webkit-app-region: no-drag;
+}
 
 .tabstrip {
   display: flex;
-  align-items: stretch;
+  flex: 1;
+  align-items: flex-end;
   gap: 2px;
-  padding: 4px 4px 0;
-  background: var(--bg-app);
-  border-bottom: 1px solid var(--border);
+  min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .tab {
   display: flex;
+  flex: none;
   align-items: center;
-  border: 1px solid transparent;
-  border-bottom: none;
+  height: 33px;
+  max-width: 260px;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: var(--bg-surface);
   color: var(--text-muted);
-  max-width: 240px;
 }
 
 .tab:hover {
@@ -38,29 +86,25 @@
 }
 
 .tab-active {
-  background: var(--bg-raised);
-  border-color: var(--border-strong);
-  color: var(--text);
+  background: var(--bg-surface);
   box-shadow: inset 0 2px 0 var(--accent);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .tab-main {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+  padding: 0 4px 0 12px;
   background: none;
   border: none;
   color: inherit;
   font: inherit;
   cursor: pointer;
   overflow: hidden;
-}
-
-.tab-index {
-  color: var(--text-subtle);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 .tab-state {
@@ -83,22 +127,31 @@
   background: var(--accent);
 }
 
+/* Key hints: the strip's indexes, the palette's key, the status bar, the empty window. */
+.tab-index,
+.titlebar-palette kbd,
+.statusbar-hint kbd,
+.empty-window kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 /* Group tab (C6 4.0.0): its sessions live in the fleet; it names the one on the terminal. */
 
 .tab-group {
-  background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface));
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
   cursor: pointer;
 }
 
-.tab-group.tab-active,
 .tab-group[data-drop-target='true'] {
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg-raised));
-  border-color: var(--border-strong);
-}
-
-.tab-group[data-drop-target='true'] {
-  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .group-sep {
@@ -115,12 +168,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-right: 8px;
+  padding-right: 10px;
 }
 
 .group-total {
   color: var(--text-muted);
   font-size: var(--text-sm);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -170,19 +224,65 @@
   width: 140px;
 }
 
-.tab-close,
-.tab-new {
-  background: none;
+/* Shown on hover and on focus; it keeps its place so the strip does not shift. */
+.tab-close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  padding: 0;
   border: none;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--text-subtle);
-  cursor: pointer;
-  padding: 4px 8px;
   font: inherit;
+  cursor: pointer;
+  opacity: 0;
 }
 
-.tab-close:hover,
-.tab-new:hover {
+.tab:hover .tab-close,
+.tab:focus-within .tab-close {
+  opacity: 1;
+}
+
+.tab-close:hover {
+  background: var(--bg-hover);
   color: var(--text);
+}
+
+.titlebar-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  /* On the tabs' centre line: they hang from the strip's bottom edge. */
+  align-self: flex-end;
+  gap: 8px;
+  height: 28px;
+  margin-bottom: 3px;
+  min-width: 28px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.titlebar-button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.tab-new {
+  margin-left: 4px;
+}
+
+.titlebar-palette {
+  margin-left: 8px;
 }
 
 /* Context menu (C6 2.2.0): fixed, above every dock, because the strip itself scrolls. Every
@@ -224,44 +324,24 @@
 
 .workspace-area {
   display: flex;
-  flex: 1;
   min-height: 0;
   min-width: 0;
 }
 
 .dock-rail {
   display: flex;
+  flex: 0 0 28px;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  flex: 0 0 auto;
-  padding: 6px 2px;
+  width: 28px;
+  box-sizing: border-box;
+  padding: 6px 0;
   border: 0;
   background: var(--bg-app);
   color: var(--text-subtle);
   font: inherit;
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
   cursor: pointer;
-}
-
-.dock-rail:hover {
-  color: var(--text);
-  background: var(--bg-hover);
-}
-
-.dock-rail[data-expanded='true'] {
-  color: var(--accent);
-}
-
-.dock-rail-left,
-.dock-rail-right {
-  width: 26px;
-}
-
-.dock-rail-left .dock-rail-label,
-.dock-rail-right .dock-rail-label {
-  writing-mode: vertical-rl;
 }
 
 .dock-rail-left {
@@ -270,25 +350,50 @@
 
 .dock-rail-right {
   border-left: 1px solid var(--border);
-  transform: rotate(180deg);
 }
 
+.dock-rail-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-md);
+}
+
+.dock-rail:hover .dock-rail-icon {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.dock-rail[data-expanded='true'] .dock-rail-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Upright on both sides; a fraction stacks inside the rail rather than running under the dock. */
 .dock-rail-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 24px;
   min-width: 15px;
+  box-sizing: border-box;
   padding: 0 3px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: var(--accent);
   color: var(--on-accent);
   font-size: var(--text-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 15px;
+  text-align: center;
 }
 
-/* Docks collapse through the rails. Closing would REMOVE the group -- and for `central` that
-   unmounts the TerminalHost, which C6 forbids. Specificity has to beat dockview's own rule. */
-.workspace-grid .dv-groupview .dv-tabs-and-actions-container .dv-default-tab-action {
-  display: none;
+.dock-rail-badge-bar {
+  height: 1px;
+  overflow: hidden;
+  background: currentColor;
+  opacity: 0.5;
 }
 
 .workspace-grid {
@@ -304,6 +409,7 @@
 
 /* Two classes so it beats `.pane` regardless of source order: the terminal is edge-to-edge. */
 .pane.pane-central {
+  position: relative;
   padding: 0;
   gap: 0;
 }
@@ -316,6 +422,79 @@
   height: 100%;
   box-sizing: border-box;
   overflow: auto;
+}
+
+/* Empty window (C6 5.1.0): over the terminal's place; the TerminalHost stays mounted under it. */
+
+.empty-window {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg-surface);
+  text-align: center;
+  overflow: auto;
+}
+
+.empty-window-title {
+  margin: 4px 0 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.empty-window-lede {
+  max-width: 320px;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.empty-window-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-window .empty-window-new kbd {
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.empty-window-hints {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.empty-window-hints div {
+  display: contents;
+}
+
+.empty-window-hints dt {
+  justify-self: end;
+}
+
+.empty-window-hints dd {
+  margin: 0;
 }
 
 .pane-empty,
@@ -446,6 +625,19 @@
 
 .palette-name {
   flex: 1 1 auto;
+}
+
+/* A session row: the name keeps its width, the folder gives way. */
+.palette [cmdk-item] > .palette-name {
+  flex: none;
+  max-width: 60%;
+}
+
+/* Cut from the left: the tail of a path is what tells two worktrees apart. */
+.palette [cmdk-item] .palette-path {
+  flex: 1 1 auto;
+  direction: rtl;
+  text-align: left;
 }
 
 .palette-age {
@@ -670,28 +862,67 @@
   cursor: pointer;
 }
 
-.status-pill {
-  position: fixed;
-  right: 8px;
-  bottom: 6px;
+/* Status bar (C6 5.1.0): a row of the shell, under the workspace. */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  height: 28px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 10px;
+  background: var(--bg-app);
+  border-top: 1px solid var(--border);
   color: var(--text-muted);
-  font-size: var(--text-xs);
-  z-index: 10;
+  font-size: var(--text-sm);
+}
+
+.status {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status::before {
-  content: '●';
-  margin-right: 8px;
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
 }
 
 .status-open::before {
-  color: var(--success);
+  background: var(--success);
 }
 
 .status-connecting::before {
-  color: var(--text-subtle);
+  background: var(--text-subtle);
 }
 
 .status-closed::before {
+  background: var(--danger);
+}
+
+/* The error gives way before the feedback button after it does. */
+.status-error {
+  display: inline-block;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
   color: var(--danger);
+}
+
+.statusbar-hint {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-subtle);
 }

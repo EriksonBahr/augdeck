@@ -12,6 +12,7 @@ const components = {
   context: ContextPane,
 };
 
+/** Each dock draws its own header and the terminal has none (C6 5.1.0). */
 export function buildDefaultGrid(api: DockviewApi): void {
   api.addPanel({ id: 'central', component: 'central', title: 'Terminal' });
   api.addPanel({
@@ -28,6 +29,8 @@ export function buildDefaultGrid(api: DockviewApi): void {
     position: { direction: 'right' },
     initialWidth: 320,
   });
+  // A property of the live group: hiding the header neither rebuilds nor remounts it.
+  for (const group of api.groups) group.header.hidden = true;
   api.getPanel('central')?.api.setActive();
 }
 

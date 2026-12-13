@@ -12,6 +12,7 @@ import {
   signingConfigured,
   updatesSupported,
   userDataDir,
+  windowChrome,
 } from '../src/policy.js';
 
 const ORIGIN = 'http://127.0.0.1:47123';
@@ -77,6 +78,21 @@ describe('navigationVerdict', () => {
       'not a url',
     ]) {
       expect(navigationVerdict(url, ORIGIN)).toBe('deny');
+    }
+  });
+});
+
+describe('windowChrome', () => {
+  it('on macOS hides the title bar and tells the page its strip is the title bar', () => {
+    const chrome = windowChrome('darwin', ORIGIN);
+    expect(chrome.options).toEqual({ titleBarStyle: 'hiddenInset' });
+    expect(chrome.url).toBe(`${ORIGIN}/?chrome=inset`);
+    expect(navigationVerdict(chrome.url, ORIGIN)).toBe('allow');
+  });
+
+  it('keeps the system title bar and the bare origin on Windows and Linux', () => {
+    for (const platform of ['win32', 'linux'] as const) {
+      expect(windowChrome(platform, ORIGIN)).toEqual({ options: {}, url: ORIGIN });
     }
   });
 });

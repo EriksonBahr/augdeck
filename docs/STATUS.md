@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.0.0.
+- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.1.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).

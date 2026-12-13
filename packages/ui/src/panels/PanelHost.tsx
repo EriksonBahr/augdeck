@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { GIT_DIFF_PANEL_ID, type PanelPlacement } from '@augdeck/shared';
+import { DOCK_LABELS } from '../shell/layout';
 import { useShellStore } from '../shell/shellStore';
 import { actions, panelKey, useAugDeckStore } from '../state';
 import { useEscapeCloses, usePanelExpand } from './expand';
@@ -115,8 +116,11 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   if (active === undefined || activeKey === null) {
     return (
       <>
+        <div className="panel-head">
+          <span className="panel-head-title">{DOCK_LABELS[placement]}</span>
+        </div>
         {notice}
-        <p className="pane-empty" data-testid="panel-host-empty">
+        <p className="pane-empty panel-empty" data-testid="panel-host-empty">
           no panels
         </p>
       </>
@@ -133,7 +137,6 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
       role={expanded ? 'dialog' : undefined}
       aria-label={expanded ? active.title : undefined}
     >
-      {expanded ? null : notice}
       {expanded ? (
         <div className="panel-expanded-bar">
           <span className="panel-expanded-title">{active.title}</span>
@@ -149,46 +152,56 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
           </button>
         </div>
       ) : (
-        <div className="panel-tabs" role="tablist">
-          {visible.map((panel) => {
-            const key = panelKey(panel.sid, panel.panelId);
-            const badge = titleBadge(panel);
-            const current = key === activeKey;
-            return (
-              <span
-                className={current ? 'panel-tab panel-tab-active' : 'panel-tab'}
-                key={key}
-                data-panel-id={panel.panelId}
-                data-sid={panel.sid}
-                data-active={current}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={current}
-                  className="panel-tab-main"
-                  title={panel.title}
-                  onClick={() => setSelected(key)}
+        <div className="panel-head panel-tabs">
+          <div
+            className="panel-tablist"
+            role="tablist"
+            onWheel={(e) => {
+              // Its scrollbar is hidden: a plain wheel scrolls the tabs sideways.
+              const strip = e.currentTarget;
+              if (e.deltaX === 0 && strip.scrollWidth > strip.clientWidth) strip.scrollLeft += e.deltaY;
+            }}
+          >
+            {visible.map((panel) => {
+              const key = panelKey(panel.sid, panel.panelId);
+              const badge = titleBadge(panel);
+              const current = key === activeKey;
+              return (
+                <span
+                  className={current ? 'panel-tab panel-tab-active' : 'panel-tab'}
+                  key={key}
+                  data-panel-id={panel.panelId}
+                  data-sid={panel.sid}
+                  data-active={current}
                 >
-                  {panel.pin ? (
-                    <span className="panel-pin" aria-label="pinned">
-                      ⚲
-                    </span>
-                  ) : null}
-                  <span className="panel-tab-title">{panel.title}</span>
-                  {badge === null ? null : <span className="panel-tab-badge">{badge}</span>}
-                </button>
-                <button
-                  type="button"
-                  className="panel-tab-close"
-                  aria-label={`Close ${panel.title}`}
-                  onClick={() => actions.closePanel(panel.sid, panel.panelId)}
-                >
-                  ×
-                </button>
-              </span>
-            );
-          })}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={current}
+                    className="panel-tab-main"
+                    title={panel.title}
+                    onClick={() => setSelected(key)}
+                  >
+                    {panel.pin ? (
+                      <span className="panel-pin" aria-label="pinned">
+                        ⚲
+                      </span>
+                    ) : null}
+                    <span className="panel-tab-title">{panel.title}</span>
+                    {badge === null ? null : <span className="panel-tab-badge">{badge}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    className="panel-tab-close"
+                    aria-label={`Close ${panel.title}`}
+                    onClick={() => actions.closePanel(panel.sid, panel.panelId)}
+                  >
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
           <span className="panel-meta" data-testid="panel-updated">
             {relativeTime(active.updatedAt, now)}
           </span>
@@ -206,6 +219,7 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
           ) : null}
         </div>
       )}
+      {expanded ? null : notice}
       <div
         className="panel-body"
         data-testid="panel-body"

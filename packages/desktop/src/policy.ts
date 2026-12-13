@@ -24,6 +24,19 @@ export function userDataDir(env: NodeJS.ProcessEnv): string | null {
   return home !== undefined && home.length > 0 ? join(home, 'desktop') : null;
 }
 
+/**
+ * On macOS the page's tab strip is the title bar (F44, C6 5.1.0). The query string is the page's
+ * only signal: it gets no Electron API (F34).
+ */
+export function windowChrome(
+  platform: NodeJS.Platform,
+  origin: string,
+): { options: { titleBarStyle?: 'hiddenInset' }; url: string } {
+  return platform === 'darwin'
+    ? { options: { titleBarStyle: 'hiddenInset' }, url: `${origin}/?chrome=inset` }
+    : { options: {}, url: origin };
+}
+
 export function isHealthy(body: unknown): boolean {
   return typeof body === 'object' && body !== null && (body as { ok?: unknown }).ok === true;
 }

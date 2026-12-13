@@ -73,22 +73,82 @@
   }
 }
 
-/* Fleet sidebar */
+/* C4 1.2.0: background work is additive to the state glyph, never a replacement for it. */
+.tab-bg {
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* Fleet sidebar (F44): the dock draws its own header edge to edge, so the pane's padding goes. */
+
+.pane.pane-sidebar {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
 
 .fleet {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  flex: 1 1 auto;
   min-height: 0;
+}
+
+.fleet-header {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 6px 12px;
+}
+
+.fleet-title {
+  flex: none;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* Too narrow for one line, the counters wrap beside the title; none is ever cut. */
+.fleet-counts {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.fleet-sep {
+  color: var(--text-subtle);
+}
+
+.fleet-count-attention {
+  color: var(--attention);
+  font-weight: 500;
 }
 
 /* C6 2.2.0: a filtered fleet says which group it is showing and how to leave. */
 .fleet-scope {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 6px;
-  margin: 0;
-  padding: 3px 6px;
+  margin: 0 6px 6px;
+  padding: 3px 4px 3px 8px;
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface));
@@ -103,13 +163,14 @@
 
 .fleet-scope-clear {
   margin-left: auto;
-  padding: 0 5px;
+  padding: 0 6px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
   font: inherit;
   font-size: var(--text-xs);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -117,32 +178,76 @@
   color: var(--text);
 }
 
-.fleet-counts {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-  color: var(--text-muted);
+.fleet > .pane-empty {
+  padding: 4px 12px;
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
 }
 
 .fleet-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
+  overflow: auto;
+}
+
+/* Sessions belong to a repository; several on one repository is the normal case here. */
+.fleet-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px 4px;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fleet-group:first-child > .fleet-group-head {
+  padding-top: 2px;
+}
+
+.fleet-group-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleet-group-count {
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+}
+
+.fleet-group-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  list-style: none;
   margin: 0;
   padding: 0;
-  overflow: auto;
+  list-style: none;
+}
+
+.fleet-item {
+  position: relative;
+  padding: 0 6px;
 }
 
 .fleet-row {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  box-sizing: border-box;
   width: 100%;
-  padding: 5px 6px;
-  border: 1px solid transparent;
+  padding: 6px 8px;
+  border: 0;
   border-radius: var(--radius-md);
   background: none;
   color: inherit;
@@ -151,15 +256,17 @@
   cursor: pointer;
 }
 
-.fleet-row[data-state='needs_you'] {
-  background: var(--attention-soft);
-}
-
-.fleet-row:hover {
+.fleet-item:hover > .fleet-row {
   background: var(--bg-hover);
 }
 
-.fleet-row[data-active='true'] {
+.fleet-row[data-state='needs_you'],
+.fleet-item:hover > .fleet-row[data-state='needs_you'] {
+  background: var(--attention-soft);
+}
+
+.fleet-row[data-active='true'],
+.fleet-item:hover > .fleet-row[data-active='true'] {
   background: var(--accent-soft);
 }
 
@@ -169,24 +276,63 @@
 
 .fleet-row .tab-rename {
   flex: 1;
+  order: 1;
   min-width: 0;
   width: auto;
 }
 
+/* The badge's parts are flex items here: the glyph keeps a fixed slot before the name, and what
+   adds to it (background count, compacting) follows the name. */
 .fleet-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  overflow: hidden;
+  min-width: 0;
+}
+
+.fleet-head > .tab-state[data-state] {
+  flex: none;
+  order: 0;
+  width: 12px;
+  min-width: 12px;
+}
+
+.fleet-head > .tab-bg,
+.fleet-head > .tab-unread,
+.fleet-head > .tab-sublabel {
+  flex: none;
+  order: 2;
+}
+
+/* Idle has no glyph: the unread dot takes its slot. */
+.fleet-head:has(> .tab-unread) > .tab-state[data-state='idle'] {
+  display: none;
+}
+
+.fleet-row[data-state='idle'] .fleet-head > .tab-unread {
+  order: 0;
+  margin: 0 3px;
 }
 
 .fleet-name {
+  order: 1;
+  min-width: 0;
   overflow: hidden;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.fleet-row[data-state='parked'] .fleet-name,
+.fleet-row[data-state='dead'] .fleet-name {
+  color: var(--text-muted);
+}
+
 .fleet-state {
+  order: 3;
+  flex: none;
   margin-left: auto;
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -194,6 +340,8 @@
 }
 
 .fleet-ago {
+  order: 4;
+  flex: none;
   color: var(--text-subtle);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
@@ -211,31 +359,22 @@
 
 .fleet-goal,
 .fleet-activity,
+.fleet-background,
 .fleet-preview {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
+  padding-left: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fleet-preview {
-  color: var(--text-subtle);
-  font-style: italic;
+.fleet-goal {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
-/* C4 1.2.0: background work is additive to the state glyph, never a replacement for it. */
-.tab-bg {
-  min-width: 15px;
-  padding: 0 4px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 15px;
-  text-align: center;
+.fleet-activity {
+  color: var(--text-subtle);
+  font: var(--text-xs) var(--font-mono);
 }
 
 .fleet-background {
@@ -243,62 +382,66 @@
   font-size: var(--text-sm);
 }
 
-/* Sessions belong to a repository; several on one repository is the normal case here. */
-.fleet-group + .fleet-group {
-  margin-top: 10px;
+.fleet-preview {
+  color: var(--text-subtle);
+  font-size: var(--text-sm);
+  font-style: italic;
 }
 
-.fleet-group-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 2px;
-  padding: 0 4px;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  letter-spacing: 0.03em;
-}
-
-.fleet-group-count {
-  padding: 0 5px;
-  border-radius: 7px;
-  background: var(--bg-hover);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.fleet-group-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* Laid over the row's right end: no height in the flow, shown or not. Opacity, not visibility,
+   keeps the buttons in the tab order. */
 .fleet-actions {
+  position: absolute;
+  top: 3px;
+  right: 10px;
   display: flex;
-  gap: 0.25rem;
-  padding: 0 0.5rem 0.35rem;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
   opacity: 0;
   transition: opacity 120ms ease;
 }
 
-/* Reachable by keyboard even while invisible: focus-within is what makes the strip usable. */
-li:hover .fleet-actions,
-li:focus-within .fleet-actions,
-.fleet-actions:has(:focus-visible) {
+.fleet-item:hover > .fleet-actions,
+.fleet-item:has(:focus-visible) > .fleet-actions {
   opacity: 1;
+}
+
+/* The actions take the place of the state and age while they show. */
+.fleet-item:hover .fleet-head > :is(.fleet-state, .fleet-ago),
+.fleet-item:has(:focus-visible) .fleet-head > :is(.fleet-state, .fleet-ago) {
+  visibility: hidden;
 }
 
 .fleet-action {
-  background: none;
-  border: 1px solid var(--border-strong);
+  padding: 1px 6px;
+  border: 0;
   border-radius: var(--radius-sm);
-  color: inherit;
-  cursor: pointer;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
   font-size: var(--text-xs);
-  padding: 0.05rem 0.4rem;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.fleet-action:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.fleet-keephot:not([aria-pressed='true']) {
+  filter: grayscale(1);
 }
 
 .fleet-keephot[aria-pressed='true'] {
-  opacity: 1;
-  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet-actions {
+    transition: none;
+  }
 }

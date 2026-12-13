@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.0.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41 · Edited only by the orchestrator.
+Version: 5.1.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -123,7 +123,8 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 
 - Engine: Dockview. Fixed groups: `sidebar` (left), `central` (TerminalHost), `context` (right). **Session tabs are a TabStrip of their own** (not Dockview tabs) — full control of badges/states; session popout stays post-v1.
 - **Every dock has exactly two representations and never disappears**: *collapsed* = thin rail on the
-  edge (name + optional badge), *expanded* = Dockview panel. The rail itself is the control
+  edge (the dock's icon + optional badge; its name is the tooltip and the accessible name),
+  *expanded* = Dockview panel. The rail itself is the control
   that toggles between the two, and stays visible when expanded — it only disappears in zen mode. A dock
   hidden without a rail is forbidden: the operator cannot lose sight of the surface.
 - **The terminal is the default.** The initial state (`DEFAULT_UI_FLAGS`) has all three docks collapsed:
@@ -134,6 +135,15 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   on the rail — it is the concrete payoff of typing progress instead of drawing it: prose cannot be
   summarized. A finished or failed panel produces no badge.
 - Closing a Dockview panel is disabled: collapsing is via the rail or the leader (`f`/`i`).
+- **A dock draws its own header** (5.1.0). Dockview's tab row is not shown for any group; the
+  terminal has no header.
+- **Status bar** (5.1.0): one line at the bottom of the window, present except in zen: connection,
+  session count, daemon version, the last error, pending feedback reports (2.4.0) and the leader
+  key. It takes its own height and covers nothing.
+- **Empty window** (5.1.0): with no session, the terminal's place shows how to open one: the action
+  and its key, the leader key, the palette. The TerminalHost stays mounted under it.
+- **In the desktop app on macOS the tab strip is the window's title bar** (5.1.0): it drags the
+  window, its controls do not. In zen a bare bar of the title bar's height stays.
 - Persistence: on every change (debounce 1s) → `layout.save { id: "workspace", json }` (C1). `json = { dockview: <serialized>, ui: { sidebar: bool, context: bool, zen: bool } }`.
 - A layout change (a dock expanded or collapsed, zen on or off) NEVER unmounts the active tab's TerminalHost (move nodes, do not recreate — xterm survives reparenting; re-fit after the change).
 
@@ -217,6 +227,11 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 
 ## Changelog
+
+- 5.1.0 — the window's chrome (F44). A rail shows an icon, its name moves to the tooltip; docks
+  draw their own headers and Dockview's tab row goes; the status line gets a bar of its own
+  instead of floating over the corner; an empty window says how to open a session; on macOS the
+  tab strip is the title bar. No key, no action and no message changes.
 
 - 5.0.0 — **decision taskbar removed (F09).** The bottom strip, its permission, elicitation
   and stalled-tool chips, `leader d` and the "Focus decisions" action leave. With permission

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { DesktopApp, desktopBuilt, listenerOf } from '../support/desktop.js';
 import { Given, Then, When } from '../support/fixtures.js';
 import { alive, listening } from '../support/processes.js';
@@ -20,6 +20,26 @@ Then('its window shows AugDeck connected with {int} session(s)', async ({ deskto
   if (window === null) throw new Error('the desktop app has no window');
   const status = window.getByTestId('status');
   await expect(status).toContainText(`connected · ${count} ${count === 1 ? 'session' : 'sessions'}`, { timeout: 60_000 });
+});
+
+/** F44, C6 5.1.0: the page learns it from the query string; elsewhere the system's title bar stays. */
+Then("on macOS its tab strip is the window's title bar", async ({ desktops }) => {
+  const window = desktops.current.window;
+  if (window === null) throw new Error('the desktop app has no window');
+  const root = window.locator('html');
+  if (process.platform !== 'darwin') {
+    await expect(root).not.toHaveAttribute('data-chrome');
+    return;
+  }
+  await expect(root).toHaveAttribute('data-chrome', 'inset');
+  const region = (target: Locator): Promise<string> =>
+    target.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-app-region'));
+  expect(await region(window.getByTestId('titlebar'))).toBe('drag');
+  const newSession = window.getByRole('button', { name: 'new session', exact: true });
+  expect(await region(newSession)).toBe('no-drag');
+  expect(await region(window.getByRole('button', { name: 'command palette', exact: true }))).toBe('no-drag');
+  // The window's controls sit over the strip's first 78 px.
+  expect((await newSession.boundingBox())?.x ?? 0).toBeGreaterThanOrEqual(78);
 });
 
 Then('the daemon serving its window is a child of the app', async ({ desktops }) => {

@@ -109,7 +109,7 @@ function FleetRow({
   // An input cannot live inside a button: while renaming, the row is not a control.
   if (renaming) {
     return (
-      <li>
+      <li className="fleet-item">
         <div
           className="fleet-row"
           data-testid={`fleet-row-${session.sid}`}
@@ -124,7 +124,7 @@ function FleetRow({
   }
 
   return (
-    <li>
+    <li className="fleet-item">
       <button
         type="button"
         className="fleet-row"
@@ -168,7 +168,8 @@ const SLEEPING: ReadonlySet<SessionState> = new Set(['parked', 'dead']);
 
 /**
  * The controls for what the parking policy does automatically (F13). They sit outside the row
- * button because a button inside a button is not a control the keyboard can reach.
+ * button because a button inside a button is not a control the keyboard can reach; laid over the
+ * row's right end, they take no height (F44).
  */
 function FleetRowActions({ session }: { session: Session }): JSX.Element {
   const services = useShellServices();
@@ -236,6 +237,24 @@ export function FleetSidebar(): JSX.Element {
 
   return (
     <div className="fleet" data-testid="fleet">
+      <div className="fleet-header">
+        <span className="fleet-title">Fleet</span>
+        <p className="fleet-counts" data-testid="fleet-counts">
+          <span>{counts.working} working</span>
+          <span className="fleet-sep">·</span>
+          <span className={counts.needsYou > 0 ? 'fleet-count-attention' : undefined}>
+            {counts.needsYou} needs you
+          </span>
+          <span className="fleet-sep">·</span>
+          <span>{counts.unread} unread</span>
+          {counts.background === 0 ? null : (
+            <>
+              <span className="fleet-sep">·</span>
+              <span>{counts.background} in background</span>
+            </>
+          )}
+        </p>
+      </div>
       {scope === undefined ? null : (
         <p className="fleet-scope" data-testid="fleet-scope">
           <span className="fleet-scope-name">{scope.name}</span>
@@ -249,19 +268,6 @@ export function FleetSidebar(): JSX.Element {
           </button>
         </p>
       )}
-      <p className="fleet-counts" data-testid="fleet-counts">
-        <span>{counts.working} working</span>
-        <span>·</span>
-        <span>{counts.needsYou} needs you</span>
-        <span>·</span>
-        <span>{counts.unread} unread</span>
-        {counts.background === 0 ? null : (
-          <>
-            <span>·</span>
-            <span>{counts.background} in background</span>
-          </>
-        )}
-      </p>
       {groups.length === 0 ? (
         <p className="pane-empty">no sessions</p>
       ) : (

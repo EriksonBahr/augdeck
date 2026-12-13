@@ -9,6 +9,7 @@ import type {
 } from '@augdeck/shared';
 import { selectGroups } from '../state/selectors';
 import { startClient, useAugDeckStore } from '../state/store';
+import type { ConnectionStatus } from '../state/ws-client';
 import { byLastActive } from './lastActive';
 
 /** Everything the shell needs from the outside world; swapped wholesale in tests. */
@@ -21,6 +22,9 @@ export interface ShellServices {
   useFeedback: () => FeedbackItem[];
   /** The daemon's latest C1 `error`; each arrival is a new object, even when it repeats. */
   useLastError: () => ServerData['error'] | null;
+  useConnection: () => ConnectionStatus;
+  /** The daemon's version from `hello`; `null` before the first one. */
+  useServerVersion: () => string | null;
   send: <T extends ClientMessageType>(t: T, data: ClientData[T]) => void;
 }
 
@@ -50,6 +54,8 @@ export const daemonServices: ShellServices = {
   useHistory: useStoreHistory,
   useFeedback: useStoreFeedback,
   useLastError: () => useAugDeckStore((s) => s.lastError),
+  useConnection: () => useAugDeckStore((s) => s.connection),
+  useServerVersion: () => useAugDeckStore((s) => s.serverVersion),
   send: (t, data) => startClient().send(t, data),
 };
 

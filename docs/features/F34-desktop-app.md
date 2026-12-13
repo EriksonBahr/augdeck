@@ -31,6 +31,9 @@ AugDeck (Electron app)            parent process
 - Main process in TypeScript, no framework, no preload: `contextIsolation`, `sandbox`,
   `nodeIntegration: false`. The page gets no Electron API at all.
 - Single instance (`requestSingleInstanceLock`): a second launch focuses the window.
+- On macOS the window has no title bar of its own (`titleBarStyle: 'hiddenInset'`) and loads the
+  page with `?chrome=inset`; the page's tab strip is the title bar (F44, C6 5.1.0). Windows and
+  Linux keep the system's.
 - Minimal menu: the C6 shortcuts (`cmd/ctrl+T`, `W`, `1..9`, `ctrl+space`) have to reach the page;
   no menu accelerator captures them. Copy/paste/quit keep working.
 - `window.open` and navigation outside the daemon's origin: `http(s)` opens in the system browser,

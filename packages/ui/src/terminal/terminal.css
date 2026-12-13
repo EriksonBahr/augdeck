@@ -11,10 +11,16 @@
   width: 100%;
 }
 
+/* The padding belongs to the terminal's surface. xterm's viewport spans it and its stylesheet
+   paints the viewport black: without the rule below the grid sits in a black band. */
 .terminal-surface .xterm {
   height: 100%;
-  padding: 4px;
+  padding: 8px;
   box-sizing: border-box;
+}
+
+.terminal-surface .xterm .xterm-viewport {
+  background-color: var(--bg-terminal);
 }
 
 .terminal-empty {

@@ -14,6 +14,15 @@ function sessionMeta(session: Session): string {
     : session.cwd;
 }
 
+/** The name keeps its width; the folder gives way, cut from the left so its tail stays. */
+function Folder({ text }: { text: string }): JSX.Element {
+  return (
+    <span className="palette-meta palette-path">
+      <bdi>{text}</bdi>
+    </span>
+  );
+}
+
 export function Palette({
   registry,
   keys,
@@ -70,7 +79,7 @@ export function Palette({
                 }}
               >
                 <span className="palette-name">{session.name}</span>
-                <span className="palette-meta">{sessionMeta(session)}</span>
+                <Folder text={sessionMeta(session)} />
                 <span className="palette-age" data-testid={`palette-age-${session.sid}`}>
                   {activeAgo(session, now)}
                 </span>
@@ -107,7 +116,7 @@ export function Palette({
                   }}
                 >
                   <span className="palette-name">{session.name}</span>
-                  <span className="palette-meta">{session.cwd}</span>
+                  <Folder text={session.cwd} />
                   <span className="palette-age palette-archived">
                     {`archived · ${activeAgo(session, now)}`}
                   </span>

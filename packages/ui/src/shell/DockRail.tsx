@@ -1,7 +1,10 @@
 import type { JSX } from 'react';
 import { useProgressBadge } from '../panels';
+import { Icon, type IconName } from './icons';
 import { DOCK_LABELS, DOCK_SIDE, type DockGroup } from './layout';
 import { useShellStore } from './shellStore';
+
+const ICON: Record<DockGroup, IconName> = { sidebar: 'fleet', context: 'context' };
 
 /**
  * The collapsed half of every dock (C6): a dock is either an expanded panel or this rail,
@@ -21,12 +24,32 @@ export function DockRail({ dock }: { dock: DockGroup }): JSX.Element {
       data-testid={`rail-${dock}`}
       data-expanded={expanded}
       aria-expanded={expanded}
-      aria-label={`${expanded ? 'collapse' : 'expand'} ${label}`}
+      aria-label={label}
       title={label}
       onClick={() => toggle(dock)}
     >
-      <span className="dock-rail-label">{label}</span>
-      {badge === undefined ? null : <span className="dock-rail-badge">{badge}</span>}
+      <span className="dock-rail-icon">
+        <Icon name={ICON[dock]} />
+      </span>
+      {badge === undefined ? null : <RailBadge text={badge} />}
     </button>
+  );
+}
+
+/** "7/12" reads as a stacked fraction in a 28 px rail; the text stays `7/12`. */
+function RailBadge({ text }: { text: string }): JSX.Element {
+  const [done, total] = text.split('/');
+  return (
+    <span className="dock-rail-badge">
+      {total === undefined ? (
+        text
+      ) : (
+        <>
+          <span>{done}</span>
+          <span className="dock-rail-badge-bar">/</span>
+          <span>{total}</span>
+        </>
+      )}
+    </span>
   );
 }

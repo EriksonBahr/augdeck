@@ -13,7 +13,9 @@ describe('tabstrip', () => {
   it('lists sessions in creation order and marks the active one', () => {
     renderShell();
     const tabs = within(screen.getByTestId('tabstrip')).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['1sess-1', '2sess-2', '3sess-3']);
+    expect(tabs.map((t) => t.querySelector('.tab-name')?.textContent)).toEqual(['sess-1', 'sess-2', 'sess-3']);
+    // The index reads as a key hint after the name.
+    expect(tabs.map((t) => t.lastElementChild?.textContent)).toEqual(['1', '2', '3']);
     expect(screen.getByTestId('tab-s1').dataset['active']).toBe('true');
   });
 

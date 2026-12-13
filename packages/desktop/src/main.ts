@@ -15,6 +15,7 @@ import {
   menuTemplate,
   navigationVerdict,
   userDataDir,
+  windowChrome,
 } from './policy.js';
 
 const port = augdeckPort(process.env);
@@ -96,10 +97,12 @@ async function requestQuit(): Promise<void> {
 }
 
 function openWindow(): void {
+  const chrome = windowChrome(process.platform, origin);
   window = new BrowserWindow({
     width: 1440,
     height: 900,
     title: 'AugDeck',
+    ...chrome.options,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   const contents = window.webContents;
@@ -121,7 +124,7 @@ function openWindow(): void {
   window.on('closed', () => {
     window = null;
   });
-  window.loadURL(origin).catch((err: unknown) => say(`the window could not load ${origin}: ${String(err)}`));
+  window.loadURL(chrome.url).catch((err: unknown) => say(`the window could not load ${chrome.url}: ${String(err)}`));
 }
 
 async function boot(): Promise<void> {

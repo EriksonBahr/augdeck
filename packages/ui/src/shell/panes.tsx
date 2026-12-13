@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { FleetSidebar } from '../fleet';
 import { PanelHost } from '../panels';
 import { TerminalHost } from '../terminal';
+import { EmptyWindow } from './EmptyWindow';
 import { useShellServices } from './services';
 import { useShellStore } from './shellStore';
 
@@ -14,6 +15,7 @@ export function CentralPane(): JSX.Element {
   return (
     <div className="pane pane-central" data-testid="terminal-host" data-sid={session?.sid ?? ''}>
       <TerminalHost sid={session?.sid ?? null} />
+      {sessions.length === 0 ? <EmptyWindow /> : null}
     </div>
   );
 }

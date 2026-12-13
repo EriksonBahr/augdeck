@@ -13,7 +13,7 @@ export const CONTRACT_VERSIONS = {
   C3: '4.2.0',
   C4: '3.1.0',
   C5: '3.0.0',
-  C6: '5.0.0',
+  C6: '5.1.0',
 } as const;
 
 export const UNKNOWN = 'unknown';

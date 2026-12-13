@@ -7,6 +7,7 @@ import type {
   ServerData,
   Session,
 } from '@augdeck/shared';
+import type { ConnectionStatus } from '../../state/ws-client';
 import { byLastActive } from '../lastActive';
 import { byNewest, type ShellServices } from '../services';
 
@@ -56,6 +57,8 @@ export interface FakeShellServices {
   setFeedback: (feedback: FeedbackItem[]) => void;
   /** What a C1 `error` from the daemon would have delivered. */
   setLastError: (error: ServerData['error'] | null) => void;
+  setConnection: (connection: ConnectionStatus) => void;
+  setServerVersion: (version: string | null) => void;
   sentOf: <T extends ClientMessageType>(t: T) => ClientData[T][];
 }
 
@@ -69,6 +72,8 @@ export function createFakeServices(
   let history: Session[] | null = null;
   let feedback: FeedbackItem[] = [];
   let lastError: ServerData['error'] | null = null;
+  let connection: ConnectionStatus = 'open';
+  let serverVersion: string | null = null;
   const listeners = new Set<() => void>();
   const sent: SentMessage[] = [];
 
@@ -84,6 +89,8 @@ export function createFakeServices(
   const historySnapshot = (): Session[] | null => history;
   const feedbackSnapshot = (): FeedbackItem[] => feedback;
   const errorSnapshot = (): ServerData['error'] | null => lastError;
+  const connectionSnapshot = (): ConnectionStatus => connection;
+  const versionSnapshot = (): string | null => serverVersion;
 
   return {
     services: {
@@ -92,6 +99,8 @@ export function createFakeServices(
       useHistory: () => useSyncExternalStore(subscribe, historySnapshot, historySnapshot),
       useFeedback: () => useSyncExternalStore(subscribe, feedbackSnapshot, feedbackSnapshot),
       useLastError: () => useSyncExternalStore(subscribe, errorSnapshot, errorSnapshot),
+      useConnection: () => useSyncExternalStore(subscribe, connectionSnapshot, connectionSnapshot),
+      useServerVersion: () => useSyncExternalStore(subscribe, versionSnapshot, versionSnapshot),
       send: (t, data) => sent.push({ t, data } as SentMessage),
     },
     sent,
@@ -113,6 +122,14 @@ export function createFakeServices(
     },
     setLastError: (next) => {
       lastError = next;
+      notify();
+    },
+    setConnection: (next) => {
+      connection = next;
+      notify();
+    },
+    setServerVersion: (next) => {
+      serverVersion = next;
       notify();
     },
     sentOf: <T extends ClientMessageType>(t: T) =>

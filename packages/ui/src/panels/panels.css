@@ -1,49 +1,83 @@
+/* The dock draws its own header edge to edge (F44), so the pane's padding goes; the body keeps it. */
+.pane.pane-context {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
 .panel-host {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   min-width: 0;
-  gap: 4px;
 }
 
-/* Tabs */
+/* Header: the tabs scroll inside their own strip; age, zoom and Expand stay pinned on the right. */
 
-.panel-tabs {
+.panel-head {
   display: flex;
-  align-items: center;
+  flex: none;
+  align-items: stretch;
   gap: 2px;
-  flex: 0 0 auto;
-  overflow-x: auto;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 6px 0 4px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 2px;
+  container-type: inline-size;
+}
+
+.panel-head-title {
+  align-self: center;
+  padding-left: 8px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.panel-empty {
+  padding: 10px 12px;
+  font-size: var(--text-sm);
+}
+
+/* Tabs shrink to their floor, then scroll (wheel included); the fade says there is more. A mask
+   takes only alpha, so any opaque token draws it. */
+.panel-tablist {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, var(--text) calc(100% - 16px), transparent);
 }
 
 .panel-tab {
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  min-width: 56px;
+  max-width: 180px;
   color: var(--text-muted);
-  max-width: 200px;
 }
 
 .panel-tab:hover {
   color: var(--text);
 }
 
+/* The active tab keeps its title; the others give way first. */
 .panel-tab-active {
-  background: var(--bg-raised);
-  border-color: var(--border-strong);
+  flex-shrink: 0;
   color: var(--text);
-  box-shadow: inset 0 2px 0 var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .panel-tab-main {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px 0 8px;
   background: none;
   border: none;
   color: inherit;
@@ -52,15 +86,27 @@
   overflow: hidden;
 }
 
+.panel-tab-active .panel-tab-main {
+  font-weight: 500;
+}
+
 .panel-tab-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.panel-tab-badge,
+.panel-pin,
+.panel-tab-close {
+  flex: none;
+}
+
 .panel-tab-badge {
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-size: var(--text-xs);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -69,25 +115,50 @@
 }
 
 .panel-tab-close {
+  height: 100%;
+  padding: 0 6px 0 4px;
   background: none;
   border: none;
   color: var(--text-subtle);
   font: inherit;
   cursor: pointer;
-  padding: 3px 5px;
 }
 
 .panel-tab-close:hover {
   color: var(--text);
 }
 
+/* Width, not visibility: a hidden close stays in the tab order and shows when it takes focus. */
+.panel-tab:not(.panel-tab-active, :hover, :focus-within) .panel-tab-close {
+  width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel-tab:not(.panel-tab-active, :hover, :focus-within) .panel-tab-main {
+  padding-right: 8px;
+}
+
 .panel-meta {
-  margin-left: auto;
-  padding-left: 8px;
+  flex: none;
+  align-self: center;
+  padding: 0 4px 0 8px;
   color: var(--text-subtle);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.panel-head > .panel-zoom,
+.panel-head > .panel-expand {
+  align-self: center;
+}
+
+/* Narrow dock: the age gives way so the tabs keep some room beside zoom and Expand. */
+@container (max-width: 300px) {
+  .panel-meta {
+    display: none;
+  }
 }
 
 /* Expanded (C6 4.1.0, F38): the host itself goes fixed, so nothing below it is moved or
@@ -98,8 +169,13 @@
   inset: 0;
   height: auto;
   z-index: 100;
+  gap: 4px;
   padding: 0 12px 12px;
   background: var(--bg-surface);
+}
+
+.panel-host-expanded > .panel-body {
+  margin: 0;
 }
 
 .panel-expand,
@@ -183,7 +259,7 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin: 0;
+  margin: 8px 8px 0;
   padding: 4px 6px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -212,10 +288,12 @@
 
 /* Body */
 
+/* The margin stays 8 px whatever the panel zoom scales the body by. */
 .panel-body {
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
+  margin: calc(8px / var(--panel-zoom, 1));
   overflow: auto;
 }
 

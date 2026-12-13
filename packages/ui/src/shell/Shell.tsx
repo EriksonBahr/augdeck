@@ -16,8 +16,10 @@ import { DockApiProvider } from './dock-context';
 import { FeedbackDialog } from './FeedbackDialog';
 import { HistoryDialog } from './HistoryDialog';
 import { useGroupActions } from './groupActions';
+import { ShellKeysProvider, type ShellKeys } from './keys-context';
 import { LeaderOverlay } from './LeaderOverlay';
 import { Palette } from './Palette';
+import { StatusBar } from './StatusBar';
 import { TabStrip } from './TabStrip';
 import { WorkspaceGrid } from './WorkspaceGrid';
 import { useKeybindings } from './useKeybindings';
@@ -49,14 +51,19 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
   const actions = useActions(registry);
   const { open: leaderOpen } = useLeader({ registry, keys });
   const hints = useMemo(() => leaderHints(keys, actions), [keys, actions]);
+  const shellKeys = useMemo<ShellKeys>(() => ({ keys, run: (id) => registry.run(id) }), [keys, registry]);
   const dialog = useShellStore((s) => s.dialog);
   const zen = useShellStore((s) => s.ui.zen);
 
   return (
     <DockApiProvider value={dockApi}>
+    <ShellKeysProvider value={shellKeys}>
     <div className="augdeck-shell" data-testid="shell" data-zen={zen}>
       <TabStrip controller={controller} />
+      {/* Drawn only under the inset chrome: it drags the window and keeps the terminal off its controls. */}
+      {zen ? <div className="zen-bar" aria-hidden="true" /> : null}
       <WorkspaceGrid onApiReady={setDockApi} />
+      <StatusBar />
       {leaderOpen ? <LeaderOverlay leader={keys.leader} hints={hints} /> : null}
       {dialog === 'palette' ? (
         <Palette registry={registry} keys={keys} controller={controller} />
@@ -69,6 +76,7 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
       <ConfirmRemoveGroupDialog controller={controller} />
       <StripContextMenu controller={controller} />
     </div>
+    </ShellKeysProvider>
     </DockApiProvider>
   );
 }

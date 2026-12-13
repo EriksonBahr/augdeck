@@ -1,11 +1,14 @@
 import { useState, type JSX } from 'react';
 import { lastActiveAt, type Group, type Session } from '@augdeck/shared';
+import { ACTION_IDS } from '../keys/actions';
+import { chordFor } from '../keys/bindings';
+import { Icon } from './icons';
+import { useShellKeys } from './keys-context';
 import type { ShellController } from './useShellController';
 import { activeAgo, formatAgo } from './lastActive';
 import { RenameInput } from './RenameInput';
 import { TabBadge } from './tab-badge';
 import type { GroupStats } from './tabRows';
-import { openNewSession } from './useShellActions';
 import { useShellStore } from './shellStore';
 
 /** Own mime type: a tab dragged onto anything else must not paste its sid as text. */
@@ -88,9 +91,9 @@ function Tab({
         onMouseEnter={hover}
         onFocus={hover}
       >
-        <span className="tab-index">{index + 1}</span>
         <TabBadge session={session} />
         {renaming ? null : <span className="tab-name">{session.name}</span>}
+        <kbd className="tab-index">{index + 1}</kbd>
       </button>
       {renaming ? (
         <RenameInput
@@ -105,7 +108,7 @@ function Tab({
         aria-label={`close ${session.name}`}
         onClick={() => controller.requestClose(session.sid)}
       >
-        ×
+        <span aria-hidden="true">×</span>
       </button>
     </div>
   );
@@ -178,7 +181,6 @@ function GroupTab({
         onMouseEnter={hover}
         onFocus={hover}
       >
-        <span className="tab-index">{index + 1}</span>
         {renamingGroup ? null : <span className="tab-name">{group.name}</span>}
         {current === undefined || renamingGroup ? null : (
           <>
@@ -214,52 +216,70 @@ function GroupTab({
         ) : null}
         {stats.working ? <span className="group-working" aria-label="working" /> : null}
         {stats.unread ? <span className="group-unread" aria-label="unread" /> : null}
+        <kbd className="tab-index">{index + 1}</kbd>
       </span>
     </div>
   );
 }
 
+/** The top bar: tabs, new session, and the palette at the right end. On macOS' inset chrome it is the title bar. */
 export function TabStrip({ controller }: { controller: ShellController }): JSX.Element {
+  const { keys, run } = useShellKeys();
+  const palette = chordFor(keys, ACTION_IDS.paletteOpen);
+
   return (
-    <div
-      className="tabstrip"
-      role="tablist"
-      data-testid="tabstrip"
-      // Loose area and the `+` alike (C6): the only place an empty group can be born.
-      onContextMenu={(e) => {
-        e.preventDefault();
-        useShellStore.getState().openMenu({ target: { kind: 'strip' }, x: e.clientX, y: e.clientY });
-      }}
-    >
-      {controller.rows.map((row, index) =>
-        row.kind === 'group' ? (
-          <GroupTab
-            key={row.group.gid}
-            group={row.group}
-            members={row.members}
-            stats={row.stats}
-            current={row.current}
-            index={index}
-            controller={controller}
-          />
-        ) : (
-          <Tab
-            key={row.session.sid}
-            session={row.session}
-            index={index}
-            active={row.session.sid === controller.activeSid}
-            controller={controller}
-          />
-        ),
-      )}
+    <header className="titlebar" data-testid="titlebar">
+      <div
+        className="tabstrip"
+        role="tablist"
+        data-testid="tabstrip"
+        // Loose area and the `+` alike (C6): the only place an empty group can be born.
+        onContextMenu={(e) => {
+          e.preventDefault();
+          useShellStore.getState().openMenu({ target: { kind: 'strip' }, x: e.clientX, y: e.clientY });
+        }}
+      >
+        {controller.rows.map((row, index) =>
+          row.kind === 'group' ? (
+            <GroupTab
+              key={row.group.gid}
+              group={row.group}
+              members={row.members}
+              stats={row.stats}
+              current={row.current}
+              index={index}
+              controller={controller}
+            />
+          ) : (
+            <Tab
+              key={row.session.sid}
+              session={row.session}
+              index={index}
+              active={row.session.sid === controller.activeSid}
+              controller={controller}
+            />
+          ),
+        )}
+        <button
+          type="button"
+          className="titlebar-button tab-new"
+          aria-label="new session"
+          title="New session"
+          onClick={() => run(ACTION_IDS.sessionNew)}
+        >
+          <Icon name="plus" />
+        </button>
+      </div>
       <button
         type="button"
-        className="tab-new"
-        aria-label="new session"
-        onClick={() => openNewSession()}
+        className="titlebar-button titlebar-palette"
+        aria-label="command palette"
+        title="Command palette"
+        onClick={() => run(ACTION_IDS.paletteOpen)}
       >
-        +
+        <Icon name="search" />
+        {palette === undefined ? null : <kbd>{palette}</kbd>}
       </button>
-    </div>
+    </header>
   );
 }
