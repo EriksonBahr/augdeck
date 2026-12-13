@@ -1,7 +1,7 @@
 @state @hooks @fleet
-Feature: The fleet and the taskbar say which sessions need me
-  F06, F07, F09, C2, C4. Claude Code's hooks drive each session's state; the tab, the fleet row
-  and the taskbar show it, and a permission prompt becomes a decision the operator can follow.
+Feature: The tab and the fleet say which sessions need me
+  F06, F07, C2, C4. Claude Code's hooks drive each session's state; the tab and the fleet row
+  show it, and a permission prompt marks the session until the operator answers it.
 
   @smoke
   Scenario: A turn shows as working on the tab and in the fleet, then idle
@@ -27,20 +27,19 @@ Feature: The fleet and the taskbar say which sessions need me
     When I switch to "alpha"
     Then "alpha" is not marked unread
 
-  Scenario: A permission prompt becomes a decision I follow and answer
+  Scenario: A permission prompt marks the session as needing me until I answer
     Given AugDeck asks before the agent uses a tool
     And AugDeck is running
     And a session "alpha" is ready in "alpha"
     And a session "beta" is ready in "beta"
     When I ask "alpha" to run "touch approved.txt" in its shell
     And I switch to "beta"
-    Then "alpha" needs me with a decision in the taskbar
-    And the taskbar holds 1 decision
+    Then the tab of "alpha" shows it as "needs you"
     And the fleet lists "alpha" as "needs you"
     And the fleet counts 0 working, 1 needing me and 0 unread
     And the folder "alpha" does not hold the file "approved.txt"
-    When I follow the decision of "alpha"
+    When I switch to "alpha"
     And I allow it in the terminal
     Then "alpha" finishes its turn
     And the folder "alpha" holds the file "approved.txt"
-    And the taskbar holds 0 decisions
+    And the fleet counts 0 working, 0 needing me and 0 unread

@@ -12,12 +12,21 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.1 · C2 2.0.0 · C3 4.2.0 · C4 3.0.1 · C5 3.0.0 · C6 4.3.0.
+- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.0.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
 - macOS app menu: **Open at Login**, off by default.
 - Licence: MIT.
+
+**Removed after `v0.8.0`**
+
+| Removed | Why | State |
+|---|---|---|
+| decision taskbar (F09): bottom strip, permission, elicitation and stalled-tool chips, `leader d` | almost never shown with permission prompts skipped by default; a chip could only jump to the session; a better way to show who needs the operator is to be designed | committed, unreleased |
+
+- Still showing `needs_you`: the tab's ●, the fleet row and counter, the group tab count, the OS notification and the title counter.
+- Nothing shows a tool running for more than 10 minutes any more; `activity.toolStartedAt` is still written (C4).
 
 **Pre-publication cut** — each contract has one changelog entry with that title.
 
@@ -33,7 +42,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 80 files, 1080 passed, 1 skipped.
+- Suite: 78 files, 1058 passed, 1 skipped.
 
 **End to end**
 
@@ -107,7 +116,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F08 | `augdeck` MCP server | 1 | **validated · merged** | — |
 | F05 | TerminalHost (xterm.js) | 1b | **validated · merged** | M1 ✅ |
 | F07 | state machine + fleet sidebar | 2 | **validated · merged** | M2 |
-| F09 | decision taskbar | 2 | **validated · merged** | M2 |
+| F09 | decision taskbar | 2 | **removed** (C6 5.0.0) | — |
 | F10 | native panels | 2 | **validated · merged** | M2 |
 | F15 | skill (draft) | 2 | **merged**; trigger open (see below) | M2 |
 | F12 | persistence + resume | 3 | **validated · merged** | M3 |

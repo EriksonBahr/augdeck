@@ -31,7 +31,6 @@ describe('default keybindings', () => {
       r: 'session.rename',
       f: 'toggle.sidebar',
       i: 'toggle.context',
-      d: 'focus.decisions',
       k: 'palette.open',
       z: 'toggle.zen',
       s: 'terminal.search',

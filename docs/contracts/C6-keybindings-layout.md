@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 4.3.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41 · Edited only by the orchestrator.
+Version: 5.0.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -20,7 +20,6 @@ Version: 4.3.0 · Consumers: F04, F05, F09, F29, F30, F33, F35, F36, F37, F38, F
 | `r` | rename tab |
 | `f` | toggle sidebar (fleet) |
 | `i` | toggle contextual panel |
-| `d` | focus the decision taskbar (← → navigate chips, `1..6` picks an option, `enter` = default/primary, `x` dismisses, `esc` exits) |
 | `k` | command palette (cmdk: fuzzy over sessions + actions; also `cmd+k` directly) |
 | `z` | zen mode (terminal only; repeat to go back) |
 | `s` | search the active terminal's scrollback |
@@ -115,8 +114,8 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   actions down.
 - "History…" (palette, no key of its own) opens the list of archived ones: name, cwd, group, last
   activity and archive date, searchable, most recent first. `enter` restores and focuses.
-- The same "last activity" formatting appears in the tooltip of the tab and of the group tab, in the
-  fleet row and in the taskbar chip. The tooltip is written on hover, not on render.
+- The same "last activity" formatting appears in the tooltip of the tab and of the group tab and in the
+  fleet row. The tooltip is written on hover, not on render.
 - Restoring is not optimistic: the tab appears on the daemon's `session.upsert`, and focus goes to it
   when it arrives.
 
@@ -211,14 +210,19 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 ## Feedback reports (F35, 2.4.0)
 
 - While at least one report is pending, the status line shows `N report(s) to file` as a button.
-  With none it shows nothing: this is not a decision the session is waiting on, so it does not
-  belong in the taskbar.
+  With none it shows nothing.
 - "Feedback reports…" (palette, no key of its own) and that button open the list: kind, summary,
   age, newest first. Per report: **Review on GitHub** opens the prefilled issue in the system
   browser, **Search existing** opens the issue search for its id, **Dismiss** drops it.
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 
 ## Changelog
+
+- 5.0.0 — **decision taskbar removed (F09).** The bottom strip, its permission, elicitation
+  and stalled-tool chips, `leader d` and the "Focus decisions" action leave. With permission
+  prompts skipped by default the strip was almost never shown, and a chip could only jump to
+  the session. `d` is free; a key that `keybindings.json` gives to `focus.decisions` does nothing.
+  `needs_you` stays on the tab, the fleet and the notification (C4).
 
 - 4.3.0 — zoom for every panel (F41): the header's `−`, percentage and `+`.
 

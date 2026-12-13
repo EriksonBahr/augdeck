@@ -47,7 +47,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | daemon | `steps/daemon.ts` | AugDeck is running · asks before the agent uses a tool · parks sessions left idle for N minutes · restarts · stops · starts again · crashes and is started again · the page shows AugDeck connected with N sessions |
 | guard | `steps/daemon.ts` | a page from "<origin>" is refused · a request naming the host "<host>" is refused · a bus connection from … is refused |
 | sessions | `steps/session.ts` | a project folder · I open a session "x" in "folder" [inside the group "g"] · a session "x" is ready in "folder" · I ask "x" to set its goal to · I tell "x" the secret word · I ask "x" to run "cmd" in its shell · "x" finishes its turn · I switch to "x" [from the fleet] / close / rename · N Claude Code processes run under AugDeck |
-| fleet, decisions, parking | `steps/fleet.ts` | the fleet lists "x" as "<state>" · the fleet counts … · "x" needs me with a decision in the taskbar · I follow the decision · I allow it in the terminal · I park / resume "x" from the fleet · I keep "x" hot · I rename "x" to "y" from its fleet row menu |
+| fleet, permission, parking | `steps/fleet.ts` | the fleet lists "x" as "<state>" · the fleet counts … · I allow it in the terminal · I park / resume "x" from the fleet · I keep "x" hot · I rename "x" to "y" from its fleet row menu |
 | panels | `steps/panel.ts` | task list · progress · generic panel · cage probe · live "<view>" panel with state · I click "B" in the panel · AugDeck hears the action · the click reached "x" and it took a turn · I ask "x" to draw the wide diagram · the diagram is fitted / still fitted / drawn larger than fitted · I scroll over / zoom into (ctrl and the wheel) / drag / double-click the diagram · the view has moved along the diagram · I remember how large "text" is drawn in the panel "x" · I zoom the panel "x" in to N% · I set the panel "x" back to 100% from its percentage · "text" is drawn at N% in the panel "x" · the header of the panel "x" is drawn as before |
 | layout | `steps/layout.ts` | I open / close the "fleet" / "context dock" · I toggle … with the leader key · zen mode on / off · I remember the terminal · the terminal is the same one |
 | diff, expand | `steps/diff.ts` | a git project folder "f" with a commit · I change / add the file "p" in "f" · I start a branch "b" / commit everything in "f" · I ask for the diff with the leader key / from the palette with "<action>" · I ask "x" to show the diff "id" titled "t" changing "p" · the diff lists "p" as "<status>" / does not list "p" · the diff summary reads · I open "p" in the diff · the diff shows "text" · I mark "p" as viewed · the diff reads "N of M viewed" · I refresh the diff · I pick the "<scope>" scope / the diff scope is · the diff has no scope or refresh · puts the files beside the chosen one · the dock says there is no diff because "…" · I expand the panel "x" [with the leader key] · I close the expanded panel with esc / Close · I press esc inside the panel "x" · the panel "x" is expanded / back in the dock · the expanded panel "x" shows "text" · I ask "x" to review the change "id" titled "t" with the findings "a" and "b" · I tell "x" to answer my review with its capital words as its goal · I show the panel "x" · the diff shows the comment "c" from Claude under its line · I dismiss the comment "c" · I comment "c" on line N of "p" · my comment "c" on "p" is / the comment "c" is "<state>" · the review bar reads · I send the review · Send says "…" · "x" took the review as one turn |
@@ -70,7 +70,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@terminal` | area | the live terminal: PTY stream, typing, replay |
 | `@state` | area | C4 states as the operator sees them |
 | `@hooks` | area | plugin hooks reaching the daemon |
-| `@fleet` | area | fleet sidebar, counters, decision taskbar |
+| `@fleet` | area | fleet sidebar, counters |
 | `@panels` | area | typed panels: tasklist, progress, other, diagram zoom, panel zoom |
 | `@panels-html` | area | `html` panels in the sandbox |
 | `@panels-app` | area | live `app` panels |
@@ -108,7 +108,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
 | `packages/ui/src/panels/kinds/html/**` | `@panels-html @panels-app` |
 | `packages/ui/src/shell/**`, C6 | `@sessions @layout @groups @history @fleet @expand @diff` |
-| `packages/ui/src/fleet/**`, `packages/ui/src/taskbar/**` | `@fleet @state` |
+| `packages/ui/src/fleet/**` | `@fleet @state` |
 | `packages/daemon/src/{db,persist,conversations}/**`, C5 | `@persistence @history @groups` |
 | `packages/daemon/src/{home,identity}.ts` | `@persistence @desktop` |
 | `packages/daemon/src/platform/**` | `@sessions @parking @persistence @desktop @diff` |

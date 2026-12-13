@@ -1,6 +1,6 @@
 # C4 — Session state machine
 
-Version: 3.0.1 · Consumers: F02, F03, F07, F09, F12, F13, F14, F29, F33 · Edited only by the orchestrator.
+Version: 3.1.0 · Consumers: F02, F03, F07, F12, F13, F14, F29, F33 · Edited only by the orchestrator.
 
 ## Shape (single source: `@augdeck/shared/types.ts`)
 
@@ -51,7 +51,7 @@ Group = { gid: string,          // nanoid, stable identity forever
 | (spawn) → `starting` | daemon creates PTY |
 | `starting` → `idle` | `SessionStart` |
 | `idle`/`needs_you` → `working` | `UserPromptSubmit` |
-| `working` → `working` (watchdog) | `PreToolUse` writes `activity.toolStartedAt`; `PostToolUse`/`PostToolUseFailure` erase it. Present for >10min = stuck tool, and the taskbar shows the chip. Does **not** change `state`: the session is working, just too much |
+| `working` → `working` (watchdog) | `PreToolUse` writes `activity.toolStartedAt`; `PostToolUse`/`PostToolUseFailure` erase it. Does **not** change `state`. No surface reads it since 3.1.0 |
 | `working` → `needs_you` | `PermissionRequest` · `Elicitation` · `Notification`(idle/permission matcher). The idle notification counts only from `working`; in any other state it changes nothing: not `state`, not `needsYou`, not `lastEventAt` |
 | `needs_you` → `working` | source resolved AND turn still active (`PostToolUse` after permission, `ElicitationResult`) |
 | `working` → `idle` | `Stop` / `StopFailure` (if the tab is unfocused → `flags.unread = true`) |
@@ -92,16 +92,16 @@ parked or resumed does not vanish from under the cursor).
 - Restoring = erase `archivedAt` and write `restoredAt`. The state stays `parked`/`dead`, the resume
   stays lazy, and `lastActiveAt` is not touched — restoring is not work. `restoredAt` gives the session
   a fresh `afterDays`; left unused, it goes back to the history after it.
-- An archived session does not appear in the tab strip, taskbar, fleet, group statistics, notification or
+- An archived session does not appear in the tab strip, fleet, group statistics, notification or
   badge: the viewer only sees it via `session.history` (C1 2.5.0). A group is still just a folder — the
   archived member keeps its `gid`, and a `group.remove` loosens it like any other.
 
-## Visual mapping (tab strip / fleet sidebar — F07/F09/F14 follow it to the letter)
+## Visual mapping (tab strip / fleet sidebar — F07/F14 follow it to the letter)
 
 | Condition | Tab icon |
 |---|---|
 | `working` | animated ⋯ |
-| `needs_you` | pulsing ● (alert color) + chip on the taskbar |
+| `needs_you` | pulsing ● (alert color) |
 | `idle` + `unread` | discreet dot (unread style) |
 | `idle` read | nothing |
 | `parked` | ⏸ |
@@ -116,6 +116,10 @@ parked or resumed does not vanish from under the cursor).
 3. Message preview (`MessageDisplay`) is best-effort: its absence cannot break anything.
 
 ## Changelog
+
+- 3.1.0 — The decision taskbar leaves (F09, C6 5.0.0): `needs_you` no longer maps to a chip,
+  and the stalled-tool chip goes with it. States, transitions and the shape do not change;
+  `activity.toolStartedAt` is still written and nothing reads it.
 
 - 3.0.1 — A conversation that never took a turn has no transcript: `parked`/`dead` → `starting`
   starts it fresh in its folder instead of `--resume`.

@@ -154,17 +154,6 @@ describe('shell keybindings', () => {
     expect(useShellStore.getState().ui).toEqual({ sidebar: true, context: true, zen: false });
     expect(screen.getByTestId('terminal-host')).toBe(host);
   });
-
-  it('sends the focus to the decisions taskbar on leader+d', () => {
-    renderShell();
-    leader('d');
-    expect(document.activeElement).toBe(screen.getByTestId('taskbar'));
-  });
-
-  it('keeps the taskbar collapsed while it has no chips', () => {
-    renderShell();
-    expect(screen.getByTestId('taskbar').dataset['empty']).toBe('true');
-  });
 });
 
 describe('command palette', () => {

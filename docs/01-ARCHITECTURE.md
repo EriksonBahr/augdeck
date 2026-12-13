@@ -15,7 +15,6 @@
 │ └────────────────┘  └──────────────────────┘  └────────────────────────┘ │
 │ ┌─bottom panel: git changes │ activity │ resources─────────────────────┐ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
-│ decision taskbar: (api) "Move to pnpm?" [Yes] [No] [View diff]           │
 └───────────────────────────────▲──────────────────────────────────────────┘
                                 │ 1 WebSocket (JSON + binary PTY frames)
 ┌───────────────────────────────┴──────────────────────────────────────────┐
@@ -30,17 +29,15 @@
 - **UI** (`packages/ui`): React + Dockview + xterm.js. Session tabs are internal (1 window = the whole augdeck); a hidden terminal does not render.
 - **Claude Code plugin** (`plugin/`): packages hooks (telemetry→daemon), skill (teaches when to use UI) and `.mcp.json` (connects the session to the `augdeck` server). Installing the plugin = instrumented session.
 
-## The three information channels
+## The two information channels
 
 1. **Ambient** (hooks → daemon, zero prompt cost): per-session states, activity feed, git, resources. The operator absorbs the fleet without the model cooperating.
 2. **Declarative** (Claude → MCP tools): panels (markdown/mermaid/diff/tasklist), status/goal.
-3. **Decisional** (Claude asks, human clicks): `ui_ask` → chip on the taskbar → answer comes back as tool result.
 
 ## Key flows (summary)
 
 - **Terminal attach**: UI focuses tab → `attach` → daemon returns a serialized snapshot (xterm headless) → UI hydrates and receives the live binary stream.
 - **Session state**: hook arrives at `/hooks/:event` → reducer (contract C4) → `session.upsert` broadcast → badge/tab/sidebar.
-- **Question with buttons**: tool `ui_ask` blocks in the daemon → chip on the taskbar → click resolves the Promise → tool result with the choice. Long waits become automatic background in the harness (verified fact below).
 - **Persistence**: SQLite write-through + scrollback snapshot; after restart, the tab reattaches the conversation with `claude --resume <id>`.
 
 ## Locked decisions (do not re-litigate; rationale in 1 line)
@@ -52,7 +49,7 @@
 | 3 | Docking: Dockview | JSON layout serialization, popout, programmatic API |
 | 4 | Terminal: `@xterm/xterm` + addons (webgl/fit/serialize/search/web-links) | VS Code standard |
 | 5 | Daemon separate from the UI, 1 multiplexed WS | tmux-like attach/detach, multi-viewer, future remote |
-| 6 | Internal session tabs; popout is a deliberate exception | cross-session surfaces (fleet/taskbar) are the product |
+| 6 | Internal session tabs; popout is a deliberate exception | the cross-session surface (the fleet) is the product |
 | 7 | Leader key `ctrl+space` for all shortcuts | does not collide with the browser; own namespace |
 | 8 | Panels in 2 levels: native React kinds + sandboxed iframe only for arbitrary HTML | the iframe is a trust boundary, not a render engine |
 | 9 | AugDeck's MCP: 1 shared HTTP server, session by header | stdio would multiply 1 process per session |

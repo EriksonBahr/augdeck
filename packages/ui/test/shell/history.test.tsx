@@ -19,7 +19,6 @@ import { formatAgo } from '../../src/shell/lastActive';
 import { ShellServicesProvider } from '../../src/shell/services';
 import { useShellStore } from '../../src/shell/shellStore';
 import { useAugDeckStore } from '../../src/state/store';
-import { buildChips } from '../../src/taskbar/model';
 
 /** Only `Date` is faked: cmdk and React keep their real timers, the labels read this clock. */
 const NOW = 1_760_000_000_000;
@@ -289,9 +288,9 @@ describe('F33 tab strip', () => {
   });
 });
 
-/* ------------------------------ fleet and taskbar ------------------------------ */
+/* ------------------------------ fleet ------------------------------ */
 
-describe('F33 fleet and taskbar use the same label', () => {
+describe('F33 fleet uses the same label', () => {
   it('shows last activity on every fleet row', () => {
     useShellStore.setState({ activeSid: null, mru: [], scopeGid: null });
     const fake = createFakeServices(live());
@@ -302,17 +301,6 @@ describe('F33 fleet and taskbar use the same label', () => {
     );
     expect(screen.getByTestId('fleet-ago-s1').textContent).toBe('3h');
     expect(screen.getByTestId('fleet-ago-s3').textContent).toBe('12d');
-  });
-
-  it('carries it on each taskbar chip', () => {
-    const blocked = makeSession({
-      sid: 's5',
-      state: 'needs_you',
-      needsYou: ['permission'],
-      lastActiveAt: NOW - 2 * MIN,
-    });
-    const [chip] = buildChips(new Map([[blocked.sid, blocked]]), NOW);
-    expect(chip?.active).toBe('2m');
   });
 });
 

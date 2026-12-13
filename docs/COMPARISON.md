@@ -47,8 +47,7 @@ panel API the agent calls mid-session.
 
 **Fleet state from hooks, at zero token cost.** A Claude Code plugin reports hook events to the local daemon, which
 keeps a state per session: working, needs you, idle, unread, parked. The sidebar shows each session's goal line, its
-current tool with a live clock, and a preview of the last message, sorted by urgency. A taskbar mirrors the permission
-and input prompts the TUI is showing, and flags a tool call that has run unusually long. None of this needs the
+current tool with a live clock, and a preview of the last message, sorted by urgency. None of this needs the
 model's cooperation.
 
 **Built for many sessions kept for days.** Idle sessions can be parked: the `claude` process is stopped to free memory,
@@ -68,8 +67,7 @@ login. Anthropic does not let third-party apps offer claude.ai login for the Age
 tab strip and the fleet can be scoped to a group. Notifications are OS notifications with an optional sound and a
 counter in the window title.
 
-**Not there yet:** git worktree isolation per session; answering permission prompts from the taskbar (it mirrors them
-today); any remote or mobile access (the daemon refuses non-loopback origins); support for agents other than Claude
+**Not there yet:** git worktree isolation per session; answering permission prompts outside the terminal; any remote or mobile access (the daemon refuses non-loopback origins); support for agents other than Claude
 Code; signed and notarized installers and end-to-end auto-update; validation on Windows and Linux.
 Sessions currently start with Claude Code's permission prompts bypassed by default (configurable). That default is
 under review.

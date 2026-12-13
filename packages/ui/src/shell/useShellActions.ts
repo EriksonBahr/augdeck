@@ -74,7 +74,6 @@ export function useShellActions(registry: ActionRegistry, controller: ShellContr
       { id: ACTION_IDS.toggleSidebar, title: 'Toggle fleet sidebar', run: () => c().toggleGroup('sidebar') },
       { id: ACTION_IDS.toggleContext, title: 'Toggle context panel', run: () => c().toggleGroup('context') },
       { id: ACTION_IDS.toggleZen, title: 'Zen mode', run: () => c().toggleZen() },
-      { id: ACTION_IDS.focusDecisions, title: 'Focus decisions', run: () => c().focusTaskbar() },
       {
         id: ACTION_IDS.paletteOpen,
         title: 'Command palette',

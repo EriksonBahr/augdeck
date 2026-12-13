@@ -393,14 +393,6 @@ export class App {
     return this.page.getByTestId('fleet-counts');
   }
 
-  async chip(name: string): Promise<Locator> {
-    return this.page.getByTestId(`chip-mirror:${await this.sidOf(name)}`);
-  }
-
-  taskbarChips(): Locator {
-    return this.page.getByTestId('taskbar').locator('[data-testid^="chip-"]');
-  }
-
   /* -------------------------------- panels ----------------------------- */
 
   panelHost(): Locator {

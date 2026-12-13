@@ -18,7 +18,7 @@ When the window is not in focus, the operator still knows who needs them — wit
 ## Acceptance
 
 1. Minimized window + `ui_ask` → OS notification; click focuses the window and the right tab.
-2. Focused window → NO OS notification (only badge/taskbar).
+2. Focused window → NO OS notification (only the badge).
 3. Favicon shows the counter with 2 pending and clears on resolving; the title follows.
 4. Burst of 5 needs_you from the same session in 3s → 1 grouped notification.
-5. Permission denied by the user → the app stays 100% functional (badges/taskbar), without asking again on every event.
+5. Permission denied by the user → the app stays 100% functional (badges), without asking again on every event.

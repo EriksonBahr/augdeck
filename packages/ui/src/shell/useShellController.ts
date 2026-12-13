@@ -66,7 +66,6 @@ export interface ShellController {
   recreate: (sid?: string) => void;
   toggleGroup: (group: DockGroup) => void;
   toggleZen: () => void;
-  focusTaskbar: () => void;
 }
 
 export function useShellController(): ShellController {
@@ -372,10 +371,6 @@ export function useShellController(): ShellController {
     },
     toggleGroup: (group) => useShellStore.getState().toggleGroup(group),
     toggleZen: () => useShellStore.getState().toggleZen(),
-    focusTaskbar: () => {
-      const taskbar = document.querySelector<HTMLElement>('[data-augdeck-taskbar]');
-      taskbar?.focus();
-    },
   };
 
   return controller;

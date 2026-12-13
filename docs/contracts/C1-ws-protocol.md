@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.2.1 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
+Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -56,7 +56,7 @@ Version: 3.2.1 · Consumers: F03, F04, F05, F07, F09, F10, F12, F25, F29, F33, F
 | `t` | `data` |
 |---|---|
 | `hello` | `{ serverVersion, daemonId, hostName, seq, sessions: Session[], groups: Group[], panels: Panel[], layouts: {id, json}[], keybindings: object \| null, feedback: FeedbackItem[] }` (full snapshot; after reconnecting with `lastSeq`, the daemon MAY resend lost events from the ring; otherwise it sends a snapshot). `sessions` **excludes archived ones** (2.5.0); `panels` still brings their panels, so a restore does not need to resend them. `layouts` carries the `workspace` row when one is stored, and nothing else (3.0.0) |
-| `session.upsert` | `{ session: Session }` (shape in C4). With `archivedAt` present the session **leaves every visible list** of the viewer (tabs, taskbar, fleet, group count); without it, it comes back (F33) |
+| `session.upsert` | `{ session: Session }` (shape in C4). With `archivedAt` present the session **leaves every visible list** of the viewer (tabs, fleet, group count); without it, it comes back (F33) |
 | `session.history.ok` | `{ sessions: Session[] }` — every archived session of this daemon, most recent activity first (F33). Per daemon, like `cwd.recent` |
 | `session.removed` | `{ sid }` |
 | `cwd.recent.ok` | `{ reqId, items: { cwd, uses, lastUsedAt }[] }` (F27; every item still exists on this machine) |
@@ -194,6 +194,9 @@ Therefore the distinction is by **listener**, which is deterministic and does no
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.2.2 — Wording only: the taskbar leaves the list of surfaces an archived session disappears
+  from (F09 removed, C6 5.0.0). No message changes.
 
 - 3.2.1 — `error bad_cwd` on a `session.create` whose `cwd` is not an existing directory, and
   `error cwd_missing` on a `session.resume` whose folder is gone; neither changes anything. The

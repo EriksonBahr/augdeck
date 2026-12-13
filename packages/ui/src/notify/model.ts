@@ -1,5 +1,4 @@
 import type { NeedsYouSource, Session, SessionState } from '@augdeck/shared';
-import { truncate } from '../taskbar/model';
 
 /** One notification per session per window; everything else in it is dropped, not deferred. */
 export const NOTIFY_WINDOW_MS = 10_000;
@@ -55,6 +54,10 @@ export function buildSnapshot(sessions: ReadonlyMap<string, Session>): Snapshot 
     });
   }
   return snapshot;
+}
+
+function truncate(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
 /** Carries the count as it stands right now: the alert is never held back to aggregate. */

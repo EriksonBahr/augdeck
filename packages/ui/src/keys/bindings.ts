@@ -16,7 +16,6 @@ export const DEFAULT_LEADER_BINDINGS: Readonly<Record<string, string>> = Object.
   r: ACTION_IDS.sessionRename,
   f: ACTION_IDS.toggleSidebar,
   i: ACTION_IDS.toggleContext,
-  d: ACTION_IDS.focusDecisions,
   k: ACTION_IDS.paletteOpen,
   z: ACTION_IDS.toggleZen,
   s: ACTION_IDS.terminalSearch,

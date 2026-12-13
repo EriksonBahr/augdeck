@@ -66,24 +66,7 @@ Then('{string} is not marked unread', async ({ app }, name: string) => {
   await expect(app.tab(name).getByLabel('unread', { exact: true })).toHaveCount(0, { timeout: 15_000 });
 });
 
-/* ------------------------------ decisions ----------------------------- */
-
-Then('{string} needs me with a decision in the taskbar', async ({ app }, name: string) => {
-  await expect(await app.stateMark(name)).toHaveAttribute('data-state', 'needs_you', { timeout: TURN_MS });
-  const chip = await app.chip(name);
-  await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute('aria-label', `decision · ${name}`);
-});
-
-Then('the taskbar holds {int} decision(s)', async ({ app }, count: number) => {
-  await expect(app.taskbarChips()).toHaveCount(count, { timeout: TURN_MS });
-});
-
-When('I follow the decision of {string}', async ({ app }, name: string) => {
-  const chip = await app.chip(name);
-  await chip.getByRole('button', { name: 'go to session' }).click();
-  await app.expectActive(name);
-});
+/* ------------------------------ permission ---------------------------- */
 
 /**
  * "Yes", once per ask. The model sometimes runs an approved command a second time; a repeat of the

@@ -4,7 +4,6 @@ import { createActionRegistry } from '../keys/actions';
 import { leaderHints, useActions, useLeader } from '../keys/useLeader';
 import { useNotifications } from '../notify';
 import { usePanelActions } from '../panels';
-import { TaskbarChips } from '../taskbar';
 import { useTerminalActions } from '../terminal';
 import { StripContextMenu } from './ContextMenu';
 import {
@@ -20,7 +19,6 @@ import { useGroupActions } from './groupActions';
 import { LeaderOverlay } from './LeaderOverlay';
 import { Palette } from './Palette';
 import { TabStrip } from './TabStrip';
-import { Taskbar } from './Taskbar';
 import { WorkspaceGrid } from './WorkspaceGrid';
 import { useKeybindings } from './useKeybindings';
 import { useLayoutPersistence, useLayoutRestore } from './useLayoutPersistence';
@@ -59,9 +57,6 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
     <div className="augdeck-shell" data-testid="shell" data-zen={zen}>
       <TabStrip controller={controller} />
       <WorkspaceGrid onApiReady={setDockApi} />
-      <Taskbar>
-        <TaskbarChips />
-      </Taskbar>
       {leaderOpen ? <LeaderOverlay leader={keys.leader} hints={hints} /> : null}
       {dialog === 'palette' ? (
         <Palette registry={registry} keys={keys} controller={controller} />

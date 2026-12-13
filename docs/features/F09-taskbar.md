@@ -1,5 +1,7 @@
 # F09 — Decision taskbar (fleet inbox)
 
+> **Removed** (C6 5.0.0, C4 3.1.0): the bottom strip, its chips, `leader d` and "Focus decisions" are gone; `needs_you` stays on the tab, the fleet and the notification.
+
 Phase: 2 · Depends on: F04, F08 · Parallel with: F07, F10, F15
 Contracts: C1 (ask.*), C3 (semantics), C6 (leader+d) · Ownership: `packages/ui/src/taskbar/**`
 

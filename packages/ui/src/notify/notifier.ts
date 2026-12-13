@@ -67,7 +67,7 @@ export function createNotifier(options: NotifierOptions): Notifier {
 
   /**
    * The OS notification is the alert, not the scoreboard: what a suppressed event would have
-   * said is already on the favicon, the title and the taskbar.
+   * said is already on the favicon and the title.
    */
   function handle(event: NotifyEvent): void {
     if (!offscreen()) return;

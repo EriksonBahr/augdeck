@@ -18,7 +18,6 @@ export const ACTION_IDS = {
   toggleSidebar: 'toggle.sidebar',
   toggleContext: 'toggle.context',
   toggleZen: 'toggle.zen',
-  focusDecisions: 'focus.decisions',
   paletteOpen: 'palette.open',
   terminalSearch: 'terminal.search',
   panelExpand: 'panel.expand',
