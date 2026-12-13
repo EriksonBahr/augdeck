@@ -3,7 +3,7 @@
 Updated on every merge/gate. Source of truth about what is done, what was decided and
 which contract deviations were approved.
 
-## Now (2026-12-12)
+## Now (2026-12-13)
 
 Work happens on `main`. Sections further down that describe a removed feature are history.
 
@@ -18,6 +18,22 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
 - macOS app menu: **Open at Login**, off by default.
 - Licence: MIT.
+
+**Interface refresh after `v0.8.0`** (unreleased)
+
+| Feature | What | State |
+|---|---|---|
+| F42 | one module owns colour and type (`packages/ui/src/theme/`): tokens, Inter and JetBrains Mono bundled, 13/12/11 px scale, amber only for `needs_you` | implemented |
+| F43 | the app's icon and favicon, drawn from `packages/desktop/build/icon.svg` | implemented; Windows and Linux icons not looked at |
+| F44 | window chrome (C6 5.1.0): 40 px tab strip that is the title bar on macOS, icon rails, docks draw their own headers, status bar, empty window | implemented; the macOS title bar is a human check |
+
+- Tests hold the theme: no raw colour or font outside the module, no text under 11 px, 4.5:1 contrast.
+- Terminal at 1440 × 900 with both docks open: 100 × 48 before, 99 × 48 after, nothing over it.
+- Human checks open: dragging by the strip and by the zen bar, the window controls against the
+  first tab, full screen and back, the terminal's face on the WebGL renderer, the Dock icon.
+- With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
+- Run on the combined tree: `pnpm e2e --tags "not @generative"` 63 passed in 14 minutes; `e2e:desktop` 2 passed.
+- A light theme is specified in F42 and not shipped.
 
 **Removed after `v0.8.0`**
 
@@ -42,7 +58,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 78 files, 1058 passed, 1 skipped.
+- Suite: 86 files, 1114 passed, 1 skipped.
 
 **End to end**
 
@@ -96,7 +112,6 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   path in the UI.
 - Known limits of `v0.8.0`:
   - text already in a session's composer is submitted with a review (F39);
-  - a narrow context dock scrolls the panel header to reach zoom and Expand (F41);
   - a session resumed from the fleet starts at 120×32 until a resize or refocus;
   - an attach that lands while a park is killing the process does not resume it; the next does.
 - `e2e/support/fixtures.ts` closes the page before stopping the daemon and `processes.ts` sends a
@@ -146,7 +161,10 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F38 | expanded panel: any context panel over the window (C6 4.1.0) | 6 | **validated · merged** | — |
 | F39 | review comments on a diff panel, sent to the session (C1 3.2.0, C3 4.2.0, C6 4.2.0) | 6 | **validated · merged** | — |
 | F40 | diagram zoom and pan in a `mermaid` panel (C6 4.2.0) | 6 | **validated · merged** | — |
-| F41 | zoom for every panel but `mermaid` (C6 4.3.0) | 6 | **validated · merged**; a narrow dock scrolls the header | — |
+| F41 | zoom for every panel but `mermaid` (C6 4.3.0) | 6 | **validated · merged** | — |
+| F42 | theme tokens, type scale, bundled fonts | 7 | **implemented** | — |
+| F43 | app icon and favicon | 7 | **implemented**; Windows and Linux icons not looked at | — |
+| F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 
