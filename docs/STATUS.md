@@ -19,7 +19,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - macOS app menu: **Open at Login**, off by default.
 - Licence: MIT.
 
-**Interface refresh after `v0.8.0`** (unreleased)
+**Interface refresh, `v0.9.0`**
 
 | Feature | What | State |
 |---|---|---|
@@ -35,14 +35,14 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A focused terminal re-fits once its attach is answered: the dock opening on a session switch resized
   the host while the attach was in flight, and the terminal stayed cut under the dock.
 - With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
-- Run on the combined tree: `pnpm e2e --tags "not @generative"` 64 passed in 14 minutes; `e2e:desktop` 2 passed.
+- Full run before `v0.9.0`: `pnpm e2e` 68 passed in 17 minutes; `e2e:desktop` 2 passed.
 - A light theme is specified in F42 and not shipped.
 
-**Removed after `v0.8.0`**
+**Removed in `v0.9.0`**
 
 | Removed | Why | State |
 |---|---|---|
-| decision taskbar (F09): bottom strip, permission, elicitation and stalled-tool chips, `leader d` | almost never shown with permission prompts skipped by default; a chip could only jump to the session; a better way to show who needs the operator is to be designed | committed, unreleased |
+| decision taskbar (F09): bottom strip, permission, elicitation and stalled-tool chips, `leader d` | almost never shown with permission prompts skipped by default; a chip could only jump to the session; a better way to show who needs the operator is to be designed | released in `v0.9.0` |
 
 - Still showing `needs_you`: the tab's ●, the fleet row and counter, the group tab count, the OS notification and the title counter.
 - Nothing shows a tool running for more than 10 minutes any more; `activity.toolStartedAt` is still written (C4).
@@ -91,7 +91,12 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Commits are SSH-signed and carry a GitHub noreply address.
 - `v0.8.0` is out as a pre-release, unsigned, after `v0.7.0`. `release.yml` was green on macOS,
   Windows and Linux; the release carries the installers and the updater manifests for the three.
-- The macOS build from that run was started on a temporary home: it answers as 0.8.0, serves the
+- `v0.9.0` is out as a pre-release, unsigned. `release.yml` was green on the three systems; the
+  release carries their installers and updater manifests. Its macOS zip matches the hash in
+  `latest-mac.yml` and was opened on a temporary home: connected as 0.9.0, a new session drew a live
+  terminal and answered a prompt, and after the app and daemon were stopped the tab came back with
+  its conversation.
+- The macOS build of `v0.8.0` was started on a temporary home: it answers as 0.8.0, serves the
   interface, and its daemon stopped in about 3 s with the window connected. No session was
   opened in it.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
