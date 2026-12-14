@@ -27,16 +27,19 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | daemon | `canvas/`: reads the file, follows the session's `Write`/`Edit`/`MultiEdit` by hook, `canvas.save`, `canvas.send` | implemented |
 | viewer | `kinds/canvas/`: pan and zoom, a caged frame per board, knobs, live patch that keeps a flow's place, comments with trail, save | implemented |
 | toolbar | three zones (view, act, vary), zoom `−`/`+`, knobs of 2 or 3 options as segmented controls; `esc` closes from anywhere in the canvas | implemented |
-| skill | `augdeck-canvas`, routed from `augdeck` | implemented |
+| design folder | a folder of pages, one file a board, subfolders as section rows; stylesheets by `<link>`, read by the daemon; folder save; `canvas.list` / `canvas.open` and the **Designs** menu | implemented |
+| skill | `augdeck-canvas`, routed from `augdeck`; `augdeck-canvas-kit` (`kit.css` and its class table) | implemented |
 
 - The viewer never writes the design file; the agent is the editor.
-- Run on the branch, `main` (`v0.9.0`) merged in: 95 files, 1298 passed, 1 skipped;
-  `pnpm e2e --tags "@canvas"` 5 passed. The whole e2e suite has not run since the merge.
+- Run on the branch, `main` (`v0.9.0`) merged in: 97 files, 1367 passed, 1 skipped;
+  `pnpm e2e --tags "@canvas"` 8 passed. The whole e2e suite has not run since the merge, and
+  `e2e/support/prompts.ts` changed since.
 - Cost, measured once (`docs/notes/canvas-cost.md`): a three-board flow 2,031 output tokens and a
   3 KB file; two comments addressed in 1,010, by three edits and no read.
 - Human checks open: pan, zoom and pinch on a trackpad; the feel of an edit landing; the canvas
   in the desktop app.
-- Known, not fixed: expanding keeps the dock's camera until **Fit**; the pending list cuts the
+- Known, not fixed: a section's title can touch the row above under about 27 % zoom; choosing a
+  design from the menu closes an expanded panel; expanding keeps the dock's camera until **Fit**; the pending list cuts the
   element's tag short; a picked element is not marked while its comment box is open.
 - No web font or remote image in a board (the cage has no network); nothing shared between boards.
 
