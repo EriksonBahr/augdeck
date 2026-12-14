@@ -1,12 +1,10 @@
 import { parsePanelContent, type ClientData, type Panel, type PanelContent } from '@augdeck/shared';
+import { submitToComposer } from '../composer/index.js';
 import type { PanelStore } from '../mcp/panels.js';
 import type { DaemonContext } from '../seams.js';
 import { composeReview } from './compose.js';
 
 export { composeReview, type ComposedReview } from './compose.js';
-
-const PASTE_START = '\x1b[200~';
-const PASTE_END = '\x1b[201~';
 
 /** C3 4.2.0: an upsert of an existing diff panel keeps the review the daemon stored. */
 export function keepReview(stored: Panel | undefined, next: Panel): Panel {
@@ -52,15 +50,10 @@ export function attachReview(ctx: DaemonContext, panels: PanelStore): void {
       fail('nothing_to_send', 'every comment is already sent or dismissed');
       return;
     }
-    // A parked session's process may take seconds to exit, and `has` outlives the process: a
-    // write to either is lost.
-    const state = ctx.registry.get(sid)?.state;
-    if (state === undefined || state === 'parked' || state === 'dead' || ctx.pty.pid(sid) === undefined) {
+    if (!submitToComposer(ctx, sid, message)) {
       fail('session_not_running', 'the session is not running: start it and send again');
       return;
     }
-    // One write: the paste markers keep the newlines in the composer, the CR submits the whole.
-    ctx.pty.write(sid, `${PASTE_START}${message}${PASTE_END}\r`);
     const review = content.review ?? { drafts: [], dismissed: [], sent: [] };
     // Sent ids of comments and drafts that are gone would only grow the list.
     const present = new Set([...(content.comments ?? []).map((c) => c.id), ...review.drafts.map((d) => d.id)]);

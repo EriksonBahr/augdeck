@@ -1,4 +1,5 @@
 import type { DiffComment, DiffReview, PanelContent, ReviewDraft } from '@augdeck/shared';
+import { stripControl } from '../composer/index.js';
 
 type DiffContent = PanelContent['diff'];
 
@@ -19,9 +20,6 @@ interface Item {
 }
 
 const EMPTY_REVIEW: DiffReview = { drafts: [], dismissed: [], sent: [] };
-
-/** Every control character but tab and newline: C0, DEL and C1. */
-const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
 
 const CLOSING = 'Ask the operator whether to fix these in the code or post them as review comments, then do it.';
 const CLOSING_GIT = "These are on the working tree's diff. Ask the operator whether to fix them now.";
@@ -56,7 +54,7 @@ export function composeReview(title: string, content: DiffContent): ComposedRevi
   });
   const closing = 'source' in content && content.source?.kind === 'git' ? CLOSING_GIT : CLOSING;
   const message = [`Review comments on "${title}" (${items.length}):`, '', ...lines, '', closing].join('\n');
-  return { message: message.replace(CONTROL, ''), ids: items.map((item) => item.id) };
+  return { message: stripControl(message), ids: items.map((item) => item.id) };
 }
 
 function fromComment(comment: DiffComment): Item {
