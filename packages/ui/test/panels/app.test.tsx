@@ -137,6 +137,11 @@ describe('app panel cage', () => {
     expect(frame.getAttribute('srcdoc')).toContain(VIEW);
   });
 
+  it('lets long words break in the view, so a table or a row fits a narrow dock', () => {
+    render(<AppPanel panelId="counter" sid="s1" content={{ view: VIEW, state: { done: 1 } }} />);
+    expect(frameOf().getAttribute('srcdoc')).toContain('#augdeck-root{padding:8px;overflow-wrap:anywhere}');
+  });
+
   it('reports content that is not an app payload', () => {
     render(<AppPanel panelId="wrong" sid="s1" content={{ html: '<p>no</p>' }} />);
     expect(screen.getByTestId('panel-invalid').textContent).toContain('invalid app content');

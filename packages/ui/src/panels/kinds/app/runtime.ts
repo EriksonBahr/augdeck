@@ -129,7 +129,8 @@ export const APP_RUNTIME = `
 
 const STYLE = [
   'html,body{margin:0;padding:0;color-scheme:dark light;font:13px system-ui,sans-serif}',
-  '#augdeck-root{padding:8px}',
+  // Without the break a table's longest word sets the page's width, past a narrow dock.
+  '#augdeck-root{padding:8px;overflow-wrap:anywhere}',
   '.augdeck-error{padding:8px;border:1px solid #f85149;border-radius:6px;color:#f85149}',
   '.augdeck-error pre{margin:6px 0;white-space:pre-wrap;font:12px ui-monospace,monospace}',
   '.augdeck-error button{font:inherit;padding:2px 8px;cursor:pointer}',
