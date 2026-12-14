@@ -19,6 +19,7 @@ export {
   type AugDeckData,
   type AugDeckState,
   type CanvasAsk,
+  type CanvasAskKind,
   type GitDiffAsk,
   type ReviewSend,
   type ServerError,

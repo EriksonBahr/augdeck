@@ -7,7 +7,7 @@ import {
   type ReviewDraft,
 } from '@augdeck/shared';
 import { encodeBase64 } from './base64';
-import { canvasAskKey, getClient, panelKey, useAugDeckStore } from './store';
+import { canvasAskKey, getClient, panelKey, useAugDeckStore, type CanvasAskKind } from './store';
 
 function send<T extends ClientMessageType>(t: T, data: ClientData[T]): void {
   getClient()?.send(t, data);
@@ -17,7 +17,7 @@ let gitDiffAsks = 0;
 let reviewSends = 0;
 let canvasAsks = 0;
 
-function noteCanvasAsk(sid: string, panelId: string, what: 'send' | 'save'): string {
+function noteCanvasAsk(sid: string, panelId: string, what: CanvasAskKind): string {
   canvasAsks += 1;
   const reqId = `canvas-${what}-${canvasAsks}-${Date.now().toString(36)}`;
   useAugDeckStore.getState().noteCanvasAsk(canvasAskKey(sid, panelId, what), { reqId, status: 'pending' });
@@ -126,6 +126,18 @@ export const actions = {
   saveCanvas(sid: string, panelId: string, force: boolean): void {
     const reqId = noteCanvasAsk(sid, panelId, 'save');
     send('canvas.save', { sid, panelId, reqId, ...(force ? { force: true } : {}) });
+  },
+
+  /** C1 3.4.0: the designs in the session folder's `design/`, kept on the asking panel's ask. */
+  listCanvas(sid: string, panelId: string): void {
+    send('canvas.list', { sid, reqId: noteCanvasAsk(sid, panelId, 'list') });
+  },
+
+  /** C1 3.4.0: `path` as `canvas.list` gave it; the answer names the panel that shows it. Returns the `reqId`. */
+  openCanvas(sid: string, panelId: string, path: string): string {
+    const reqId = noteCanvasAsk(sid, panelId, 'open');
+    send('canvas.open', { sid, reqId, path });
+    return reqId;
   },
 
   saveLayout(json: Record<string, unknown>): void {

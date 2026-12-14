@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { CANVAS_COMMENTS_MAX, type PanelContent } from '@augdeck/shared';
 import { Icon } from '../../../shell/icons';
 import { nextStop, percent } from './camera';
+import { Designs } from './Designs';
 import { KnobControl } from './KnobControl';
 import type { Knob } from './parse';
 import { Save, SaveRefusal } from './Save';
@@ -128,6 +129,7 @@ export function Toolbar({
     <div ref={root} className="canvas-toolbar" role="toolbar" aria-label="Canvas" data-size={size}>
       <div ref={row} className="canvas-toolbar-row" data-testid="canvas-toolbar-row">
         <div ref={view} className="canvas-zone" data-zone="view">
+          <Designs sid={sid} panelId={panelId} content={content} />
           <span className="panel-zoom" role="group" aria-label="Canvas zoom">
             <button type="button" aria-label="Zoom out" disabled={nextStop(zoom, -1) === zoom} onClick={() => onStep(-1)}>
               −

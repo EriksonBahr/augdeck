@@ -1,34 +1,45 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react';
 import { createPortal } from 'react-dom';
+import { Icon } from './icons';
 import { openNewSession } from './useShellActions';
 import { useShellStore, type MenuTarget } from './shellStore';
 import type { ShellController } from './useShellController';
 
 const EDGE = 4;
 
-interface MenuItem {
+export interface MenuItem {
   id: string;
   label: string;
   run: () => void;
+  /** One of a set, marked when it is the current one. */
+  checked?: boolean;
 }
+
+const ITEMS = '[role="menuitem"], [role="menuitemradio"]';
 
 /**
  * C6 menu semantics, and nothing invented on top: esc closes, arrows walk, enter picks,
  * a click outside closes and acting closes. Rendered in a portal because the strip scrolls and a
  * menu clipped by its container is a broken menu.
  */
-function ContextMenu({
+export function ContextMenu({
   x,
   y,
   label,
   items,
   onClose,
+  status,
+  anchor,
 }: {
   x: number;
   y: number;
   label: string;
   items: MenuItem[];
   onClose: () => void;
+  /** A line under the items, said as an alert. */
+  status?: string | null;
+  /** The control that opened it: a press there is its own toggle, not a press outside. */
+  anchor?: HTMLElement | null;
 }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x, y });
@@ -47,7 +58,7 @@ function ContextMenu({
   // reach is a surface the keyboard operator does not have.
   useEffect(() => {
     const opener = document.activeElement;
-    ref.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    ref.current?.querySelector<HTMLElement>(ITEMS)?.focus();
     return () => {
       if (opener instanceof HTMLElement) opener.focus();
     };
@@ -55,14 +66,15 @@ function ContextMenu({
 
   useEffect(() => {
     const outside = (event: MouseEvent): void => {
-      if (!(event.target instanceof Node) || ref.current?.contains(event.target) !== true) onClose();
+      const target = event.target instanceof Node ? event.target : null;
+      if (target === null || (ref.current?.contains(target) !== true && anchor?.contains(target) !== true)) onClose();
     };
     document.addEventListener('mousedown', outside, true);
     return () => document.removeEventListener('mousedown', outside, true);
-  }, [onClose]);
+  }, [onClose, anchor]);
 
   const move = (delta: number): void => {
-    const nodes = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    const nodes = [...(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
     if (nodes.length === 0) return;
     const at = nodes.indexOf(document.activeElement as HTMLElement);
     const next = (at + delta + nodes.length) % nodes.length;
@@ -90,7 +102,8 @@ function ContextMenu({
         <button
           key={item.id}
           type="button"
-          role="menuitem"
+          role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+          aria-checked={item.checked}
           tabIndex={-1}
           className="context-menu-item"
           onClick={() => {
@@ -98,9 +111,17 @@ function ContextMenu({
             item.run();
           }}
         >
+          {item.checked === undefined ? null : (
+            <span className="context-menu-check">{item.checked ? <Icon name="check" /> : null}</span>
+          )}
           {item.label}
         </button>
       ))}
+      {status === undefined || status === null ? null : (
+        <p className="context-menu-status" role="alert">
+          {status}
+        </p>
+      )}
     </div>,
     document.body,
   );

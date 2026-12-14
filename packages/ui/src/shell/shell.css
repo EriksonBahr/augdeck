@@ -313,6 +313,23 @@
   cursor: pointer;
 }
 
+.context-menu-check {
+  display: inline-flex;
+  width: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+.context-menu-status {
+  max-width: 280px;
+  margin: 4px 0 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  white-space: normal;
+}
+
 .context-menu-item:hover,
 .context-menu-item:focus {
   background: var(--accent-soft);

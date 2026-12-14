@@ -202,7 +202,7 @@ describe('canvas · knobs', () => {
     expect(frameOf('cart').getAttribute('srcdoc')).toContain('{"knobs":{"theme":"light","state":"full"}}');
   });
 
-  it('the module reaches the daemon only by canvas.send and canvas.save, through the store', () => {
+  it('the module reaches the daemon only by canvas.send, .save, .list and .open, through the store', () => {
     const dir = join(dirname(fileURLToPath(import.meta.url)), '../../../src/panels/kinds/canvas');
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f));
     const used = new Set<string>();
@@ -211,7 +211,7 @@ describe('canvas · knobs', () => {
       expect(text).not.toMatch(/getClient|emitPanelAction|fetch\(|WebSocket/);
       for (const match of text.matchAll(/\bactions\.(\w+)/g)) used.add(match[1] ?? '');
     }
-    expect([...used].sort()).toEqual(['saveCanvas', 'sendCanvas']);
+    expect([...used].sort()).toEqual(['listCanvas', 'openCanvas', 'saveCanvas', 'sendCanvas']);
   });
 });
 

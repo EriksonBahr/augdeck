@@ -109,6 +109,10 @@
   height: 14px;
 }
 
+.canvas-toolbar .canvas-designs {
+  padding: 0 4px;
+}
+
 .canvas-toolbar[data-size='compact'] .canvas-tool .canvas-label {
   position: absolute;
   width: 1px;

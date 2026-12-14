@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   parsePanelContent,
+  type CanvasDesign,
   type DiffScope,
   type FeedbackItem,
   type Group,
@@ -33,8 +34,15 @@ export interface ReviewSend {
   msg?: string;
 }
 
-/** F46: the last `canvas.send` or `canvas.save` of a panel, until it is answered (C1 3.3.0). */
-export type CanvasAsk = ReviewSend;
+/** F46: the last `canvas.send`, `.save`, `.list` or `.open` of a panel, until it is answered (C1 3.4.0). */
+export interface CanvasAsk extends ReviewSend {
+  /** `list`: the last answer, kept while the next one is pending. */
+  designs?: CanvasDesign[];
+  /** `open`: the panel that answered. */
+  panelId?: string;
+}
+
+export type CanvasAskKind = 'send' | 'save' | 'list' | 'open';
 
 export interface AugDeckState {
   connection: ConnectionStatus;
@@ -82,7 +90,7 @@ export type AugDeckData = Omit<
 
 export const panelKey = (sid: string, panelId: string): string => `${sid}/${panelId}`;
 
-export const canvasAskKey = (sid: string, panelId: string, what: 'send' | 'save'): string =>
+export const canvasAskKey = (sid: string, panelId: string, what: CanvasAskKind): string =>
   `${panelKey(sid, panelId)}#${what}`;
 
 function initialData(): AugDeckData {
@@ -111,7 +119,7 @@ function initialData(): AugDeckData {
 function answer<A extends { reqId: string; status: string; code?: string; msg?: string }>(
   asks: Map<string, A>,
   reqId: string,
-  reply: Pick<A, 'status' | 'code' | 'msg'>,
+  reply: Pick<A, 'status'> & Partial<A>,
 ): Map<string, A> | null {
   for (const [key, ask] of asks) {
     if (ask.reqId !== reqId) continue;
@@ -161,7 +169,11 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
 
   noteReviewSend: (key, send) => set((state) => ({ reviewSends: new Map(state.reviewSends).set(key, send) })),
 
-  noteCanvasAsk: (key, ask) => set((state) => ({ canvasAsks: new Map(state.canvasAsks).set(key, ask) })),
+  noteCanvasAsk: (key, ask) =>
+    set((state) => {
+      const designs = state.canvasAsks.get(key)?.designs;
+      return { canvasAsks: new Map(state.canvasAsks).set(key, designs === undefined ? ask : { designs, ...ask }) };
+    }),
 
   reset: () => {
     ptyStreams.clearStreams();
@@ -290,8 +302,13 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
           return reviewSends === null ? base : { ...base, reviewSends };
         }
         case 'canvas.send.ok':
-        case 'canvas.save.ok': {
-          const canvasAsks = answer(state.canvasAsks, message.data.reqId, { status: 'ok' });
+        case 'canvas.save.ok':
+        case 'canvas.list.ok':
+        case 'canvas.open.ok': {
+          const { reqId, ...rest } = message.data;
+          const reply: Partial<CanvasAsk> =
+            'designs' in rest ? { designs: rest.designs } : 'panelId' in rest ? { panelId: rest.panelId } : {};
+          const canvasAsks = answer(state.canvasAsks, reqId, { status: 'ok', ...reply });
           return canvasAsks === null ? base : { ...base, canvasAsks };
         }
         case 'error': {

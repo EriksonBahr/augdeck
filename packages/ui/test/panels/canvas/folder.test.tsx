@@ -258,3 +258,118 @@ describe('canvas folder · comments, notes, save', () => {
   });
 });
 
+describe('canvas · designs menu', () => {
+  it('asks on mount; shown only when the list holds a design other than the one shown', () => {
+    render(view());
+    expect(sent('canvas.list').map((m) => m.data)).toEqual([{ sid: 's1', reqId: expect.any(String) }]);
+    expect(designsButton()).toBeNull();
+    listed([SHOWN]);
+    expect(designsButton()).toBeNull();
+    cleanup();
+    render(view());
+    listed([SHOWN, OTHER]);
+    const button = designsButton();
+    expect(button).not.toBeNull();
+    const zone = screen.getByRole('toolbar', { name: 'Canvas' }).querySelector('[data-zone="view"]');
+    expect(zone?.firstElementChild).toBe(button);
+  });
+
+  it('asks again after a save succeeds', () => {
+    render(view({ path: '/tmp/drafts/checkout', draft: true }));
+    listed([]);
+    expect(designsButton()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
+    reply('canvas.save.ok', { reqId: lastData('canvas.save').reqId, path: 'design/checkout' });
+    expect(sent('canvas.list')).toHaveLength(2);
+    listed([SHOWN]);
+    expect(designsButton()).not.toBeNull();
+  });
+
+  it('opens a menu of the designs by name, the shown one marked, asking again; arrows walk; a choice sends canvas.open', () => {
+    render(view());
+    listed([SHOWN, OTHER, THIRD]);
+    const button = designsButton() as HTMLElement;
+    fireEvent.click(button);
+    expect(sent('canvas.list')).toHaveLength(2);
+    const items = within(menu() as HTMLElement).getAllByRole('menuitemradio');
+    expect(items.map((i) => [i.textContent, i.getAttribute('aria-checked')])).toEqual([
+      ['checkout', 'true'],
+      ['onboarding.html', 'false'],
+      ['settings', 'false'],
+    ]);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(items[0] as HTMLElement, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(items[1] as HTMLElement, { key: 'ArrowUp' });
+    fireEvent.keyDown(items[0] as HTMLElement, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.click(items[1] as HTMLElement);
+    expect(menu()).toBeNull();
+    expect(sent('canvas.open').map((m) => m.data)).toEqual([{ sid: 's1', reqId: expect.any(String), path: 'design/onboarding.html' }]);
+  });
+
+  it('the shown design sends nothing; the button closes its own menu', () => {
+    render(view());
+    listed([SHOWN, OTHER]);
+    fireEvent.click(designsButton() as HTMLElement);
+    fireEvent.click(within(menu() as HTMLElement).getByRole('menuitemradio', { name: 'checkout' }));
+    expect(menu()).toBeNull();
+    expect(sent('canvas.open')).toEqual([]);
+    const button = designsButton() as HTMLElement;
+    fireEvent.click(button);
+    fireEvent.mouseDown(button);
+    fireEvent.click(button);
+    expect(menu()).toBeNull();
+  });
+
+  it('a refused open shows its error in the menu', () => {
+    render(view());
+    listed([SHOWN, OTHER]);
+    fireEvent.click(designsButton() as HTMLElement);
+    fireEvent.click(within(menu() as HTMLElement).getByRole('menuitemradio', { name: 'onboarding.html' }));
+    reply('error', { code: 'not_a_design', msg: 'not_a_design: no board', reqId: lastData('canvas.open').reqId });
+    expect(within(menu() as HTMLElement).getByRole('alert').textContent).toContain('no board');
+    expect(useAugDeckStore.getState().lastError).toBeNull();
+  });
+
+  it('expanded, esc closes the menu first and leaves the panel expanded; the next esc closes the panel', () => {
+    setPanels([makePanel({ panelId: 'design', sid: 's1', kind: 'canvas', content: content() })], 's1');
+    renderHost();
+    act(() => usePanelExpand.getState().open());
+    listed([SHOWN, OTHER]);
+    const button = designsButton() as HTMLElement;
+    act(() => button.focus());
+    fireEvent.click(button);
+    const item = within(menu() as HTMLElement).getAllByRole('menuitemradio')[0] as HTMLElement;
+    fireEvent.keyDown(item, { key: 'Escape', code: 'Escape' });
+    expect(menu()).toBeNull();
+    expect(screen.getByTestId('panel-host').getAttribute('data-expanded')).toBe('true');
+    expect(document.activeElement).toBe(button);
+    fireEvent.keyDown(button, { key: 'Escape', code: 'Escape' });
+    expect(screen.getByTestId('panel-host').getAttribute('data-expanded')).toBe('false');
+  });
+
+  it('the panel that answers canvas.open comes to the front of its dock', () => {
+    const notes = makePanel({ panelId: 'notes', sid: 's1' });
+    setPanels([makePanel({ panelId: 'design', sid: 's1', kind: 'canvas', content: content() }), notes], 's1');
+    renderHost();
+    listed([SHOWN, OTHER]);
+    fireEvent.click(designsButton() as HTMLElement);
+    fireEvent.click(within(menu() as HTMLElement).getByRole('menuitemradio', { name: 'onboarding.html' }));
+    const onboarding = makePanel({
+      panelId: 'design-onboarding-html',
+      sid: 's1',
+      kind: 'canvas',
+      content: { path: '/work/app/design/onboarding.html', draft: false, html: '<template data-board="a"></template>' },
+    });
+    upsert(onboarding);
+    const selected = (): string | null =>
+      document.querySelector('.panel-tab[data-active="true"]')?.getAttribute('data-panel-id') ?? null;
+    expect(selected()).toBe('design');
+    reply('canvas.open.ok', { reqId: lastData('canvas.open').reqId, panelId: 'design-onboarding-html' });
+    expect(selected()).toBe('design-onboarding-html');
+    fireEvent.click(screen.getByRole('tab', { name: 'design' }));
+    expect(selected()).toBe('design');
+  });
+});

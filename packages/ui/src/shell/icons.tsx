@@ -18,6 +18,12 @@ const PATHS = {
   fit: <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />,
   comment: <path d="M3.5 3h9a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7.5L4.5 13.5V11h-1a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />,
   check: <path d="M3.5 8.5l3 3 6-7" />,
+  designs: (
+    <>
+      <rect x="2.5" y="5" width="8" height="8.5" rx="1" />
+      <path d="M5.5 5V3.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-2" />
+    </>
+  ),
 } satisfies Record<string, JSX.Element>;
 
 export type IconName = keyof typeof PATHS;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react
 import { GIT_DIFF_PANEL_ID, type PanelPlacement } from '@augdeck/shared';
 import { DOCK_LABELS } from '../shell/layout';
 import { useShellStore } from '../shell/shellStore';
-import { actions, panelKey, useAugDeckStore } from '../state';
+import { actions, canvasAskKey, panelKey, useAugDeckStore } from '../state';
 import { useEscapeCloses, usePanelExpand } from './expand';
 import { GitDiffNotice } from './GitDiffNotice';
 import { PanelBody, titleBadge } from './kinds';
@@ -84,6 +84,23 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   useEffect(() => {
     if (askedDiff !== undefined && sid !== null) setSelected(panelKey(sid, GIT_DIFF_PANEL_ID));
   }, [askedDiff, sid]);
+
+  // A design chosen in a canvas's menu is asked to be seen: the panel that answered comes to the
+  // front. Only an answer this host saw asked for: a later visit to the asking panel moves nothing.
+  const opened = useAugDeckStore((s) =>
+    active === undefined ? undefined : s.canvasAsks.get(canvasAskKey(active.sid, active.panelId, 'open')),
+  );
+  const opening = useRef<string | null>(null);
+  useEffect(() => {
+    if (opened === undefined || active === undefined) return;
+    if (opened.status === 'pending') {
+      opening.current = opened.reqId;
+      return;
+    }
+    if (opened.reqId !== opening.current) return;
+    opening.current = null;
+    if (opened.status === 'ok' && opened.panelId !== undefined) setSelected(panelKey(active.sid, opened.panelId));
+  }, [opened]);
 
   // A panel that arrives behind a dock collapsed over others (the operator's choice, or zen) is
   // the one it opens on (C6 5.2.0).
