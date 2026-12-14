@@ -17,6 +17,10 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
 - macOS app menu: **Open at Login**, off by default.
+- Unsigned macOS and Windows builds check the public release list at start and every 6 h; a newer
+  release (pre-releases count) → one notification, and on macOS "Download AugDeck <version>…" in
+  the app menu (F34). Chosen over `electron-updater`: its GitHub provider resolves
+  `/releases/latest`, which skips pre-releases.
 - Licence: MIT.
 
 **Interface refresh, `v0.9.0`**

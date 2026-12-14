@@ -145,6 +145,23 @@ describe('menuTemplate', () => {
   it('has no menu outside macOS', () => {
     expect(menuTemplate('win32', 'AugDeck', NO_LOGIN)).toBeNull();
     expect(menuTemplate('linux', 'AugDeck', NO_LOGIN)).toBeNull();
+    expect(menuTemplate('win32', 'AugDeck', NO_LOGIN, { version: '1.0.0', open: () => undefined })).toBeNull();
+  });
+
+  it('offers the download of a newer release in the app menu only while one is known', () => {
+    const DOWNLOAD = /^Download /;
+    expect(items(menuTemplate('darwin', 'AugDeck', NO_LOGIN) ?? []).some((item) => DOWNLOAD.test(item.label ?? ''))).toBe(
+      false,
+    );
+
+    let opened = 0;
+    const template = menuTemplate('darwin', 'AugDeck', NO_LOGIN, { version: '1.2.0', open: () => opened++ });
+    const appMenu = template?.[0]?.submenu as MenuItemConstructorOptions[];
+    const download = appMenu.find((item) => DOWNLOAD.test(item.label ?? ''));
+    expect(download?.label).toBe('Download AugDeck 1.2.0…');
+    expect(download?.accelerator).toBeUndefined();
+    (download?.click as unknown as () => void)();
+    expect(opened).toBe(1);
   });
 
   it('keeps copy, paste, select all and quit working on macOS', () => {
@@ -153,7 +170,8 @@ describe('menuTemplate', () => {
   });
 
   it('binds none of the keys the page owns (C6)', () => {
-    const all = items(menuTemplate('darwin', 'AugDeck', NO_LOGIN) ?? []);
+    const download = { version: '1.2.0', open: () => undefined };
+    const all = items(menuTemplate('darwin', 'AugDeck', NO_LOGIN, download) ?? []);
     for (const item of all) {
       if (item.accelerator !== undefined) expect(String(item.accelerator)).not.toMatch(PAGE_KEYS);
       expect(CAPTURING_ROLES).not.toContain(item.role);

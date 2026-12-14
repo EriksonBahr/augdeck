@@ -64,7 +64,8 @@ How it compares with other tools, including where they are stronger:
 
 Installers for macOS (Apple Silicon), Windows (x64) and Linux (x64) are attached to each
 [release](../../releases). Until the builds are signed, macOS and Windows block or warn on first
-launch and automatic updates are off.
+launch and automatic updates are off: the app shows a notification when a newer release is out (on
+macOS also "Download AugDeck <version>…" in the app menu), and you install it by hand.
 
 | System | First launch of an unsigned build |
 |---|---|
