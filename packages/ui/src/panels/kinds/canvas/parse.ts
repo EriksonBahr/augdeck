@@ -245,8 +245,11 @@ function parsePage(page: CanvasPage): ParsedPage {
   };
 }
 
-/** Knobs on two or more pages, with the options of the first page that declares each. */
-function sharedKnobs(pages: readonly ParsedPage[]): Knob[] {
+/**
+ * Knobs on two or more pages, with the options of the first page that declares each: up to 6, in
+ * the order first declared. The names past the 6th are left out of every page.
+ */
+function sharedKnobs(pages: readonly ParsedPage[], problems: string[]): { knobs: Knob[]; dropped: Set<string> } {
   const declared = new Map<string, { knob: Knob; pages: number }>();
   for (const page of pages) {
     for (const knob of page.board.knobs) {
@@ -255,7 +258,10 @@ function sharedKnobs(pages: readonly ParsedPage[]): Knob[] {
       else seen.pages += 1;
     }
   }
-  return [...declared.values()].filter((d) => d.pages > 1).map((d) => d.knob);
+  const shared = [...declared.values()].filter((d) => d.pages > 1).map((d) => d.knob);
+  const dropped = new Set(shared.slice(KNOBS_MAX).map((knob) => knob.name));
+  for (const name of dropped) problems.push(`knob "${name}": over ${KNOBS_MAX} knobs shared across pages; left out`);
+  return { knobs: shared.slice(0, KNOBS_MAX), dropped };
 }
 
 const sameRecord = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean =>
@@ -299,11 +305,11 @@ function parseFolder(
     parsed.set(page.file, last?.html === page.html ? last : parsePage(page));
   }
   const all = [...parsed.values()];
-  const knobs = sharedKnobs(all);
+  const { knobs, dropped } = sharedKnobs(all, problems);
   const shared = new Set(knobs.map((knob) => knob.name));
   const boards = all.map(({ board, links }) => ({
     ...board,
-    knobs: board.knobs.filter((knob) => !shared.has(knob.name)),
+    knobs: board.knobs.filter((knob) => !shared.has(knob.name) && !dropped.has(knob.name)),
     fileKnobs: board.knobs.filter((knob) => shared.has(knob.name)).map((knob) => knob.name),
     sheets: sheetsOf(links),
   }));

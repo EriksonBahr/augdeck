@@ -59,6 +59,30 @@ describe('parse · design folder → one board per page', () => {
     ]);
   });
 
+  it('up to 6 knobs are shared across pages; the rest are left out of every page and listed', () => {
+    const knobs = (...names: string[]) => names.map((name) => `data-knob-${name}="a|b"`).join(' ');
+    const six = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'];
+    const design = parseDesign(
+      folder([
+        page('a.html', '', knobs(...six)),
+        page('b.html', '', knobs(...six)),
+        page('c.html', '', knobs('k7', 'k8', 'own')),
+        page('d.html', '', knobs('k7', 'k8')),
+      ]),
+    );
+    expect(design.knobs.map((k) => k.name)).toEqual(six);
+    expect(design.boards.map((b) => [b.fileKnobs.length, b.knobs.map((k) => k.name)])).toEqual([
+      [6, []],
+      [6, []],
+      [0, ['own']],
+      [0, []],
+    ]);
+    expect(design.problems).toEqual([
+      'knob "k7": over 6 knobs shared across pages; left out',
+      'knob "k8": over 6 knobs shared across pages; left out',
+    ]);
+  });
+
   it('a design file still gives every board its root knobs', () => {
     const design = parseDesign({ html: '<html data-knob-theme="a|b"><template data-board="x"></template></html>' });
     expect(design.folder).toBe(false);
