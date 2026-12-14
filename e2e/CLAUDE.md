@@ -79,6 +79,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@layout` | area | docks, rails, zen |
 | `@expand` | area | a context dock panel opened over the window and back |
 | `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes; review comments sent to the session |
+| `@canvas` | area | `canvas` panels: boards from a design file, live edits, comments sent to the session, save |
 | `@persistence` | area | restart, crash, resume |
 | `@groups` | area | groups, fleet scope, context menu |
 | `@parking` | area | park and resume |
@@ -117,6 +118,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/ui/src/keys/**` | `@layout @sessions @expand @diff` |
 | `packages/daemon/src/groups/**` | `@groups` |
 | `packages/daemon/src/{git,git-diff,review}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
+| `packages/daemon/src/canvas/**`, `packages/ui/src/panels/kinds/canvas/**`, `plugin/skills/augdeck-canvas/**` | `@canvas` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |
