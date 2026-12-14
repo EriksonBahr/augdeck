@@ -55,6 +55,12 @@ export const prompts = {
     'the words written in capital letters in its numbered list, in the order they appear, separated by single spaces, ' +
     'and do nothing else. Do not call any tool now. Reply with only the word OK.',
 
+  /** The heading's first line names the board or page a comment is on: the goal is how a scenario reads it. */
+  answerCanvasHeading: (): string =>
+    'My next message will list canvas comments. When it arrives, call the augdeck MCP tool ui_status with goal set to ' +
+    'the first line of its first numbered item, without the leading number and period, with every double quote and ' +
+    'comma removed, and do nothing else. Do not call any tool now. Reply with only the word OK.',
+
   mermaid: (panelId: string, title: string, code: string): string =>
     `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "mermaid" ` +
     `and content ${json(code)} — the string exactly as given. ${ONLY}`,
