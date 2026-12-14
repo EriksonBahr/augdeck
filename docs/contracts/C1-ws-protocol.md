@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
+Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F45 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -46,6 +46,8 @@ Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `git.diff` | `{ sid, scope: "uncommitted" \| "branch", reqId, full?: string[] }` | `panel.upsert` of that session's panel `augdeck-diff` (kind `diff`, C3), then `git.diff.ok { reqId, panelId }`; or `error` with `reqId` (F37). See "Git diff" below |
 | `review.save` | `{ sid, panelId, drafts: ReviewDraft[], dismissed: string[] }` | `panel.upsert` with the panel's `review` replaced (F39). See "Review" below |
 | `review.send` | `{ sid, panelId, reqId }` | the review typed into the session, `panel.upsert` with what was sent marked, then `review.send.ok { reqId, count }`; or `error` with `reqId` (F39) |
+| `canvas.save` | `{ sid, panelId, reqId, force?: boolean }` | the draft copied into the session folder, `panel.upsert` with `savedTo`, `savedHash`, `saved: true`, then `canvas.save.ok { reqId, path }`; or `error` with `reqId` (F45). See "Canvas" below |
+| `canvas.send` | `{ sid, panelId, reqId, comments: CanvasComment[] }` | the comments typed into the session, then `canvas.send.ok { reqId, count }`; or `error` with `reqId` (F45) |
 | `feedback.resolve` | `{ id, outcome: "opened" \| "dismissed" }` | `feedback.removed { id }` (F35). `opened` = this viewer opened the report's `issueUrl`; the daemon cannot see whether the form was submitted and the name does not pretend it can. An id that is unknown or no longer pending → `error unknown_feedback` |
 | `layout.save` | `{ id: "workspace", json }` | — (persists the window's own arrangement, C6; any other `id` → `error bad_message`) |
 | `panel.action` | `{ panelId, sid, action, payload }` | — (F17: an `html` widget asked for something; the daemon logs it and rebroadcasts the same shape) |
@@ -69,6 +71,8 @@ Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `panel.removed` | `{ panelId, sid }` |
 | `git.diff.ok` | `{ reqId, panelId }` (F37: the panel was upserted; sent to the asking client only) |
 | `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
+| `canvas.save.ok` | `{ reqId, path }` (F45: `path` is the project copy, relative to the session's `cwd`; sent to the asking client only) |
+| `canvas.send.ok` | `{ reqId, count }` (F45: `count` comments reached the session; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
@@ -183,6 +187,52 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 - Errors, always with `reqId` and nothing marked as sent: `unknown_panel`, `nothing_to_send`,
   `session_not_running` (the session has no process: the operator starts it and sends again).
 
+## Canvas (3.3.0, F45)
+
+- A `canvas` panel shows one design file (C3 "Design file"). The file is the truth: the daemon
+  reads it, never edits it, and the panel's content is what it last read.
+- The daemon reads the file again when C3's `ui_canvas_open` names the panel and when a hook
+  says the session wrote the file (C2 2.1.0). No timer, no file watcher. A changed text is a
+  `panel.upsert`; the same text is nothing.
+- A read that fails keeps the last `html` and sets `problem`: `missing` (not a readable regular
+  file), `too_large` (over 512 KB), `no_boards`. The next good read clears it.
+- `draft` = the file is outside the session's `cwd`. Only a draft can be saved.
+
+```ts
+CanvasComment = { board: slug,
+                  target?: { tag: string(1..300), text?: string(<=120) },   // absent = the whole board
+                  body: string(1..2000),
+                  knobs?: Record<slug, string(<=24)>,     // up to 12: what the operator had chosen
+                  trail?: string(1..120)[] }              // up to 10: what they did before, oldest first
+```
+
+- `canvas.save` copies the draft's text, as the panel holds it, to `<cwd>/design/<file name>`,
+  creating `design/`, writing a temporary file beside the target and renaming it. A target that
+  exists and whose sha256 is not the panel's `savedHash` is not overwritten: `error
+  target_changed`, and the viewer asks before sending `force: true`. The draft stays the file the
+  panel shows; a later save writes the same target.
+- Errors, always with `reqId` and nothing written: `unknown_panel` (no such panel, or not a
+  `canvas`), `not_a_draft`, `target_changed`, `write_failed` (`msg` carries the reason; a `cwd`
+  that is gone is one).
+- `canvas.send` takes 1..50 comments and delivers them as `review.send` does: one bracketed
+  paste into the session's composer, submitted, every control character but newline and tab
+  removed. The daemon keeps no comment: until they are sent they are the viewer's. The message:
+
+  ```
+  Canvas comments on <path> (<n>):
+
+  1. board "<board>", <tag> "<text>" [<knob>=<value>, ...] after: <step> > <step>
+     <body>
+  2. board "<board>" (whole board)
+     <body>
+
+  Edit the file to address these; the canvas follows your edits.
+  ```
+
+  `<path>` is relative to the `cwd` for a file inside it, absolute for a draft. `"<text>"`, the
+  bracket and `after:` are left out when empty. A body's further lines keep the indent.
+- Errors, always with `reqId`: `unknown_panel`, `session_not_running`.
+
 ## Flow rules
 
 1. **Coalescing**: the daemon aggregates `pty.data` per session in ~16ms windows before sending.
@@ -194,6 +244,10 @@ Therefore the distinction is by **listener**, which is deterministic and does no
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.3.0 — `canvas.save`, `canvas.send` and their `.ok` replies (F45): a draft design file copied
+  into the session folder on the operator's click, and the operator's comments on a canvas sent
+  to the session in one message.
 
 - 3.2.2 — Wording only: the taskbar leaves the list of surfaces an archived session disappears
   from (F09 removed, C6 5.0.0). No message changes.

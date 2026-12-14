@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.2.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39 · Edited only by the orchestrator.
+Version: 4.3.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F45 · Edited only by the orchestrator.
 
 ## Server
 
@@ -30,6 +30,9 @@ WHEN TO USE:
   creating new ones.
 - ui_app_upsert: a panel that must change while the operator watches, or that
   needs a button -> send the view once, then patch it with ui_app_state.
+- ui_canvas_open: a screen, flow or layout to look at before building it ->
+  write ONE HTML file of boards (the `augdeck-canvas` skill has the format),
+  open it once, then just edit the file - the canvas follows every edit.
 - ui_status: one-line current goal, update on milestones.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
@@ -260,6 +263,81 @@ ui_app_upsert(..., on_action?: "off" | "prefill" | "ask")   // default "off"
 The line names panel, action and payload in one short sentence; the full payload never goes to the
 terminal, so it stays out of the model's context until the operator puts it there.
 
+### `ui_canvas_open` — shows a design file as a canvas (4.3.0, F45)
+
+```ts
+input:  { panel_id: slug, title: string(<=60), path: string,
+          placement_hint?: "context"|"sidebar", pin?: boolean }
+result: { ok: true, panel_id, boards: number, draft: boolean }
+```
+
+- `path` names a design file (below); a relative one is resolved against the session's `cwd`.
+  The content never travels through the tool: the model writes the file with its own file tools,
+  so a change is an `Edit` of a few lines and the operator watches it land.
+- **Single door**: there is no inline-content variant, and `canvas` is not a value of
+  `ui_panel_upsert`'s `kind`.
+- Same `panel_id` = the same panel, read again; a different `path` replaces what it shows and
+  forgets `savedTo`, `savedHash`, `saved`.
+- `isError`, one actionable line each: the path is not a readable regular file; its name does not
+  end in `.html` or `.htm`; it is over 512 KB; it has no board (the message shows the opening tag
+  of one).
+- `draft: true` = the file is outside the `cwd`. The operator can copy a draft into the project
+  with a button (C1 `canvas.save`); the tool never writes.
+- `ui_panel_remove` closes it like any panel. The file is left alone.
+
+**The `kind` `"canvas"` is on the wire only** (C1 `Panel`, C5 `content_json`), written by the daemon:
+
+```ts
+Content["canvas"] = { path: string,                 // absolute
+                      draft: boolean,
+                      html: string,                 // the file as last read, <=512KB
+                      problem?: "missing"|"too_large"|"no_boards",
+                      savedTo?: string,             // draft: absolute path of the project copy
+                      savedHash?: string,           // sha256 hex of the text that copy was written with
+                      saved?: boolean }             // draft: the project copy equals `html`
+```
+
+#### Design file (4.3.0)
+
+One HTML file, one `<template>` per board:
+
+```html
+<!doctype html>
+<html data-knob-theme="dark|light">
+<title>Checkout</title>
+<style>/* outside a board: copied into every board */</style>
+<template data-board="cart" data-title="Cart" data-w="390" data-h="844" data-knob-state="empty|full">
+  <style>…</style> … markup … <script>…</script>
+</template>
+<template data-board="pay" data-title="Payment" data-w="390" data-h="844">…</template>
+</html>
+```
+
+| Part | Rule |
+|---|---|
+| `data-board` | slug, unique in the file; up to 24 boards |
+| `data-title` | shown above the board; default the id |
+| `data-w`, `data-h` | px, 120..4000; default 1280 × 800 |
+| `data-x`, `data-y` | px on the canvas; a board without both is placed after the previous one, left to right, 80 px apart |
+| `data-knob-<name>="a\|b\|c"` | a control the operator switches without a turn: on `<html>` for every board, on a board for that one (the board's wins). Name a slug; 2..8 options of up to 24 characters; up to 6 per scope. The first option is the start |
+| `<style>` outside a board | copied into every board, before its content |
+| anything else outside a board | ignored |
+
+- Each board runs alone in the F17 cage (`sandbox="allow-scripts"`, `default-src 'none'`, inline
+  script and style, `img-src data:`): no network, no web font, no `eval`, no storage, nothing
+  shared between two boards.
+- Knobs reach the board as attributes of its root: `<html data-theme="light">`. CSS selects on
+  them; a script may listen for `knob` on `document` (`detail: { name, value }`).
+- `<a href="#<board>">` moves the operator's view to that board: a flow across screens is boards
+  and links. A flow that carries state lives in one board, as script. Any other navigation is
+  dropped.
+- The operator uses a board as a page, and comments on an element or a board at any point of a
+  flow. Comments come back as one message in the terminal (C1 `canvas.send`), each with the
+  board, the element, the knobs chosen and the steps taken before it.
+- When the file changes, the viewer applies the difference between the previous and the new text
+  of each board to the live page, so a flow in progress keeps its place; a board whose `<script>`
+  changed starts over. A board the file no longer has goes away.
+
 ### `ui_panel_remove`
 
 ```ts
@@ -299,6 +377,10 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 4. Names, schemas and semantics above are immutable without a bump of this contract.
 
 ## Changelog
+
+- 4.3.0 — `ui_canvas_open` and the design file (F45): boards the operator pans, uses as pages and
+  comments on, read from a file the model edits with its own tools. Kind `canvas` on the wire,
+  written by the daemon alone. One more WHEN TO USE line in the instructions.
 
 - 4.2.0 — diff content gains `comments`, the agent's findings on lines, and the daemon-only
   `review` (F39). The instructions say how to review a change.
