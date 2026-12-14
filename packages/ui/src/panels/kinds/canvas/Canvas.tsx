@@ -62,12 +62,6 @@ const PROBLEM: Record<NonNullable<CanvasContent['problem']>, string> = {
   no_boards: 'The file has no board (<template data-board="id">): showing the last render.',
 };
 
-/** Under CSS `zoom` (the panel's own), client px and layout px differ by this factor. */
-function cssScale(element: HTMLElement): number {
-  const width = element.offsetWidth;
-  return width > 0 ? element.getBoundingClientRect().width / width || 1 : 1;
-}
-
 export function Canvas({ content, panelId, sid }: { content: CanvasContent; panelId: string; sid: string }): JSX.Element {
   const key = panelKey(sid, panelId);
   const [remembered] = useState(() => {
@@ -195,16 +189,8 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     if (element === null) return undefined;
     const onWheel = (event: WheelEvent): void => {
       event.preventDefault();
-      const scale = cssScale(element);
       const rect = element.getBoundingClientRect();
-      wheel(
-        event.deltaX,
-        event.deltaY,
-        event.deltaMode,
-        event.ctrlKey || event.metaKey,
-        (event.clientX - rect.left) / scale,
-        (event.clientY - rect.top) / scale,
-      );
+      wheel(event.deltaX, event.deltaY, event.deltaMode, event.ctrlKey || event.metaKey, event.clientX - rect.left, event.clientY - rect.top);
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);
@@ -224,7 +210,6 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
   const onPointerMove = (event: PointerEvent<HTMLDivElement>): void => {
     const last = pointers.current.get(event.pointerId);
     if (last === undefined) return;
-    const scale = cssScale(event.currentTarget);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const [a, b] = [...pointers.current.values()];
     if (a !== undefined && b !== undefined) {
@@ -233,14 +218,12 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
       spread.current = distance;
       if (before === null || before <= 0) return;
       const rect = event.currentTarget.getBoundingClientRect();
-      const px = ((a.x + b.x) / 2 - rect.left) / scale;
-      const py = ((a.y + b.y) / 2 - rect.top) / scale;
+      const px = (a.x + b.x) / 2 - rect.left;
+      const py = (a.y + b.y) / 2 - rect.top;
       setCamera((current) => zoomAt(current ?? HOME, (current ?? HOME).zoom * (distance / before), px, py));
       return;
     }
-    const dx = (event.clientX - last.x) / scale;
-    const dy = (event.clientY - last.y) / scale;
-    setCamera((current) => pan(current ?? HOME, dx, dy));
+    setCamera((current) => pan(current ?? HOME, event.clientX - last.x, event.clientY - last.y));
   };
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>): void => {
     pointers.current.delete(event.pointerId);

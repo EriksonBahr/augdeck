@@ -79,11 +79,11 @@ describe('stepZoom (C6 4.3.0)', () => {
 });
 
 describe('panel zoom (F41, C6 4.3.0)', () => {
-  it('sits in the header of every kind but mermaid, in the dock and expanded', () => {
+  it('sits in the header of every kind but mermaid and canvas, in the dock and expanded', () => {
     for (const kind of panelKindSchema.options) {
       setPanels([makePanel({ panelId: `p-${kind}`, sid: 's1', kind, content: {} })], 's1');
       const view = renderHost();
-      if (kind === 'mermaid') {
+      if (kind === 'mermaid' || kind === 'canvas') {
         expect(group(), kind).toBeNull();
         expand();
         expect(host().dataset['expanded']).toBe('true');
@@ -219,12 +219,15 @@ describe('panel zoom (F41, C6 4.3.0)', () => {
     expect(level()).toBe('90%');
   });
 
-  it('never scales a mermaid body, whatever the store holds for its key', () => {
-    setPanels([makePanel({ panelId: 'flow', sid: 's1', kind: 'mermaid', content: {} })], 's1');
-    act(() => usePanelZoom.setState({ levels: new Map([[panelKey('s1', 'flow'), 200]]) }));
-    renderHost();
-    expect(group()).toBeNull();
-    expect(bodyZoom()).toBe('');
+  it('never scales a mermaid or canvas body, whatever the store holds for its key', () => {
+    for (const kind of ['mermaid', 'canvas'] as const) {
+      setPanels([makePanel({ panelId: 'flow', sid: 's1', kind, content: {} })], 's1');
+      act(() => usePanelZoom.setState({ levels: new Map([[panelKey('s1', 'flow'), 200]]) }));
+      const view = renderHost();
+      expect(group(), kind).toBeNull();
+      expect(bodyZoom(), kind).toBe('');
+      view.unmount();
+    }
   });
 
   it('rebuilds nothing: the same body, the same app frame and its window', () => {

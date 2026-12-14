@@ -74,7 +74,8 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   );
   const active = visible.find((panel) => panelKey(panel.sid, panel.panelId) === selected) ?? visible[0];
   const activeKey = active === undefined ? null : panelKey(active.sid, active.panelId);
-  const zoomable = active !== undefined && active.kind !== 'mermaid';
+  // Both draw their own zoom; the panel's would scale it a second time.
+  const zoomable = active !== undefined && active.kind !== 'mermaid' && active.kind !== 'canvas';
   const zoom = usePanelZoom((s) => (zoomable && activeKey !== null ? s.levels.get(activeKey) : undefined) ?? ZOOM_DEFAULT);
   const hostsExpand = placement === 'context';
   const expanded =
