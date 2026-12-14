@@ -221,13 +221,14 @@ CanvasComment = { board: string(1..200),                // a file's board id; a 
   panel shows; a later save writes the same target.
 - A draft **folder** (3.4.0) is copied to `<cwd>/design/<folder name>/`: every `.html`, `.htm`,
   `.css` and `.md` file directly in it and directly in its subfolders, at the same relative path,
-  each written as above. `savedHash` is the sha256 of the lines `<relative path>\t<sha256 of the
-  file>`, sorted, each ending in a newline. A target file that exists and differs from the one
-  being written makes the whole save `target_changed`, with nothing written, unless the target
-  folder's own files of those kinds hash to `savedHash`: nobody touched the copy since the last
-  save. A file only the target has is left alone: a page removed from the draft stays in the
-  copy until someone deletes it. `saved` compares the draft folder on disk, by the
-  same hash, on every read.
+  each written as above. `savedHash` is the hash of **the copy as the save left it**: the sha256
+  of the lines `<relative path>\t<sha256 of the file>`, sorted, each ending in a newline, over
+  the target folder's own files of those kinds once written. A target file that exists and
+  differs from the one being written makes the whole save `target_changed`, with nothing
+  written, unless the target folder hashes to `savedHash`: nobody touched the copy since the
+  last save. A file only the target has is left alone: a page removed from the draft stays in
+  the copy until someone deletes it, and does not make a later save `target_changed`. `saved` is
+  true when every file of the draft is in the copy with the same bytes, checked on every read.
 - Errors, always with `reqId` and nothing written: `unknown_panel` (no such panel, or not a
   `canvas`), `not_a_draft`, `target_changed`, `write_failed` (`msg` carries the reason; a `cwd`
   that is gone is one).

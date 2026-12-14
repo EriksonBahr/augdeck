@@ -299,7 +299,7 @@ Content["canvas"] = { path: string,                 // absolute: the file, or th
                       notes?: string[],             // 4.4.0: up to 8 lines of string(<=200): what was left out and why
                       problem?: "missing"|"too_large"|"no_boards",
                       savedTo?: string,             // draft: absolute path of the project copy
-                      savedHash?: string,           // sha256 hex of what that copy was written with (C1 "Canvas")
+                      savedHash?: string,           // sha256 hex: a file, the text the copy was written with; a folder, the copy as the save left it (C1 "Canvas")
                       saved?: boolean }             // draft: the project copy equals the draft
 
 CanvasPage  = { file: string(1..200), html: string }   // `file` relative to `path`, `/`-separated: "02-pay.html", "errors/01-declined.html"
