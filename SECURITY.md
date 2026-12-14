@@ -25,10 +25,13 @@ a way to run commands as you, so the boundary that matters is who can reach it.
     GitHub issue and submit the form yourself; its text carries no host name, project name or
     session id;
   - the update check of a signed desktop build asks GitHub for the latest release. It sends
-    nothing about you.
-- Sessions start Claude Code with `--dangerously-skip-permissions` unless
-  `AUGDECK_SKIP_PERMISSIONS=0` is set. With the default, Claude Code does not ask before it runs a
-  tool.
+    nothing about you;
+  - an unsigned desktop build asks GitHub's public API for the project's release list shortly
+    after start and every 6 hours, to tell you a newer release exists. The request carries the client name
+    `AugDeck` and nothing about you or your machine.
+- Claude Code's permission prompts are left as they are. Only `AUGDECK_SKIP_PERMISSIONS=1`, or
+  the desktop app started with `--skip-permissions`, starts sessions with
+  `--dangerously-skip-permissions`.
 
 ## In scope
 

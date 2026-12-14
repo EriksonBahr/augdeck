@@ -3,7 +3,7 @@
 Updated on every merge/gate. Source of truth about what is done, what was decided and
 which contract deviations were approved.
 
-## Now (2026-12-13)
+## Now (2026-12-14)
 
 Work happens on `main`. Sections further down that describe a removed feature are history.
 
@@ -17,9 +17,18 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
 - macOS app menu: **Open at Login**, off by default.
+- Unsigned macOS and Windows builds check the public release list at start and every 6 h; a newer
+  release (pre-releases count) → one notification, and on macOS "Download AugDeck <version>…" in
+  the app menu (F34). Chosen over `electron-updater`: its GitHub provider resolves
+  `/releases/latest`, which skips pre-releases.
+- Builds that auto-update (Linux; signed macOS and Windows) accept pre-releases. Not verified on
+  a Linux machine.
+- Permission prompts: on, as Claude Code ships. `AUGDECK_SKIP_PERMISSIONS=1` or the app's
+  `--skip-permissions` starts sessions with `--dangerously-skip-permissions` (the default until
+  `v0.9.0`).
 - Licence: MIT.
 
-**Canvas panel after `v0.9.0`** (F46, unreleased, on the branch `f45/canvas-panel`)
+**Canvas panel after `v0.10.0`** (F46, unreleased, on the branch `f45/canvas-panel`)
 
 | Part | What | State |
 |---|---|---|
@@ -31,7 +40,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | skill | `augdeck-canvas`, routed from `augdeck`; `augdeck-canvas-kit` (`kit.css` and its class table) | implemented |
 
 - The viewer never writes the design file; the agent is the editor.
-- Run on the branch, `main` (`v0.9.0`) merged in: 97 files, 1367 passed, 1 skipped;
+- Run on the branch, `main` (`v0.10.0`) merged in: 97 files, 1367 passed, 1 skipped;
   `pnpm e2e --tags "@canvas"` 8 passed. The whole e2e suite has not run since the merge, and
   `e2e/support/prompts.ts` changed since.
 - Cost, measured once (`docs/notes/canvas-cost.md`): a three-board flow 2,031 output tokens and a
@@ -60,6 +69,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   the host while the attach was in flight, and the terminal stayed cut under the dock.
 - With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
 - Full run before `v0.9.0`: `pnpm e2e` 68 passed in 17 minutes; `e2e:desktop` 2 passed.
+- Full run before `v0.10.0`: `pnpm e2e` 69 passed in 17 minutes; `e2e:desktop` 2 passed.
 - A light theme is specified in F42 and not shipped.
 
 **Removed in `v0.9.0`**
@@ -85,12 +95,12 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 88 files, 1138 passed, 1 skipped. The mermaid fallback test in `kinds.test.tsx` failed once in a
+- Suite: 89 files, 1170 passed, 1 skipped. The mermaid fallback test in `kinds.test.tsx` failed once in a
   full run on a loaded machine and passed alone three times.
 
 **End to end**
 
-- `e2e/`: 63 Gherkin scenarios on Playwright + playwright-bdd, against the built daemon and UI, with
+- `e2e/`: 65 Gherkin scenarios on Playwright + playwright-bdd, against the built daemon and UI, with
   the real `claude`. Local only, never in CI. Strategy, tags and the impact table: `03-TESTING.md`.
 - `gates/` is gone; what `m4` checked of features that still exist is now scenarios.
 - Full run before `v0.8.0`: 66 passed, 1 failed, 16 minutes; `e2e:desktop` 2 passed. The failure
@@ -123,6 +133,13 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - The macOS build of `v0.8.0` was started on a temporary home: it answers as 0.8.0, serves the
   interface, and its daemon stopped in about 3 s with the window connected. No session was
   opened in it.
+- `v0.10.0` is out as a pre-release, unsigned: permission prompts on by default, a requested
+  report opens as an issue (F35), the release notice (F34), panels stored as `cockpit` (#8).
+  The macOS job was cancelled unstarted for lack of a runner and passed on a rerun; the release
+  carries the installers and updater manifests for the three systems.
+- The macOS build of `v0.10.0` was started on a temporary home: it answers as 0.10.0, serves the
+  interface, and its daemon logs a clean exit at once on SIGTERM. No session was opened in it.
+  The release notice, its menu item and a report opening from the desktop app were not seen.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
@@ -137,7 +154,6 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Never exercised: an automatic update end to end, and the installers on Windows and Linux.
 - Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
-- `--dangerously-skip-permissions` as the default.
 - Code comparator (`proposals/P04-code-comparator.md`): F37 and F39 (review comments sent to the
   session) are done; the rest of the proposal is undecided.
 - F22 was designed on the runner pool and needs a redesign before any work.

@@ -98,6 +98,8 @@ export const APP_RUNTIME = `
     },
     resize: report
   };
+  // Panels stored before the rename call the runtime by its old name.
+  window.cockpit = window.augdeck;
   // A ResizeObserver that could not deliver within one frame is reported as an error event that
   // carries no exception. Nothing threw, so the view stays.
   addEventListener('error', function (event) {

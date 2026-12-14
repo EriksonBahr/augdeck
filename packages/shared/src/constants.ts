@@ -81,15 +81,13 @@ export function augdeckCmd(env: EnvLike = ambientEnv()): string {
 }
 
 /**
- * Sessions run with `--dangerously-skip-permissions` by default: the augdeck is a local
- * single-operator tool and the permission prompt blocks the multi-day runs it exists for.
- * Set `AUGDECK_SKIP_PERMISSIONS=0` to get the prompts back — the C4 `needs_you(permission)`
- * path only ever fires with them on.
+ * Opt-in: `AUGDECK_SKIP_PERMISSIONS=1` starts every session with
+ * `--dangerously-skip-permissions`. Unset, Claude Code asks as it does anywhere else.
  */
 export function skipPermissions(env: EnvLike = ambientEnv()): boolean {
   const raw = env[ENV_KEYS.skipPermissions];
-  if (raw === undefined) return true;
-  return !['0', 'false', 'no', 'off'].includes(raw.trim().toLowerCase());
+  if (raw === undefined) return false;
+  return ['1', 'true', 'yes', 'on'].includes(raw.trim().toLowerCase());
 }
 
 function userHome(env: EnvLike): string {

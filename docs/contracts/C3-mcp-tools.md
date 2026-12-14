@@ -413,8 +413,10 @@ input: { goal: string(<=120) } → { ok: true }
 
 ```ts
 input:  { kind: "missing_component"|"component_limitation"|"tool_friction"|"suggestion"|"bug",
-          summary: string(<=200), details_md?: string(<=2000), wanted_shape?: object }
-result: { ok: true, id: string }        // deterministic id = sha256(kind + normalized summary)
+          summary: string(<=200), details_md?: string(<=2000), wanted_shape?: object,
+          open?: boolean }             // the operator asked for this report in this turn
+result: { ok: true, id: string,         // deterministic id = sha256(kind + normalized summary)
+          opening?: true }              // a viewer was told to open the prefilled issue
 ```
 
 The model is the first to feel a vocabulary gap, and without a channel it contorts itself in silence.
@@ -427,6 +429,17 @@ A report leaves the machine only when the operator opens it as a prefilled GitHu
 submits it (F35). The description says so, and asks for a text that names no project, path,
 person or customer. The public text never carries `host`, `repoBasename`, `cwdHash`, `sid` or
 `claudeSessionId`.
+
+`open: true` is for a report the operator asked for ("report this", "open an issue"). The report
+is stored as any other, and the daemon also sends C1 `feedback.open`: the focused viewer opens
+the prefilled issue in the system browser, with no click in AugDeck. The operator still reads
+and submits the form on GitHub.
+
+- A repeat of an id already filed opens it again; the stored report and its status do not change.
+- `feedback.issues: false` in the config: `open` is ignored and `opening` is absent.
+- `opening: true` says the message was sent, not that a browser opened.
+- The description tells the model to set `open` only on the operator's request, and never to
+  file the issue another way (`gh`, a file in the working folder).
 
 ## Rules
 
@@ -444,6 +457,14 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 - 4.4.0 — `ui_canvas_open` and the design file (F46): boards the operator pans, uses as pages and
   comments on, read from a file the model edits with its own tools. Kind `canvas` on the wire,
   written by the daemon alone. One more WHEN TO USE line in the instructions.
+
+- 4.3.0 — The frame of an `html` and of an `app` panel also answers to `cockpit`, the runtime's
+  name before the rename: the global, and the `cockpit:init` event of an `html` panel. Panels
+  stored before it failed with "cockpit is not defined". New panels use `augdeck`.
+
+- 4.3.0 — `ui_feedback` gains `open` and its result `opening`. Asked for an issue, a session
+  filed the report and left it in the status line, and the operator had to ask a second time to
+  reach GitHub. With `open` the prefilled issue opens in the browser at once (C1 3.3.0).
 
 - 4.2.0 — diff content gains `comments`, the agent's findings on lines, and the daemon-only
   `review` (F39). The instructions say how to review a change.

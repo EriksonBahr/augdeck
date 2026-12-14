@@ -9,6 +9,20 @@ function openOutside(url: string): void {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+/** C1 3.3.0: a report the operator asked a session for opens with no click (C6 5.3.0). */
+export function useFeedbackOpen(): void {
+  const { onFeedbackOpen, send } = useShellServices();
+  useEffect(
+    () =>
+      onFeedbackOpen((item, pending) => {
+        if (!document.hasFocus()) return;
+        openOutside(item.issueUrl);
+        if (pending) send('feedback.resolve', { id: item.id, outcome: 'opened' });
+      }),
+    [onFeedbackOpen, send],
+  );
+}
+
 /**
  * F35: the reports the model filed, each opened as a prefilled GitHub issue or dismissed. A row
  * leaves on the daemon's `feedback.removed`, never on the click.

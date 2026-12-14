@@ -69,8 +69,6 @@ counter in the window title.
 
 **Not there yet:** git worktree isolation per session; answering permission prompts outside the terminal; any remote or mobile access (the daemon refuses non-loopback origins); support for agents other than Claude
 Code; signed and notarized installers and end-to-end auto-update; validation on Windows and Linux.
-Sessions currently start with Claude Code's permission prompts bypassed by default (configurable). That default is
-under review.
 
 ## Where the alternatives are stronger
 
@@ -90,7 +88,7 @@ under review.
   declares but has no browser pane or editor.
 - **Maturity and community.** Vibe Kanban, Happy, opcode and Paradev each have well over 15,000 GitHub stars
   (2026-12-10). Switchboard, Nimbalyst and Claude Desktop ship installers for macOS, Windows and Linux. AugDeck is
-  pre-1.0 (0.9.0), validated on macOS and Windows, with unsigned builds.
+  pre-1.0 (0.10.0), validated on macOS and Windows, with unsigned builds.
 - **Usage analytics and checkpoints.** opcode tracks cost and tokens per model and project, and offers checkpoints with
   restore and fork. AugDeck shows neither.
 - **Native features need no extra install.** Agent view already does fleet state, peek-and-reply, notifications and

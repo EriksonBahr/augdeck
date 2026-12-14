@@ -60,6 +60,13 @@ describe('html panel cage', () => {
     expect(frame.getAttribute('srcdoc')).toContain(MARKUP);
   });
 
+  it('keeps the old runtime name for panels stored before the rename', () => {
+    const doc = srcdocFor('<p>model</p>');
+    expect(doc).toContain('window.cockpit = api;');
+    expect(doc).toContain("new CustomEvent('cockpit:init'");
+    expect(doc.indexOf('window.cockpit = api;')).toBeLessThan(doc.indexOf('<p>model</p>'));
+  });
+
   it('parses the CSP before any model markup', () => {
     const doc = srcdocFor('<p>model</p>');
     expect(HTML_CSP).toBe(

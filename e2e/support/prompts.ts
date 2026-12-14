@@ -99,6 +99,10 @@ export const prompts = {
     `Call the augdeck MCP tool ui_feedback with kind "missing_component", summary ${json(summary)} and ` +
     `details_md "A circular gauge would show a single ratio at a glance." ${ONLY}`,
 
+  feedbackOpen: (summary: string): string =>
+    `Call the augdeck MCP tool ui_feedback with kind "missing_component", summary ${json(summary)}, ` +
+    `details_md "A circular gauge would show a single ratio at a glance." and open true. ${ONLY}`,
+
   bash: (command: string): string =>
     `Use the Bash tool to run exactly this command and nothing else: ${command} ${ONLY}`,
 };

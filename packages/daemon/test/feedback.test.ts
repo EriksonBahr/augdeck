@@ -651,6 +651,102 @@ describe('outbox', () => {
   });
 });
 
+/* --------------------- C3 4.3.0: a report the operator asked for --------------------- */
+
+describe('asked-for reports: open', () => {
+  function opened(bus: FakeBus): FeedbackItem[] {
+    return bus.published
+      .filter((m) => m.t === 'feedback.open')
+      .map((m) => (m.data as ServerData['feedback.open']).item);
+  }
+
+  it('acceptance 1: publishes feedback.upsert, then feedback.open of the same item, and answers opening', async () => {
+    const home = tempDir();
+    const { ctx, bus, registry } = makeContext();
+    const session = registry.create({ cwd: '/Users/ada/dev/app' });
+    const reporter = start(ctx, home);
+
+    const filed = await reporter.file(session.sid, {
+      kind: 'tool_friction',
+      summary: 'panel ids are not listed anywhere',
+      open: true,
+    });
+
+    const id = feedbackId('tool_friction', 'panel ids are not listed anywhere');
+    expect(filed).toEqual({ ok: true, id, opening: true });
+    expect(bus.published.map((m) => m.t)).toEqual(['feedback.upsert', 'feedback.open']);
+    expect(opened(bus)).toEqual(bus.upserts());
+    expect(rows(home).map((row) => [row.id, row.status])).toEqual([[id, 'pending']]);
+    expect('open' in (rows(home)[0]?.report ?? {})).toBe(false);
+  });
+
+  it('acceptance 2: the same id again with open opens the stored report again, upserts nothing and changes nothing', async () => {
+    const home = tempDir();
+    const { ctx, bus, registry } = makeContext();
+    const session = registry.create({ cwd: '/Users/ada/dev/app' });
+    let clock = 1_000;
+    const reporter = start(ctx, home, { now: () => (clock += 1) });
+
+    const first = await reporter.file(session.sid, {
+      kind: 'missing_component',
+      summary: 'no circular gauge component',
+      detailsMd: 'first wording',
+    });
+    const stored = rows(home);
+    const again = await reporter.file(session.sid, {
+      kind: 'missing_component',
+      summary: '  No circular gauge component.  ',
+      detailsMd: 'second wording',
+      open: true,
+    });
+
+    expect(again).toEqual({ ...first, opening: true });
+    expect(bus.published.map((m) => m.t)).toEqual(['feedback.upsert', 'feedback.open']);
+    expect(opened(bus)).toEqual(bus.upserts());
+    expect(rows(home)).toEqual(stored);
+
+    // Opened by a viewer, then asked for once more: opened again, still opened.
+    await bus.resolve({ id: (first as { id: string }).id, outcome: 'opened' });
+    const third = await reporter.file(session.sid, {
+      kind: 'missing_component',
+      summary: 'no circular gauge component',
+      open: true,
+    });
+    expect(third).toEqual({ ...first, opening: true });
+    expect(opened(bus)).toHaveLength(2);
+    expect(bus.upserts()).toHaveLength(1);
+    expect(rows(home).map((row) => row.status)).toEqual(['opened']);
+  });
+
+  it('acceptance 3: without open, no feedback.open and no opening', async () => {
+    const home = tempDir();
+    const { ctx, bus, registry } = makeContext();
+    const session = registry.create({ cwd: '/Users/ada/dev/app' });
+    const reporter = start(ctx, home);
+
+    const filed = await reporter.file(session.sid, { kind: 'bug', summary: 'a stale panel after resume' });
+    const off = await reporter.file(session.sid, { kind: 'bug', summary: 'a stale panel after resume', open: false });
+
+    expect(filed).toEqual({ ok: true, id: feedbackId('bug', 'a stale panel after resume') });
+    expect(off).toEqual(filed);
+    expect(opened(bus)).toEqual([]);
+  });
+
+  it('acceptance 3: with feedback.issues false, open is ignored and nothing is published', async () => {
+    const home = tempDir();
+    writeConfig(home, { feedback: { issues: false } });
+    const { ctx, bus, registry } = makeContext();
+    const session = registry.create({ cwd: '/Users/ada/dev/app' });
+    const reporter = start(ctx, home);
+
+    const filed = await reporter.file(session.sid, { kind: 'suggestion', summary: 'kept here', open: true });
+
+    expect(filed).toEqual({ ok: true, id: feedbackId('suggestion', 'kept here') });
+    expect(bus.published).toEqual([]);
+    expect(rows(home).map((row) => row.status)).toEqual(['pending']);
+  });
+});
+
 /* -------------------------- acceptance 6: rows marked synced -------------------------- */
 
 describe('acceptance 6: a row an earlier build marked synced', () => {
@@ -898,6 +994,73 @@ describe('acceptance 4: viewers over a real WebSocket', () => {
   });
 });
 
+describe('asked-for reports over a real WebSocket', () => {
+  let booted: Booted;
+  const open: Inbox[] = [];
+
+  beforeAll(async () => {
+    booted = await boot();
+  });
+
+  afterAll(async () => {
+    await shutdown(booted, open);
+  });
+
+  function opensOf(inbox: Inbox, id: string): ServerMessage[] {
+    return inbox.messages.filter((m) => m.t === 'feedback.open' && m.data.item.id === id);
+  }
+
+  it('tells the model when to set open and never to file another way', async () => {
+    const { tools } = await booted.mcp.listTools();
+    const feedback = tools.find((tool) => tool.name === 'ui_feedback');
+    expect(feedback?.description).toContain('Set open: true only when the operator asked in this turn');
+    expect(feedback?.description).toContain('Never file it another way (gh, a file in the working folder)');
+    expect(Object.keys(feedback?.inputSchema.properties ?? {})).toContain('open');
+  });
+
+  it('acceptance 1: every viewer gets feedback.upsert, then feedback.open; the model gets opening', async () => {
+    const a = await viewer(booted.daemon.port, open);
+    const result = await booted.mcp.callTool({
+      name: 'ui_feedback',
+      arguments: { kind: 'tool_friction', summary: 'panel ids are not listed in any tool', open: true },
+    });
+    expect(result.isError).toBeFalsy();
+    const { id, opening } = result.structuredContent as { id: string; opening?: true };
+    expect(opening).toBe(true);
+
+    const command = await a.inbox.waitFor((m) => m.t === 'feedback.open' && m.data.item.id === id);
+    const upsert = upsertsOf(a.inbox, id);
+    expect(upsert).toHaveLength(1);
+    const upsertSeq = a.inbox.messages.find((m) => m.t === 'feedback.upsert' && m.data.item.id === id)?.seq ?? 0;
+    expect(command.seq).toBeGreaterThan(upsertSeq);
+    expect((command.data as ServerData['feedback.open']).item).toEqual(upsert[0]);
+  });
+
+  it('acceptance 4: a reconnecting viewer is replayed the upsert, never the earlier feedback.open', async () => {
+    const away = await viewer(booted.daemon.port, open);
+    await drain(away.inbox);
+    const lastSeq = Math.max(...away.inbox.messages.map((m) => m.seq));
+    await away.inbox.close();
+    const live = await viewer(booted.daemon.port, open);
+
+    const id = await report(booted.mcp, { kind: 'bug', summary: 'a stale panel after resume', open: true });
+    await live.inbox.waitFor((m) => m.t === 'feedback.open' && m.data.item.id === id);
+
+    const back = await connect(booted.daemon.port);
+    open.push(back);
+    back.send('hello.client', { lastSeq });
+    await back.waitFor((m) => m.t === 'feedback.upsert' && m.data.item.id === id);
+    await drain(back);
+    expect(back.types()).not.toContain('hello');
+    expect(opensOf(back, id)).toEqual([]);
+
+    const late = await viewer(booted.daemon.port, open);
+    await drain(late.inbox);
+    expect(late.hello.feedback.map((item) => item.id)).toContain(id);
+    expect(opensOf(late.inbox, id)).toEqual([]);
+  });
+});
+
 describe('acceptance 5: feedback.issues false', () => {
   let booted: Booted;
   const open: Inbox[] = [];
@@ -921,5 +1084,20 @@ describe('acceptance 5: feedback.issues false', () => {
 
     const late = await viewer(booted.daemon.port, open);
     expect(late.hello.feedback).toEqual([]);
+  });
+
+  it('ignores open: no feedback.open, and no opening in the result', async () => {
+    const a = await viewer(booted.daemon.port, open);
+    const result = await booted.mcp.callTool({
+      name: 'ui_feedback',
+      arguments: { kind: 'bug', summary: 'asked for, kept here', open: true },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toEqual({
+      ok: true,
+      id: feedbackId('bug', 'asked for, kept here'),
+    });
+    await drain(a.inbox);
+    expect(a.inbox.messages.filter((m) => m.t === 'feedback.open' || m.t === 'feedback.upsert')).toEqual([]);
   });
 });

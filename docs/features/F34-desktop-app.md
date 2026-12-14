@@ -51,8 +51,23 @@ AugDeck (Electron app)            parent process
 - Nothing is recompiled: `node-pty` and `better-sqlite3` (≥13) are N-API. The stage refuses to proceed if one
   of the two does not load under Electron.
 - Auto-update: `electron-updater` with GitHub Releases. Checks at start, downloads in the background,
-  installs on quit. An update failure never prevents the app from opening.
+  installs on quit. An update failure never prevents the app from opening. Pre-releases count
+  (`allowPrerelease`): every release is published as one.
 - Signing via CI environment variables; without credentials the build comes out **unsigned** and warns.
+- Release check, packaged build without auto-update (unsigned macOS and Windows):
+  - 30 s after start, then every 6 h: one anonymous GET of
+    `https://api.github.com/repos/<PROJECT_REPO>/releases?per_page=10`; `User-Agent: AugDeck`, no
+    token, no cookie.
+  - Pre-releases count, drafts and non-semver tags do not; only a version strictly newer than the
+    app's (semver precedence) is announced.
+  - A newer release: one OS notification per version per run, "AugDeck <version> is available";
+    a click opens `https://github.com/<PROJECT_REPO>/releases/tag/<tag>` in the system browser.
+  - macOS: the app menu gains "Download AugDeck <version>…", same page, for the rest of the run.
+    Windows and Linux have no menu: the notification alone.
+  - Nothing blocks or takes focus; every failure is one line in `daemon.log`. A build from source
+    checks nothing.
+  - Logic in `src/releases.ts` (version order, picking the release) and `menuTemplate`; the request,
+    notification and timers in `src/main.ts`.
 
 ## Out of scope
 
@@ -74,3 +89,8 @@ desktop app is the installed way to run AugDeck; the other is from source.
    (trap recorded in F27).
 7. **Not provable here**: end-to-end signing/notarization and auto-update depend on
    credentials and a published release — the report says exactly what is missing.
+8. Release check: `test/releases.test.ts` pins version order, the newest strictly newer
+   pre-release, drafts and odd tags skipped, and the page URL built from the repository;
+   `test/policy.test.ts` pins the menu item. **Human check**: an unsigned packaged build older than
+   the newest release shows the notification once, the click opens the release page, and on macOS
+   the app menu holds "Download AugDeck <version>…".

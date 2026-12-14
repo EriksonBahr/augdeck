@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { TURN_MS } from '../support/app.js';
 import { Given, Then, When } from '../support/fixtures.js';
 import { prompts } from '../support/prompts.js';
 
@@ -57,6 +58,16 @@ When('I review the report on GitHub', async ({ app, world }) => {
   await stubGitHub(app.page);
   const popup = app.page.waitForEvent('popup');
   await app.page.getByTestId('feedback').getByRole('button', { name: 'Review on GitHub' }).click();
+  const page = await popup;
+  world.marks.set('issue url', page.url());
+  await page.close();
+});
+
+When('I ask {string} to open an issue about a missing circular gauge', async ({ app, world }, name: string) => {
+  await stubGitHub(app.page);
+  const popup = app.page.waitForEvent('popup', { timeout: TURN_MS });
+  world.turns.set(name, await app.ask(name, prompts.feedbackOpen(GAUGE_REPORT)));
+  await app.waitTurnEnd(name, world.turn(name));
   const page = await popup;
   world.marks.set('issue url', page.url());
   await page.close();

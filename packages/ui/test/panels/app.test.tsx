@@ -230,6 +230,14 @@ describe('app panel state (C1 2.3.0)', () => {
 });
 
 describe('app panel frame runtime', () => {
+  it('answers a view stored before the rename, which calls the runtime cockpit', () => {
+    const frame = runFrame(
+      'cockpit.view(function (s) { return html`<b>${s.done + cockpit.state.done}</b>`; });',
+      { done: 2 },
+    );
+    expect(frame.root.innerHTML).toContain('<b>4</b>');
+  });
+
   it('gives the view html, augdeck.view, augdeck.state and augdeck.action', () => {
     const frame = runFrame(
       'augdeck.view(function (s) { return html`<b onClick=${function () { ' +

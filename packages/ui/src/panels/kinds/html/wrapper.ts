@@ -18,12 +18,15 @@ const SHIM = `
     action: function (action, payload) { post({ type: 'augdeck:action', action: action, payload: payload }); }
   };
   window.augdeck = api;
+  // Panels stored before the rename use the old name, for the global and for the event.
+  window.cockpit = api;
   addEventListener('message', function (event) {
     if (event.source !== parent) return;
     var data = event.data;
     if (data === null || typeof data !== 'object' || data.type !== 'augdeck:init') return;
     api.props = data.props;
     dispatchEvent(new CustomEvent('augdeck:init', { detail: data.props }));
+    dispatchEvent(new CustomEvent('cockpit:init', { detail: data.props }));
   });
   addEventListener('load', report);
   if (typeof ResizeObserver === 'function') new ResizeObserver(report).observe(document.documentElement);

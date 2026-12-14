@@ -140,6 +140,30 @@ describe('fan-out and replay', () => {
     await back.close();
   });
 
+  it('delivers a command to the viewers connected now and never replays it', async () => {
+    const command = s2c.find((f) => f.t === 'feedback.open')?.valid[0] as ServerMessage;
+    const data = command.data as ServerData['feedback.open'];
+    const away = await connect(h.port);
+    away.send('hello.client', {});
+    const hello = await away.waitForType('hello');
+    await away.close();
+    const live = await connect(h.port);
+    live.send('hello.client', {});
+    await live.waitForType('hello');
+
+    h.bus.publish('feedback.open', data);
+    h.bus.publish('panel.removed', { panelId: 'after-command', sid: 's_1' });
+    await live.waitForType('feedback.open');
+
+    const back = await connect(h.port);
+    back.send('hello.client', { lastSeq: hello.seq });
+    await back.waitFor((m) => m.t === 'panel.removed' && m.data.panelId === 'after-command');
+    expect(back.types()).toEqual(['panel.removed']);
+
+    await live.close();
+    await back.close();
+  });
+
   it('falls back to a full snapshot when lastSeq is not in the ring', async () => {
     const client = await connect(h.port);
     client.send('hello.client', { lastSeq: 9_999_999 });

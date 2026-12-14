@@ -35,6 +35,29 @@ no server of ours.
    version, OS, arch and the contract versions. It never carries `host`, `repoBasename`, `cwdHash`,
    `sid` or `claudeSessionId`.
 
+## Reports the operator asks for (C1 3.3.0, C3 4.3.0, C6 5.3.0)
+
+- Problem: asked "open an issue for this", a session filed the report and it waited in the
+  status line; the operator had to ask again to reach GitHub.
+- `ui_feedback { open: true }`: stored as any report, and the daemon sends `feedback.open`.
+- The focused viewer opens the prefilled issue in the system browser and resolves the report
+  as `opened`, as the **Review on GitHub** button does. The viewer cannot see a refused tab:
+  `window.open` with `noopener` answers `null` for a tab it did open.
+- Decision 1 holds: a human reads and submits the form on GitHub.
+- The skill and the tool description: set `open` only on the operator's request; never file
+  through `gh` or a file in the working folder.
+
+Acceptance:
+
+1. `ui_feedback` with `open` → `feedback.upsert` then `feedback.open`, result `opening: true`.
+2. The same id filed again with `open` → `feedback.open` again, no second `feedback.upsert`.
+3. Without `open`, and with `feedback.issues: false`, no `feedback.open` and no `opening`.
+4. A reconnecting viewer is not sent an earlier `feedback.open`.
+5. Focused viewer: one `window.open` of `issueUrl` and one `feedback.resolve opened`.
+   Unfocused viewer: neither.
+6. Human check: in the desktop app, asking a session to open an issue about AugDeck opens the
+   browser on the prefilled form.
+
 ## Scope
 
 ### Daemon

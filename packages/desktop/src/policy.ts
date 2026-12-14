@@ -84,6 +84,12 @@ export interface LoginItem {
   set: (enabled: boolean) => boolean;
 }
 
+/** A newer release the operator downloads by hand. */
+export interface DownloadItem {
+  version: string;
+  open: () => void;
+}
+
 /**
  * Only macOS needs a menu: without an Edit menu its copy/paste keys do nothing. Nothing here may
  * bind cmd/ctrl+T, W, 1..9 or ctrl+space, which belong to the page (C6).
@@ -92,6 +98,7 @@ export function menuTemplate(
   platform: NodeJS.Platform,
   appName: string,
   login: LoginItem,
+  download: DownloadItem | null = null,
 ): MenuItemConstructorOptions[] | null {
   if (platform !== 'darwin') return null;
   return [
@@ -99,6 +106,9 @@ export function menuTemplate(
       label: appName,
       submenu: [
         { role: 'about' },
+        ...(download === null
+          ? []
+          : [{ label: `Download ${appName} ${download.version}…`, click: () => download.open() }]),
         { type: 'separator' },
         {
           label: 'Open at Login',
@@ -131,6 +141,13 @@ export function menuTemplate(
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }] },
     { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'zoom' }] },
   ];
+}
+
+export const SKIP_PERMISSIONS_FLAG = '--skip-permissions';
+
+/** What the app's own arguments add to the daemon's environment. */
+export function launchEnv(argv: readonly string[]): NodeJS.ProcessEnv {
+  return argv.includes(SKIP_PERMISSIONS_FLAG) ? { AUGDECK_SKIP_PERMISSIONS: '1' } : {};
 }
 
 /** Signing is decided by electron-builder's own variables and nothing else. */

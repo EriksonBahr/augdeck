@@ -2,8 +2,8 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, type WriteStrea
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BIND_HOST, augdeckPort, resolveAugdeckHome } from '@augdeck/shared';
-import { app, BrowserWindow, dialog, Menu, shell } from 'electron';
+import { BIND_HOST, PROJECT_REPO, augdeckPort, resolveAugdeckHome } from '@augdeck/shared';
+import { app, BrowserWindow, dialog, Menu, Notification, shell } from 'electron';
 import updater from 'electron-updater';
 import { healthy, startDaemon, type OwnedDaemon } from './daemon.js';
 import {
@@ -12,23 +12,30 @@ import {
   daemonPath,
   dockIcon,
   lastLines,
+  launchEnv,
   menuTemplate,
   navigationVerdict,
   userDataDir,
   windowChrome,
 } from './policy.js';
+import { newerRelease, type Release } from './releases.js';
 
 const port = augdeckPort(process.env);
 // Resolved once here and handed to the daemon, so its log and its state share one home.
 const home = resolveAugdeckHome(process.env, existsSync);
 const origin = `http://${BIND_HOST}:${port}`;
 const logFile = join(home, 'daemon.log');
+const RELEASE_CHECK_FIRST_MS = 30_000;
+const RELEASE_CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 
 let log: WriteStream | null = null;
 let window: BrowserWindow | null = null;
 let daemon: OwnedDaemon | null = null;
 let confirming = false;
 let quitting = false;
+let available: Release | null = null;
+// Held so its click handler is not garbage-collected while the notification is on screen.
+let notice: Notification | null = null;
 
 function say(text: string): void {
   const line = `${new Date().toISOString()} AugDeck: ${text}\n`;
@@ -55,12 +62,17 @@ function checkForUpdates(): void {
       augdeck?: { updates?: unknown };
     };
     if (meta.augdeck?.updates !== true) {
-      say('auto-update off: unsigned build');
+      say('auto-update off: unsigned build; checking for newer releases instead');
+      setTimeout(() => void checkReleases(), RELEASE_CHECK_FIRST_MS);
+      setInterval(() => void checkReleases(), RELEASE_CHECK_EVERY_MS);
       return;
     }
     const { autoUpdater } = updater;
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
+    // Every release is published as a pre-release; without this the updater asks GitHub for the
+    // latest stable one and finds none.
+    autoUpdater.allowPrerelease = true;
     autoUpdater.on('error', (err: Error) => say(`update failed: ${err.message}`));
     autoUpdater.on('update-downloaded', (info: { version: string }) =>
       say(`update ${info.version} downloaded; installs on quit`),
@@ -69,6 +81,63 @@ function checkForUpdates(): void {
   } catch (err) {
     say(`update check failed: ${String(err)}`);
   }
+}
+
+/** One anonymous GET of the public release list; the operator downloads by hand. */
+async function checkReleases(): Promise<void> {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${PROJECT_REPO}/releases?per_page=10`, {
+      headers: { 'User-Agent': 'AugDeck', Accept: 'application/vnd.github+json' },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      say(`release check failed: HTTP ${response.status}`);
+      return;
+    }
+    const found = newerRelease(await response.json(), app.getVersion(), PROJECT_REPO);
+    if (found === null || found.version === available?.version) return;
+    available = found;
+    say(`AugDeck ${found.version} is available: ${found.url}`);
+    applyMenu();
+    announce(found);
+  } catch (err) {
+    say(`release check failed: ${String(err)}`);
+  }
+}
+
+function announce(release: Release): void {
+  if (!Notification.isSupported()) return;
+  notice = new Notification({
+    title: `${app.name} ${release.version} is available`,
+    body: 'Click to open the release page and download it.',
+  });
+  notice.on('click', () => openRelease(release.url));
+  notice.on('failed', (_event, error) => say(`the release notification failed: ${error}`));
+  notice.show();
+}
+
+function openRelease(url: string): void {
+  if (navigationVerdict(url, origin) !== 'external') return;
+  shell.openExternal(url).catch((err: unknown) => say(`could not open ${url}: ${String(err)}`));
+}
+
+function applyMenu(): void {
+  const release = available;
+  const template = menuTemplate(
+    process.platform,
+    app.name,
+    {
+      enabled: app.getLoginItemSettings().openAtLogin,
+      set(enabled) {
+        app.setLoginItemSettings({ openAtLogin: enabled });
+        const held = app.getLoginItemSettings().openAtLogin;
+        if (held !== enabled) say(`the system refused to turn open-at-login ${enabled ? 'on' : 'off'}`);
+        return held;
+      },
+    },
+    release === null ? null : { version: release.version, open: () => openRelease(release.url) },
+  );
+  Menu.setApplicationMenu(template === null ? null : Menu.buildFromTemplate(template));
 }
 
 /** cmd+Q, the window's close button and a SIGTERM to the app all arrive here. */
@@ -130,16 +199,7 @@ function openWindow(): void {
 async function boot(): Promise<void> {
   const icon = dockIcon(process.platform, app.isPackaged, app.getAppPath());
   if (icon !== null) app.dock?.setIcon(icon);
-  const template = menuTemplate(process.platform, app.name, {
-    enabled: app.getLoginItemSettings().openAtLogin,
-    set(enabled) {
-      app.setLoginItemSettings({ openAtLogin: enabled });
-      const held = app.getLoginItemSettings().openAtLogin;
-      if (held !== enabled) say(`the system refused to turn open-at-login ${enabled ? 'on' : 'off'}`);
-      return held;
-    },
-  });
-  Menu.setApplicationMenu(template === null ? null : Menu.buildFromTemplate(template));
+  applyMenu();
   mkdirSync(home, { recursive: true });
   const out = createWriteStream(logFile, { flags: 'a' });
   log = out;
@@ -157,6 +217,7 @@ async function boot(): Promise<void> {
         cwd: root,
         env: {
           ...process.env,
+          ...launchEnv(process.argv),
           AUGDECK_PORT: String(port),
           AUGDECK_HOME: home,
           PATH: daemonPath(process.env['PATH'], homedir(), process.platform),

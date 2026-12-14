@@ -11,7 +11,7 @@ import {
 } from '@augdeck/shared';
 import { makeFeedbackItem } from '../../src/shell/__fixtures__/fakeServices';
 import { useShellStore } from '../../src/shell/shellStore';
-import { useAugDeckStore } from '../../src/state/store';
+import { onFeedbackOpen, useAugDeckStore } from '../../src/state/store';
 
 const NOW = 1_760_000_000_000;
 const MIN = 60_000;
@@ -143,6 +143,62 @@ describe('F35 feedback dialog', () => {
   });
 });
 
+/* ---------------------- a report the operator asked for ---------------------- */
+
+describe('F35 acceptance 5: the shell on feedback.open', () => {
+  const TAB = {} as Window;
+
+  it('focused: one window.open of issueUrl outside, one feedback.resolve opened, no list', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const open = vi.spyOn(window, 'open').mockImplementation(() => TAB);
+    const fake = renderShell();
+    fake.setFeedback([GAUGE]);
+
+    act(() => fake.deliverFeedbackOpen(GAUGE));
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(GAUGE.issueUrl, '_blank', 'noopener,noreferrer');
+    expect(fake.sentOf('feedback.resolve')).toEqual([{ id: GAUGE.id, outcome: 'opened' }]);
+    expect(screen.queryByTestId('feedback')).toBeNull();
+  });
+
+  it('unfocused: no window.open and no feedback.resolve', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    const open = vi.spyOn(window, 'open').mockImplementation(() => TAB);
+    const fake = renderShell();
+    fake.setFeedback([GAUGE]);
+
+    act(() => fake.deliverFeedbackOpen(GAUGE));
+
+    expect(open).not.toHaveBeenCalled();
+    expect(fake.sentOf('feedback.resolve')).toEqual([]);
+    expect(screen.queryByTestId('feedback')).toBeNull();
+  });
+
+  it('a report not in this viewer\'s list: opens it and resolves nothing', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const open = vi.spyOn(window, 'open').mockImplementation(() => TAB);
+    const fake = renderShell();
+
+    act(() => fake.deliverFeedbackOpen(GAUGE));
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(fake.sentOf('feedback.resolve')).toEqual([]);
+  });
+
+  it('window.open answering null, as Chromium does for a noopener tab: still resolves', () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+    const fake = renderShell();
+    fake.setFeedback([GAUGE]);
+
+    act(() => fake.deliverFeedbackOpen(GAUGE));
+
+    expect(fake.sentOf('feedback.resolve')).toEqual([{ id: GAUGE.id, outcome: 'opened' }]);
+    expect(screen.queryByTestId('feedback')).toBeNull();
+  });
+});
+
 /* ------------------------------ store ------------------------------ */
 
 let seq = 0;
@@ -186,6 +242,26 @@ describe('F35 store', () => {
 
     apply('hello', hello([]));
     expect(useAugDeckStore.getState().feedback.size).toBe(0);
+  });
+
+  it('hands feedback.open to its listeners once, with whether the report is pending, and keeps none of it', () => {
+    apply('hello', hello([GAUGE]));
+    const heard: Array<[string, boolean]> = [];
+    const stop = onFeedbackOpen((item, pending) => heard.push([item.id, pending]));
+    const before = useAugDeckStore.getState().feedback;
+
+    apply('feedback.open', { item: GAUGE });
+    apply('feedback.open', { item: IDS });
+    expect(heard).toEqual([
+      [GAUGE.id, true],
+      [IDS.id, false],
+    ]);
+    expect(useAugDeckStore.getState().feedback).toBe(before);
+    expect(useAugDeckStore.getState().lastSeq).toBe(seq);
+
+    stop();
+    apply('feedback.open', { item: GAUGE });
+    expect(heard).toHaveLength(2);
   });
 
   it('reads a hello from an older daemon as no reports', () => {

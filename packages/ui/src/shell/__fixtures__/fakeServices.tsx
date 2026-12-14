@@ -7,6 +7,7 @@ import type {
   ServerData,
   Session,
 } from '@augdeck/shared';
+import type { FeedbackOpenListener } from '../../state/store';
 import type { ConnectionStatus } from '../../state/ws-client';
 import { byLastActive } from '../lastActive';
 import { byNewest, type ShellServices } from '../services';
@@ -55,6 +56,8 @@ export interface FakeShellServices {
   setHistory: (history: Session[] | null) => void;
   /** What `hello.feedback` and the `feedback.*` broadcasts would have left pending. */
   setFeedback: (feedback: FeedbackItem[]) => void;
+  /** A C1 `feedback.open` arriving; `pending` is read from what `setFeedback` left. */
+  deliverFeedbackOpen: (item: FeedbackItem) => void;
   /** What a C1 `error` from the daemon would have delivered. */
   setLastError: (error: ServerData['error'] | null) => void;
   setConnection: (connection: ConnectionStatus) => void;
@@ -75,6 +78,7 @@ export function createFakeServices(
   let connection: ConnectionStatus = 'open';
   let serverVersion: string | null = null;
   const listeners = new Set<() => void>();
+  const openListeners = new Set<FeedbackOpenListener>();
   const sent: SentMessage[] = [];
 
   const subscribe = (listener: () => void): (() => void) => {
@@ -98,6 +102,12 @@ export function createFakeServices(
       useGroups: () => useSyncExternalStore(subscribe, groupSnapshot, groupSnapshot),
       useHistory: () => useSyncExternalStore(subscribe, historySnapshot, historySnapshot),
       useFeedback: () => useSyncExternalStore(subscribe, feedbackSnapshot, feedbackSnapshot),
+      onFeedbackOpen: (fn) => {
+        openListeners.add(fn);
+        return () => {
+          openListeners.delete(fn);
+        };
+      },
       useLastError: () => useSyncExternalStore(subscribe, errorSnapshot, errorSnapshot),
       useConnection: () => useSyncExternalStore(subscribe, connectionSnapshot, connectionSnapshot),
       useServerVersion: () => useSyncExternalStore(subscribe, versionSnapshot, versionSnapshot),
@@ -119,6 +129,10 @@ export function createFakeServices(
     setFeedback: (next) => {
       feedback = [...next].sort(byNewest);
       notify();
+    },
+    deliverFeedbackOpen: (item) => {
+      const pending = feedback.some((f) => f.id === item.id);
+      for (const fn of [...openListeners]) fn(item, pending);
     },
     setLastError: (next) => {
       lastError = next;
