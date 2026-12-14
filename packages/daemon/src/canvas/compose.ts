@@ -1,33 +1,36 @@
 import type { CanvasComment, CanvasContent } from '@augdeck/shared';
 import { stripControl } from '../composer/index.js';
-import { shownPath } from './rules.js';
+import { attributesOf, shownPath } from './rules.js';
 
-const CLOSING = 'Edit the file to address these; the canvas follows your edits.';
+const CLOSING_FILE = 'Edit the file to address these; the canvas follows your edits.';
+const CLOSING_PAGES = 'Edit the pages to address these; the canvas follows your edits.';
 const OPENING_TEMPLATE = /<template\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
-const ATTRIBUTE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
 
 /**
  * C1 "Canvas": the one message `canvas.send` pastes, control characters removed. `canvas` is the
- * panel's content: each board is named with the line of its opening tag in the text it holds.
+ * panel's content: a file's board is named with the line of its opening tag in the text it holds,
+ * a folder's page by its file alone.
  */
 export function composeCanvasComments(
-  canvas: Pick<CanvasContent, 'path' | 'html'>,
+  canvas: Pick<CanvasContent, 'path' | 'html' | 'pages'>,
   cwd: string,
   comments: CanvasComment[],
 ): string {
-  const lines = boardLines(canvas.html);
+  const folder = canvas.pages !== undefined;
+  const lines = folder ? new Map<string, number>() : boardLines(canvas.html);
   const items = comments.map((comment, i) => {
     const prefix = `${i + 1}. `;
     const indent = ' '.repeat(prefix.length);
     const body = comment.body.replace(/\r\n?/g, '\n').split('\n').map((line) => `${indent}${line}`);
-    return [`${prefix}${heading(comment, lines.get(comment.board))}`, ...body].join('\n');
+    return [`${prefix}${heading(comment, folder ? 'page' : 'board', lines.get(comment.board))}`, ...body].join('\n');
   });
-  const message = [`Canvas comments on ${shownPath(canvas.path, cwd)} (${comments.length}):`, '', ...items, '', CLOSING];
+  const closing = folder ? CLOSING_PAGES : CLOSING_FILE;
+  const message = [`Canvas comments on ${shownPath(canvas.path, cwd)} (${comments.length}):`, '', ...items, '', closing];
   return stripControl(message.join('\n'));
 }
 
-function heading(comment: CanvasComment, line: number | undefined): string {
-  let text = `board "${comment.board}"${line === undefined ? '' : ` (line ${line})`}, `;
+function heading(comment: CanvasComment, kind: 'board' | 'page', line: number | undefined): string {
+  let text = `${kind} "${oneLine(comment.board)}"${line === undefined ? '' : ` (line ${line})`}, `;
   if (comment.target === undefined) {
     text += 'whole board';
   } else {
@@ -48,17 +51,10 @@ function boardLines(html: string): Map<string, number> {
   let at = 0;
   for (const match of html.matchAll(OPENING_TEMPLATE)) {
     for (; at < match.index; at++) if (html.charCodeAt(at) === 10) line++;
-    const board = boardOf(match[1] ?? '');
+    const board = attributesOf(match[1] ?? '').get('data-board');
     if (board !== undefined && !lines.has(board)) lines.set(board, line);
   }
   return lines;
-}
-
-function boardOf(attributes: string): string | undefined {
-  for (const [, name, double, single, bare] of attributes.matchAll(ATTRIBUTE)) {
-    if (name?.toLowerCase() === 'data-board') return double ?? single ?? bare ?? '';
-  }
-  return undefined;
 }
 
 /** The heading is one line: what the viewer picked may carry newlines of its own. */

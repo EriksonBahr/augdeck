@@ -1,4 +1,4 @@
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 import { z } from 'zod';
 import {
   parsePanelContent,
@@ -12,9 +12,18 @@ import type { HookEvent, HookIngest } from '../hooks/index.js';
 import type { PanelStore } from '../mcp/panels.js';
 import type { DaemonContext } from '../seams.js';
 import { composeCanvasComments } from './compose.js';
-import { readDesign, realPath } from './design.js';
-import { contentFromRead, contentWithProblem, designPath, isVisibleChange } from './rules.js';
-import { saveDraft } from './save.js';
+import { designChild, linkedStyles, listDesigns, readDesign, realPath } from './design.js';
+import {
+  contentFromRead,
+  contentWithProblem,
+  designPanelId,
+  designPath,
+  isInside,
+  isStyleName,
+  isVisibleChange,
+  type DesignFile,
+} from './rules.js';
+import { draftHash, saveDraft } from './save.js';
 
 export { composeCanvasComments } from './compose.js';
 export { readDesign } from './design.js';
@@ -41,13 +50,19 @@ export type CanvasOpenResult =
 const WRITERS = new Set(['Write', 'Edit', 'MultiEdit']);
 const writeInputSchema = z.object({ file_path: z.string().min(1) });
 
+const TITLE_MAX = 60;
+
 function canvasOf(panel: Panel | undefined): { panel: Panel; content: CanvasContent } | null {
   if (panel?.kind !== 'canvas') return null;
   const content = parsePanelContent('canvas', panel.content);
   return content.success ? { panel, content: content.data } : null;
 }
 
-/** C3 `ui_canvas_open`: read the file, upsert the panel, answer with what was read. */
+function afterRead(previous: CanvasContent | undefined, read: DesignFile): CanvasContent {
+  return contentFromRead(previous, read, () => draftHash(read));
+}
+
+/** C3 `ui_canvas_open`: read the design, upsert the panel, answer with what was read. */
 export function openCanvas({ ctx, panels }: CanvasDeps, sid: string, input: CanvasOpenInput): CanvasOpenResult {
   const session = ctx.registry.get(sid);
   if (session === undefined) return { ok: false, error: `unknown augdeck session ${sid}` };
@@ -59,7 +74,7 @@ export function openCanvas({ ctx, panels }: CanvasDeps, sid: string, input: Canv
     sid,
     title: input.title,
     kind: 'canvas',
-    content: contentFromRead(previous, read),
+    content: afterRead(previous, read),
     placement: input.placement_hint ?? 'context',
     pin: input.pin ?? false,
     updatedAt: Date.now(),
@@ -68,7 +83,7 @@ export function openCanvas({ ctx, panels }: CanvasDeps, sid: string, input: Canv
   return { ok: true, panel_id: input.panel_id, boards: read.boards, draft: read.draft };
 }
 
-/** F46, C1 "Canvas": save and send on the bus, and the refresh on the session's own writes. */
+/** F46, C1 "Canvas": save, send, list and open on the bus, and the refresh on the session's own writes. */
 export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick<HookIngest, 'onHookEvent'>): void {
   hooks.onHookEvent((event) => refresh(ctx, panels, event));
 
@@ -115,9 +130,47 @@ export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick
     ctx.bus.sendTo(client, 'canvas.send.ok', { reqId, count: comments.length });
     ctx.log.info({ sid, panelId, count: comments.length }, 'canvas comments reached the session');
   });
+
+  ctx.bus.handle('canvas.list', (raw, client) => {
+    const { sid, reqId } = raw as ClientData['canvas.list'];
+    const session = ctx.registry.get(sid);
+    if (session === undefined) {
+      ctx.bus.sendTo(client, 'error', { code: 'unknown_session', msg: `no session ${sid}`, reqId });
+      return;
+    }
+    ctx.bus.sendTo(client, 'canvas.list.ok', { reqId, designs: listDesigns(session.cwd) });
+  });
+
+  ctx.bus.handle('canvas.open', (raw, client) => {
+    const { sid, reqId, path } = raw as ClientData['canvas.open'];
+    const fail = (code: string, msg: string): void => ctx.bus.sendTo(client, 'error', { code, msg, reqId });
+    const session = ctx.registry.get(sid);
+    if (session === undefined) {
+      fail('unknown_session', `no session ${sid}`);
+      return;
+    }
+    const design = designChild(path, session.cwd);
+    if (design === null) {
+      fail('not_a_design', `${path} is not a direct child of design/ in the session folder`);
+      return;
+    }
+    const shown = panels.list().find((panel) => panel.sid === sid && canvasOf(panel)?.content.path === design);
+    if (shown !== undefined) {
+      ctx.bus.sendTo(client, 'canvas.open.ok', { reqId, panelId: shown.panelId });
+      return;
+    }
+    const name = basename(design);
+    const input = { panel_id: designPanelId(name), title: name.slice(0, TITLE_MAX), path: design };
+    const opened = openCanvas({ ctx, panels }, sid, input);
+    if (!opened.ok) {
+      fail('not_a_design', opened.error);
+      return;
+    }
+    ctx.bus.sendTo(client, 'canvas.open.ok', { reqId, panelId: opened.panel_id });
+  });
 }
 
-/** C2 2.1.0: a write by the session to the file of one of its canvases reads that file again. */
+/** C2 2.2.0: a write by the session to a file one of its canvases shows reads that design again. */
 function refresh(ctx: DaemonContext, panels: PanelStore, event: HookEvent): void {
   if (event.event !== 'PostToolUse' || !WRITERS.has(event.body.tool_name ?? '')) return;
   const input = writeInputSchema.safeParse((event.body as { tool_input?: unknown }).tool_input);
@@ -129,12 +182,19 @@ function refresh(ctx: DaemonContext, panels: PanelStore, event: HookEvent): void
     const found = canvasOf(stored);
     if (found === null) continue;
     written ??= realPath(designPath(input.data.file_path, event.body.cwd || session.cwd));
-    if (found.content.path !== written) continue;
+    if (!touches(found.content, written)) continue;
     const { panel, content } = found;
     const read = readDesign(content.path, session.cwd);
-    const next = read.ok ? contentFromRead(content, read) : contentWithProblem(content, read.problem);
+    const next = read.ok ? afterRead(content, read) : contentWithProblem(content, read.problem);
     if (!isVisibleChange(content, next)) continue;
     panels.upsert({ ...panel, content: next, updatedAt: Date.now() });
     ctx.log.debug({ sid: event.sid, panelId: panel.panelId, problem: next.problem }, 'canvas refreshed');
   }
+}
+
+/** C2 2.2.0: the design's file, a file inside its folder, or a stylesheet it links, read or not. */
+function touches(content: CanvasContent, written: string): boolean {
+  if (written === content.path) return true;
+  if (content.pages !== undefined && isInside(content.path, written)) return true;
+  return isStyleName(written) && linkedStyles(content).includes(written);
 }

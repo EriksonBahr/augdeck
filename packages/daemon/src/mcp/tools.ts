@@ -299,7 +299,7 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
     'ui_canvas_open',
     {
       description:
-        'Show a design file as a canvas of boards the operator pans, uses and comments on: one HTML file, one <template data-board> per screen (the augdeck-canvas skill has the format). Open it once, then edit the file; the canvas follows every edit.',
+        'Show a design as a canvas of boards the operator pans, uses and comments on: one HTML file with one <template data-board> per screen, or a folder of pages, one .html file per screen (the augdeck-canvas skill has both formats). Open it once, then edit the files; the canvas follows every edit.',
       inputSchema: {
         panel_id: slugSchema,
         title: z.string().min(1).max(60),
@@ -308,8 +308,9 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
           .min(1)
           .max(4096)
           .describe(
-            'The design file you wrote, absolute or relative to the session folder: .html or .htm, ' +
-              'at most 512 KB. A draft goes outside the project; the operator can save it into design/.',
+            'The design you wrote, absolute or relative to the session folder: an .html or .htm file of at ' +
+              'most 512 KB, or a folder of pages within 1 MB with its stylesheets. A draft goes outside the ' +
+              'project; the operator can save it into design/.',
           ),
         // C3 2.1.0: an unknown hint (an older model still asking for `bottom`) falls back to `context`.
         placement_hint: panelPlacementSchema.catch('context').optional(),
