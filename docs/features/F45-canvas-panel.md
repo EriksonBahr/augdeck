@@ -95,6 +95,22 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - **`esc`**: with the panel expanded (F38), `esc` closes it from anywhere in the canvas: the
   toolbar, a knob, the background after a pan, inside a board, inside a board's text field. A
   comment box or the comment toggle takes the first `esc`; the next one closes.
+- **Toolbar**, three zones, drawn with the theme's tokens and the app's icons (no emoji):
+
+  | Zone | Where | Holds |
+  |---|---|---|
+  | view | left | the zoom group `−`, percentage, `+`; **Fit** |
+  | act | right | **Comment** (a toggle, pressed and reading **Commenting** while on); for a draft, **Save** as the one primary button, then **Saved** |
+  | vary | a second row named **Variations**; in the first row when the panel is wide enough to hold all three zones | the file's knobs; the working presence at its end |
+
+  - The first row never wraps. At dock width the labels are the short ones (**Save**, **Saved**
+    with the path as its tooltip); wide, **Save to project** and **Saved · design/<file>**.
+  - The **Variations** row is absent when the file has no knob and the session is not working.
+  - While commenting, a strip under the first row reads `Click an element or a board title to
+    comment · Esc cancels`.
+  - The working presence does not use the `needs_you` colour (F42).
+- **Knob control**: a knob of 2 or 3 options is a segmented control, of 4 or more a select; the
+  same control in the toolbar and beside a board's title.
 - **Board**: title above it, its knobs beside the title (file knobs in the toolbar). Scaled by one
   CSS transform on the layer that holds every board.
 - **Use is the default**: clicks reach the board. Inside a board, plain wheel scrolls what can
