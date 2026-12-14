@@ -5,16 +5,16 @@ import { actions, canvasAskKey, useAugDeckStore } from '../../../state';
 /** F45, C1 `canvas.save`: a draft only. A target someone else changed is overwritten only when asked. */
 export function Save({ sid, panelId, content }: { sid: string; panelId: string; content: PanelContent['canvas'] }): JSX.Element | null {
   const ask = useAugDeckStore((s) => s.canvasAsks.get(canvasAskKey(sid, panelId, 'save')));
-  const cwd = useAugDeckStore((s) => s.sessions.get(sid)?.cwd);
   const [answered, setAnswered] = useState<string | null>(null);
   if (!content.draft) return null;
 
   const { savedTo } = content;
   if (content.saved === true && savedTo !== undefined) {
-    const shown = cwd !== undefined && savedTo.startsWith(`${cwd}/`) ? savedTo.slice(cwd.length + 1) : savedTo;
+    // The target is always `<cwd>/design/<file name>`; the cwd as the session spells it may be a link.
+    const name = savedTo.split(/[\\/]/).pop() ?? savedTo;
     return (
       <span className="canvas-saved" data-testid="canvas-saved" title={savedTo}>
-        Saved to {shown}
+        Saved to design/{name}
       </span>
     );
   }

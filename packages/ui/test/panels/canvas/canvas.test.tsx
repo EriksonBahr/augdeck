@@ -570,6 +570,13 @@ describe('canvas · save', () => {
     expect(screen.getByRole('button', { name: 'Save to project' }).hasAttribute('disabled')).toBe(false);
   });
 
+  it('a cwd spelled through a symbolic link still shows the saved path as design/<file name>', () => {
+    act(() => useAugDeckStore.setState({ sessions: new Map([['s1', makeSession({ sid: 's1', cwd: '/tmp/app' })]]) }));
+    renderCanvas(file(), { savedTo: '/private/tmp/app/design/checkout.html', savedHash: 'a'.repeat(64), saved: true });
+    expect(screen.getByTestId('canvas-saved').textContent).toBe('Saved to design/checkout.html');
+    expect(screen.getByTestId('canvas-saved').getAttribute('title')).toBe('/private/tmp/app/design/checkout.html');
+  });
+
   it('target_changed asks before force: Keep sends nothing, Overwrite sends force', () => {
     renderCanvas(file());
     fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
