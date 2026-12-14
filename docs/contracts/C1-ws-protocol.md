@@ -222,10 +222,11 @@ CanvasComment = { board: string(1..200),                // a file's board id; a 
 - A draft **folder** (3.4.0) is copied to `<cwd>/design/<folder name>/`: every `.html`, `.htm`,
   `.css` and `.md` file directly in it and directly in its subfolders, at the same relative path,
   each written as above. `savedHash` is the sha256 of the lines `<relative path>\t<sha256 of the
-  file>`, sorted. A target file that exists and differs from the one being written makes the
-  whole save `target_changed`, with nothing written, unless the target's files at those paths
-  hash to `savedHash`. A file only the target has is left alone: a page removed from the draft
-  stays in the copy until someone deletes it. `saved` compares the draft folder on disk, by the
+  file>`, sorted, each ending in a newline. A target file that exists and differs from the one
+  being written makes the whole save `target_changed`, with nothing written, unless the target
+  folder's own files of those kinds hash to `savedHash`: nobody touched the copy since the last
+  save. A file only the target has is left alone: a page removed from the draft stays in the
+  copy until someone deletes it. `saved` compares the draft folder on disk, by the
   same hash, on every read.
 - Errors, always with `reqId` and nothing written: `unknown_panel` (no such panel, or not a
   `canvas`), `not_a_draft`, `target_changed`, `write_failed` (`msg` carries the reason; a `cwd`
@@ -250,8 +251,8 @@ CanvasComment = { board: string(1..200),                // a file's board id; a 
   reads that part of the file and not all of it; `(line <n>)` is left out for a board the text
   does not have. `"<text>"`, the
   bracket and `after:` are left out when empty. A body's further lines keep the indent.
-- For a folder (3.4.0) an item reads `1. page "<file>", <tag> …` with no line number, `<path>` is
-  the folder, and the last line is `Edit the pages to address these; the canvas follows your
+- For a folder (3.4.0) an item reads `1. page "<file>", <tag> …` with no line number (`whole
+  page` for a comment on the page itself), `<path>` is the folder, and the last line is `Edit the pages to address these; the canvas follows your
   edits.`
 - Errors, always with `reqId`: `unknown_panel`, `session_not_running`.
 
@@ -269,7 +270,8 @@ CanvasDesign = { name: string(1..120),      // the file or folder name
   that already shows it answers; otherwise the daemon opens it as C3's `ui_canvas_open` would,
   with `panel_id` `design-<name as a slug>` and the name as title. The operator switches designs
   without a turn; the session is not told until a comment names the path.
-- Errors, always with `reqId`: `unknown_session`, `not_a_design` (`msg` carries the reason: not
+- Errors, always with `reqId`: `unknown_session`, `panels_off` (`panels.html` is off in
+  `config.json`, as C3's `ui_canvas_open` refuses), `not_a_design` (`msg` carries the reason: not
   under `design/`, unreadable, no board, too large).
 
 ## Flow rules

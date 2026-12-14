@@ -392,6 +392,8 @@ design/checkout/           <- the design: one canvas
 - `href` is relative to the file that holds the link. The target must be a `.css` file inside the
   design's folder or inside the session's `cwd` (symbolic links resolved), up to 256 KB; up to 8
   per design. One that fails is left out and named in `notes`; the boards draw without it.
+- A design and its stylesheets together: up to 1 MB, for a file as for a folder; past it the
+  design is refused as too large.
 - The cage has no network: `@import` and `url()` inside a stylesheet load nothing. `data:` works.
 - A draft outside the `cwd` can link only into its own folder or into the `cwd`.
 
