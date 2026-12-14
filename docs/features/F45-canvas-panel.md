@@ -87,8 +87,14 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - **Cage**: the F17 wrapper and CSP, reused, not copied. Messages are accepted only from the
   board's own `contentWindow`.
 - **Camera**: one per panel, kept while the panel lives. Drag on the background and plain wheel
-  pan; `ctrl`/`cmd` + wheel and pinch zoom about the pointer; toolbar: fit all, 100 %. The first
-  show fits all boards. A file change never moves it.
+  pan; `ctrl`/`cmd` + wheel and pinch zoom about the pointer. Toolbar: `−`, the percentage, `+`,
+  as the panel zoom draws them (F41), and fit all. `−`/`+` go to the next stop of 5, 10, 25, 33,
+  50, 67, 75, 100, 125, 150, 200, 300, 400 %, about the centre of the view, and are disabled at
+  the ends; the percentage is a button back to 100 %. The first show fits all boards. A file
+  change never moves it.
+- **`esc`**: with the panel expanded (F38), `esc` closes it from anywhere in the canvas: the
+  toolbar, a knob, the background after a pan, inside a board, inside a board's text field. A
+  comment box or the comment toggle takes the first `esc`; the next one closes.
 - **Board**: title above it, its knobs beside the title (file knobs in the toolbar). Scaled by one
   CSS transform on the layer that holds every board.
 - **Use is the default**: clicks reach the board. Inside a board, plain wheel scrolls what can
@@ -153,4 +159,5 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 8. A comment made mid-flow carries board, element, knobs and trail; `canvas.send` types the C1 message once and starts the turn.
 9. `canvas.save` writes `<cwd>/design/<name>`; a second save overwrites it; a target changed by someone else is kept until `force`.
 10. `fetch`, `window.top`, cookies and `eval` fail inside a board (read from the page, not through CDP).
-11. Human checks: pan, zoom and pinch on a trackpad; the feel of an edit landing; the outline and tag on a changed element; the canvas in the expanded panel.
+11. Expanded, `esc` closes from the toolbar, a knob, the background after a pan and inside a board; with the comment toggle on it turns the toggle off first.
+12. Human checks: pan, zoom and pinch on a trackpad; the feel of an edit landing; the outline and tag on a changed element; the canvas in the expanded panel.
