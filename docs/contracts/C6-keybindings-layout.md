@@ -242,8 +242,8 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   browser, **Search existing** opens the issue search for its id, **Dismiss** drops it.
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
 - A report the operator asked the session for (C1 `feedback.open`) opens its prefilled issue in
-  the system browser with no click, in the window that has the focus. When the browser refuses
-  the new tab, the "Feedback reports" list opens instead and the report stays pending.
+  the system browser with no click, in the window that has the focus, and leaves the list as
+  one opened with **Review on GitHub** does.
 
 ## Changelog
 

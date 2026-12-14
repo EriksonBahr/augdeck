@@ -41,7 +41,8 @@ no server of ours.
   status line; the operator had to ask again to reach GitHub.
 - `ui_feedback { open: true }`: stored as any report, and the daemon sends `feedback.open`.
 - The focused viewer opens the prefilled issue in the system browser and resolves the report
-  as `opened`. Refused by the browser: the "Feedback reports" list opens instead.
+  as `opened`, as the **Review on GitHub** button does. The viewer cannot see a refused tab:
+  `window.open` with `noopener` answers `null` for a tab it did open.
 - Decision 1 holds: a human reads and submits the form on GitHub.
 - The skill and the tool description: set `open` only on the operator's request; never file
   through `gh` or a file in the working folder.
@@ -53,7 +54,7 @@ Acceptance:
 3. Without `open`, and with `feedback.issues: false`, no `feedback.open` and no `opening`.
 4. A reconnecting viewer is not sent an earlier `feedback.open`.
 5. Focused viewer: one `window.open` of `issueUrl` and one `feedback.resolve opened`.
-   Unfocused viewer: neither. `window.open` returning `null`: the list opens, no resolve.
+   Unfocused viewer: neither.
 6. Human check: in the desktop app, asking a session to open an issue about AugDeck opens the
    browser on the prefilled form.
 

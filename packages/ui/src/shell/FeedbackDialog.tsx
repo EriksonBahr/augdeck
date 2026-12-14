@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { FeedbackItem } from '@augdeck/shared';
-import { actOnFeedbackOpen } from './feedbackOpen';
 import { formatAgo, useMinuteNow } from './lastActive';
 import { useShellServices } from './services';
 import { useShellStore } from './shellStore';
 
-/**
- * Outside the desktop app's window: its open handler hands any external URL to the system browser.
- * `false` when `window.open` answers `null`, which Chromium also does for a `noopener` tab it opened.
- */
-function openOutside(url: string): boolean {
-  return window.open(url, '_blank', 'noopener,noreferrer') !== null;
+/** Outside the desktop app's window: its open handler hands any external URL to the system browser. */
+function openOutside(url: string): void {
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 /** C1 3.3.0: a report the operator asked a session for opens with no click (C6 5.3.0). */
@@ -18,19 +14,11 @@ export function useFeedbackOpen(): void {
   const { onFeedbackOpen, send } = useShellServices();
   useEffect(
     () =>
-      onFeedbackOpen((item, pending) =>
-        actOnFeedbackOpen(item, {
-          focused: document.hasFocus(),
-          pending,
-          open: openOutside,
-          resolve: (id) => send('feedback.resolve', { id, outcome: 'opened' }),
-          showList: () => {
-            const shell = useShellStore.getState();
-            // Single-slot: another dialog keeps what the operator typed in it.
-            if (shell.dialog === 'none') shell.openDialog('feedback');
-          },
-        }),
-      ),
+      onFeedbackOpen((item, pending) => {
+        if (!document.hasFocus()) return;
+        openOutside(item.issueUrl);
+        if (pending) send('feedback.resolve', { id: item.id, outcome: 'opened' });
+      }),
     [onFeedbackOpen, send],
   );
 }

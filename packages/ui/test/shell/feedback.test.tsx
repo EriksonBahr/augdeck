@@ -10,7 +10,6 @@ import {
   type ServerMessageType,
 } from '@augdeck/shared';
 import { makeFeedbackItem } from '../../src/shell/__fixtures__/fakeServices';
-import { actOnFeedbackOpen, type FeedbackOpenEnv } from '../../src/shell/feedbackOpen';
 import { useShellStore } from '../../src/shell/shellStore';
 import { onFeedbackOpen, useAugDeckStore } from '../../src/state/store';
 
@@ -146,48 +145,6 @@ describe('F35 feedback dialog', () => {
 
 /* ---------------------- a report the operator asked for ---------------------- */
 
-function env(overrides: Partial<FeedbackOpenEnv> = {}): FeedbackOpenEnv & { calls: string[] } {
-  const calls: string[] = [];
-  return {
-    calls,
-    focused: true,
-    pending: true,
-    open: (url) => {
-      calls.push(`open ${url}`);
-      return true;
-    },
-    resolve: (id) => calls.push(`resolve ${id}`),
-    showList: () => calls.push('list'),
-    ...overrides,
-  };
-}
-
-describe('F35 acceptance 5: what a viewer does with feedback.open', () => {
-  it('focused: opens the issue once and resolves the pending report', () => {
-    const e = env();
-    actOnFeedbackOpen(GAUGE, e);
-    expect(e.calls).toEqual([`open ${GAUGE.issueUrl}`, `resolve ${GAUGE.id}`]);
-  });
-
-  it('unfocused: neither opens nor resolves', () => {
-    const e = env({ focused: false });
-    actOnFeedbackOpen(GAUGE, e);
-    expect(e.calls).toEqual([]);
-  });
-
-  it('refused tab: shows the list and resolves nothing', () => {
-    const e = env({ open: () => false });
-    actOnFeedbackOpen(GAUGE, e);
-    expect(e.calls).toEqual(['list']);
-  });
-
-  it('a report not in this list: opens it and resolves nothing', () => {
-    const e = env({ pending: false });
-    actOnFeedbackOpen(GAUGE, e);
-    expect(e.calls).toEqual([`open ${GAUGE.issueUrl}`]);
-  });
-});
-
 describe('F35 acceptance 5: the shell on feedback.open', () => {
   const TAB = {} as Window;
 
@@ -218,30 +175,27 @@ describe('F35 acceptance 5: the shell on feedback.open', () => {
     expect(screen.queryByTestId('feedback')).toBeNull();
   });
 
-  it('window.open answering null: the reports list opens and nothing is resolved', () => {
+  it('a report not in this viewer\'s list: opens it and resolves nothing', () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const open = vi.spyOn(window, 'open').mockImplementation(() => TAB);
     const fake = renderShell();
-    fake.setFeedback([GAUGE]);
 
     act(() => fake.deliverFeedbackOpen(GAUGE));
 
     expect(open).toHaveBeenCalledTimes(1);
     expect(fake.sentOf('feedback.resolve')).toEqual([]);
-    expect(rows()).toEqual([`feedback-row-${GAUGE.id}`]);
   });
 
-  it('window.open answering null while another dialog is open: that dialog stays', () => {
+  it('window.open answering null, as Chromium does for a noopener tab: still resolves', () => {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     vi.spyOn(window, 'open').mockImplementation(() => null);
     const fake = renderShell();
     fake.setFeedback([GAUGE]);
-    act(() => useShellStore.getState().openDialog('history'));
 
     act(() => fake.deliverFeedbackOpen(GAUGE));
 
-    expect(useShellStore.getState().dialog).toBe('history');
-    expect(fake.sentOf('feedback.resolve')).toEqual([]);
+    expect(fake.sentOf('feedback.resolve')).toEqual([{ id: GAUGE.id, outcome: 'opened' }]);
+    expect(screen.queryByTestId('feedback')).toBeNull();
   });
 });
 
