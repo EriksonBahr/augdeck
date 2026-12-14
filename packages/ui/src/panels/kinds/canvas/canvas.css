@@ -23,7 +23,8 @@
   font: var(--text-sm) var(--font-ui);
 }
 
-.canvas-toolbar button {
+/* The zoom group keeps the panel zoom's own look (F41). */
+.canvas-toolbar button:where(:not(.panel-zoom button)) {
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -33,7 +34,7 @@
   cursor: pointer;
 }
 
-.canvas-toolbar button:hover {
+.canvas-toolbar button:where(:not(.panel-zoom button)):hover {
   background: var(--bg-hover);
 }
 
@@ -58,12 +59,6 @@
   align-items: center;
   gap: 6px;
   color: var(--danger);
-}
-
-.canvas-zoom-level {
-  min-width: 5ch;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .canvas-presence {

@@ -15,6 +15,8 @@ export interface Size {
 /** F45. */
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
+/** Where `−`/`+` stop, in percent; the ends are ZOOM_MIN and ZOOM_MAX. */
+export const ZOOM_STOPS = [5, 10, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400] as const;
 /** Room around a fitted rectangle, in viewport px: a board's title sits above it. */
 export const FIT_PADDING = 48;
 /** Per wheel pixel; a trackpad pinch arrives as a ctrl+wheel with small deltas. */
@@ -32,6 +34,16 @@ export function zoomAt(camera: Camera, zoom: number, px: number, py: number): Ca
   const next = clampZoom(zoom);
   const ratio = next / camera.zoom;
   return { x: px - (px - camera.x) * ratio, y: py - (py - camera.y) * ratio, zoom: next };
+}
+
+/** The percentage the toolbar shows. */
+export const percent = (zoom: number): number => Math.round(zoom * 100);
+
+/** The next stop past the percentage shown, so a step always changes it; at an end, `zoom` itself. */
+export function nextStop(zoom: number, direction: 1 | -1): number {
+  const level = percent(zoom);
+  const stop = direction > 0 ? ZOOM_STOPS.find((s) => s > level) : ZOOM_STOPS.findLast((s) => s < level);
+  return stop === undefined ? zoom : stop / 100;
 }
 
 /** The whole rectangle in view and centred; never larger than 100 %, so text keeps its size. */

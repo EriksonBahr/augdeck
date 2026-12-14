@@ -233,31 +233,93 @@ describe('canvas · camera', () => {
   it('a plain wheel pans; ctrl or cmd with the wheel zooms about the pointer', () => {
     renderCanvas(file());
     const viewport = screen.getByTestId('canvas-viewport');
-    fireEvent.click(screen.getByTestId('canvas-actual'));
+    fireEvent.click(screen.getByTestId('canvas-zoom'));
     const start = transform();
     fireEvent.wheel(viewport, { deltaX: 10, deltaY: 20 });
     const [x0, y0] = start.match(/-?[\d.]+/g)?.map(Number) ?? [];
     expect(transform()).toBe(`translate(${(x0 ?? 0) - 10}px, ${(y0 ?? 0) - 20}px) scale(1)`);
     fireEvent.wheel(viewport, { deltaY: -50, ctrlKey: true });
-    expect(screen.getByTestId('canvas-zoom').textContent).not.toBe('100 %');
+    expect(screen.getByTestId('canvas-zoom').textContent).not.toBe('100%');
     fireEvent.wheel(viewport, { deltaY: 50, metaKey: true });
-    expect(screen.getByTestId('canvas-zoom').textContent).toBe('100 %');
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('100%');
   });
 
   it('a wheel a board passed up pans or zooms the canvas as if it were over the background', () => {
     renderCanvas(file());
     loadAll();
-    fireEvent.click(screen.getByTestId('canvas-actual'));
+    fireEvent.click(screen.getByTestId('canvas-zoom'));
     const before = transform();
     postFrom(frameOf('pay').contentWindow, { type: 'canvas:wheel', dx: 0, dy: 30, mode: 0, zoom: false, x: 5, y: 5 });
     expect(transform()).not.toBe(before);
     postFrom(frameOf('pay').contentWindow, { type: 'canvas:wheel', dx: 0, dy: -100, mode: 0, zoom: true, x: 5, y: 5 });
-    expect(screen.getByTestId('canvas-zoom').textContent).not.toBe('100 %');
+    expect(screen.getByTestId('canvas-zoom').textContent).not.toBe('100%');
+  });
+
+  it('−, the percentage, + and then Fit all lead the toolbar, drawn as the panel zoom', () => {
+    renderCanvas(file());
+    const toolbar = screen.getByRole('toolbar', { name: 'Canvas' });
+    const group = within(toolbar).getByRole('group', { name: 'Canvas zoom' });
+    expect(group.className).toBe('panel-zoom');
+    const fitted = fit({ x: 0, y: 0, w: 390 * 2 + GAP, h: 1300 }, VIEW).zoom;
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['−', `${Math.round(fitted * 100)}%`, '+']);
+    expect(group.nextElementSibling).toBe(screen.getByTestId('canvas-fit'));
+    expect(screen.getByTestId('canvas-zoom').className).toBe('panel-zoom-level');
+    expect(within(toolbar).queryByText('100 %')).toBeNull();
+  });
+
+  it('− and + go to the next stop from where the wheel left the zoom, about the centre of the view', () => {
+    renderCanvas(file());
+    fireEvent.click(screen.getByTestId('canvas-zoom'));
+    const viewport = screen.getByTestId('canvas-viewport');
+    // exp(-0.01 · 47.8) ≈ 0.62
+    fireEvent.wheel(viewport, { deltaY: 47.8, ctrlKey: true, clientX: 0, clientY: 0 });
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('62%');
+    const centre = { x: VIEW.w / 2, y: VIEW.h / 2 };
+    const at = (): { x: number; y: number; zoom: number } => {
+      const [, x, y, zoom] = /^translate\((.+)px, (.+)px\) scale\((.+)\)$/.exec(transform()) ?? [];
+      return { x: Number(x), y: Number(y), zoom: Number(zoom) };
+    };
+    const under = (camera: { x: number; y: number; zoom: number }) => ({
+      x: (centre.x - camera.x) / camera.zoom,
+      y: (centre.y - camera.y) / camera.zoom,
+    });
+    const before = under(at());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('67%');
+    expect(at().zoom).toBe(0.67);
+    expect(under(at()).x).toBeCloseTo(before.x);
+    expect(under(at()).y).toBeCloseTo(before.y);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }));
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('33%');
+    expect(under(at()).x).toBeCloseTo(before.x);
+  });
+
+  it('− and + are disabled at 5 % and 400 %; the percentage goes back to 100 % about the centre', () => {
+    renderCanvas(file());
+    const zoomIn = screen.getByRole('button', { name: 'Zoom in' });
+    const zoomOut = screen.getByRole('button', { name: 'Zoom out' });
+    for (let i = 0; i < 20; i += 1) fireEvent.click(zoomIn);
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('400%');
+    expect(zoomIn).toHaveProperty('disabled', true);
+    expect(zoomOut).toHaveProperty('disabled', false);
+    for (let i = 0; i < 20; i += 1) fireEvent.click(zoomOut);
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('5%');
+    expect(zoomOut).toHaveProperty('disabled', true);
+    expect(zoomIn).toHaveProperty('disabled', false);
+
+    const reset = screen.getByRole('button', { name: 'Reset zoom (5%)' });
+    fireEvent.click(reset);
+    expect(screen.getByTestId('canvas-zoom').textContent).toBe('100%');
+    expect(reset.getAttribute('aria-label')).toBe('Reset zoom (100%)');
+    expect(transform()).toMatch(/scale\(1\)$/);
   });
 
   it('dragging the background pans', () => {
     renderCanvas(file());
-    fireEvent.click(screen.getByTestId('canvas-actual'));
+    fireEvent.click(screen.getByTestId('canvas-zoom'));
     const viewport = screen.getByTestId('canvas-viewport');
     const [x0, y0] = transform().match(/-?[\d.]+/g)?.map(Number) ?? [];
     fireEvent.pointerDown(viewport, { pointerId: 1, button: 0, clientX: 100, clientY: 100 });
@@ -309,7 +371,7 @@ describe('canvas · lifecycle', () => {
     );
     const view = renderHost();
     expect(view.container.querySelectorAll('iframe')).toHaveLength(3);
-    fireEvent.click(screen.getByTestId('canvas-actual'));
+    fireEvent.click(screen.getByTestId('canvas-zoom'));
     fireEvent.wheel(screen.getByTestId('canvas-viewport'), { deltaX: 40, deltaY: 0 });
     fireEvent.change(screen.getByRole('toolbar').querySelector('select') as HTMLSelectElement, { target: { value: 'light' } });
     const camera = transform();

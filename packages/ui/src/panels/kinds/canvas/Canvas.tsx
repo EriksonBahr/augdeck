@@ -13,7 +13,7 @@ import {
 import { CANVAS_COMMENTS_MAX, type PanelContent } from '@augdeck/shared';
 import { actions, canvasAskKey, panelKey, useAugDeckStore } from '../../../state';
 import { Board, type BoardReport, type Pin } from './Board';
-import { fit, pan, wheelPixels, wheelZoom, zoomAt, type Camera, type Size } from './camera';
+import { fit, nextStop, pan, wheelPixels, wheelZoom, zoomAt, type Camera, type Size } from './camera';
 import { CommentBox } from './CommentBox';
 import { PendingList } from './PendingList';
 import { addStep, makeComment, type Pending, type Step, type Target } from './comments';
@@ -313,6 +313,12 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     <div className="canvas" data-testid="panel-canvas" data-picking={picking} onKeyDown={onKeyDown}>
       <Toolbar
         zoom={view.zoom}
+        onStep={(direction) =>
+          setCamera((current) => {
+            const from = current ?? HOME;
+            return zoomAt(from, nextStop(from.zoom, direction), size.w / 2, size.h / 2);
+          })
+        }
         onFit={fitAll}
         onActual={() => setCamera((current) => zoomAt(current ?? HOME, 1, size.w / 2, size.h / 2))}
         knobs={shown.knobs}

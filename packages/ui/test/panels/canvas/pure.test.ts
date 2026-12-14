@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { clampZoom, fit, pan, wheelPixels, wheelZoom, zoomAt, ZOOM_MAX, ZOOM_MIN } from '../../../src/panels/kinds/canvas/camera';
+import {
+  clampZoom,
+  fit,
+  nextStop,
+  pan,
+  percent,
+  wheelPixels,
+  wheelZoom,
+  zoomAt,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  ZOOM_STOPS,
+} from '../../../src/panels/kinds/canvas/camera';
 import { bounds, GAP, placeBoards } from '../../../src/panels/kinds/canvas/layout';
 import { CANVAS_BOARDS_MAX as BOARDS_MAX } from '@augdeck/shared';
 import { DEFAULT_H, DEFAULT_W, knobValues, parseDesign } from '../../../src/panels/kinds/canvas/parse';
@@ -141,5 +153,40 @@ describe('camera · pan, zoom about a point, fit', () => {
     expect(wheelPixels(3, 0, 600)).toBe(3);
     expect(wheelPixels(3, 1, 600)).toBe(48);
     expect(wheelPixels(1, 2, 600)).toBe(600);
+  });
+});
+
+describe('camera · − and + stops', () => {
+  it('are F45 stops, from 5 % to 400 %, the zoom limits', () => {
+    expect(ZOOM_STOPS).toEqual([5, 10, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400]);
+    expect(Math.min(...ZOOM_STOPS) / 100).toBe(ZOOM_MIN);
+    expect(Math.max(...ZOOM_STOPS) / 100).toBe(ZOOM_MAX);
+  });
+
+  it('from between two stops go to the next one either way', () => {
+    expect(nextStop(0.62, 1)).toBe(0.67);
+    expect(nextStop(0.62, -1)).toBe(0.5);
+    expect(nextStop(0.0712, -1)).toBe(0.05);
+    expect(nextStop(3.5, 1)).toBe(4);
+  });
+
+  it('from a stop go to its neighbour', () => {
+    expect(nextStop(1, 1)).toBe(1.25);
+    expect(nextStop(1, -1)).toBe(0.75);
+    expect(nextStop(0.33, 1)).toBe(0.5);
+    expect(nextStop(0.67, -1)).toBe(0.5);
+  });
+
+  it('compare the percentage shown, so a step always changes it', () => {
+    expect(percent(0.666)).toBe(67);
+    expect(nextStop(0.666, 1)).toBe(0.75);
+    expect(nextStop(0.666, -1)).toBe(0.5);
+  });
+
+  it('stay put at the ends', () => {
+    expect(nextStop(ZOOM_MIN, -1)).toBe(ZOOM_MIN);
+    expect(nextStop(ZOOM_MAX, 1)).toBe(ZOOM_MAX);
+    expect(nextStop(ZOOM_MIN, 1)).toBe(0.1);
+    expect(nextStop(ZOOM_MAX, -1)).toBe(3);
   });
 });

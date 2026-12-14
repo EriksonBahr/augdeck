@@ -1,10 +1,12 @@
 import type { JSX, ReactNode } from 'react';
 import { CANVAS_COMMENTS_MAX } from '@augdeck/shared';
+import { nextStop, percent } from './camera';
 import { KnobControl } from './KnobControl';
 import type { Knob } from './parse';
 
 export function Toolbar({
   zoom,
+  onStep,
   onFit,
   onActual,
   knobs,
@@ -17,6 +19,8 @@ export function Toolbar({
   children,
 }: {
   zoom: number;
+  /** To the next stop, about the centre of the view. */
+  onStep: (direction: 1 | -1) => void;
   onFit: () => void;
   onActual: () => void;
   /** The file's knobs; a board's own sit beside its title. */
@@ -33,17 +37,30 @@ export function Toolbar({
   /** Save, for a draft. */
   children?: ReactNode;
 }): JSX.Element {
+  const level = percent(zoom);
   return (
     <div className="canvas-toolbar" role="toolbar" aria-label="Canvas">
+      <span className="panel-zoom" role="group" aria-label="Canvas zoom">
+        <button type="button" aria-label="Zoom out" disabled={nextStop(zoom, -1) === zoom} onClick={() => onStep(-1)}>
+          −
+        </button>
+        <button
+          type="button"
+          className="panel-zoom-level"
+          data-testid="canvas-zoom"
+          aria-label={`Reset zoom (${level}%)`}
+          title="Back to 100%"
+          onClick={onActual}
+        >
+          {level}%
+        </button>
+        <button type="button" aria-label="Zoom in" disabled={nextStop(zoom, 1) === zoom} onClick={() => onStep(1)}>
+          +
+        </button>
+      </span>
       <button type="button" data-testid="canvas-fit" onClick={onFit}>
         Fit all
       </button>
-      <button type="button" data-testid="canvas-actual" onClick={onActual}>
-        100 %
-      </button>
-      <span className="canvas-zoom-level" data-testid="canvas-zoom">
-        {Math.round(zoom * 100)} %
-      </span>
       <button
         type="button"
         data-testid="canvas-comment"
