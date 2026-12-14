@@ -20,6 +20,9 @@ For a screen, a flow or a layout before it is built, and variants to choose
 between. Not for a diagram (`mermaid`) or a chart that changes as work runs:
 see `augdeck-panels`.
 
+Lay each board out for its own width: a desktop board is not the phone one
+stretched, and nothing is wider than the board (no sideways scroll).
+
 ## Which form, where
 
 - **One file** for a sketch. **A folder of pages** for a design that grows, is
