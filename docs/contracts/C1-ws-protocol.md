@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
+Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -71,6 +71,7 @@ Version: 3.2.2 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
+| `feedback.open` | `{ item: FeedbackItem }` (C3 4.3.0: the model filed a report with `open`). A viewer whose window has the focus opens `item.issueUrl` in the system browser and, when the report is in its pending list, sends `feedback.resolve { id, outcome: "opened" }`. A viewer without the focus does nothing and the report stays pending. A command, not state: not in `hello`, never resent after a reconnect |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
 | `error` | `{ code, msg, reqId? }` |
 | `pong` | `{}` |
@@ -194,6 +195,9 @@ Therefore the distinction is by **listener**, which is deterministic and does no
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.3.0 — `feedback.open` (C3 4.3.0): a report the operator asked for opens as a prefilled
+  issue without a click in the viewer.
 
 - 3.2.2 — Wording only: the taskbar leaves the list of surfaces an archived session disappears
   from (F09 removed, C6 5.0.0). No message changes.

@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.2.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39 · Edited only by the orchestrator.
+Version: 4.3.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39 · Edited only by the orchestrator.
 
 ## Server
 
@@ -276,8 +276,10 @@ input: { goal: string(<=120) } → { ok: true }
 
 ```ts
 input:  { kind: "missing_component"|"component_limitation"|"tool_friction"|"suggestion"|"bug",
-          summary: string(<=200), details_md?: string(<=2000), wanted_shape?: object }
-result: { ok: true, id: string }        // deterministic id = sha256(kind + normalized summary)
+          summary: string(<=200), details_md?: string(<=2000), wanted_shape?: object,
+          open?: boolean }             // the operator asked for this report in this turn
+result: { ok: true, id: string,         // deterministic id = sha256(kind + normalized summary)
+          opening?: true }              // a viewer was told to open the prefilled issue
 ```
 
 The model is the first to feel a vocabulary gap, and without a channel it contorts itself in silence.
@@ -290,6 +292,17 @@ A report leaves the machine only when the operator opens it as a prefilled GitHu
 submits it (F35). The description says so, and asks for a text that names no project, path,
 person or customer. The public text never carries `host`, `repoBasename`, `cwdHash`, `sid` or
 `claudeSessionId`.
+
+`open: true` is for a report the operator asked for ("report this", "open an issue"). The report
+is stored as any other, and the daemon also sends C1 `feedback.open`: the focused viewer opens
+the prefilled issue in the system browser, with no click in AugDeck. The operator still reads
+and submits the form on GitHub.
+
+- A repeat of an id already filed opens it again; the stored report and its status do not change.
+- `feedback.issues: false` in the config: `open` is ignored and `opening` is absent.
+- `opening: true` says the message was sent, not that a browser opened.
+- The description tells the model to set `open` only on the operator's request, and never to
+  file the issue another way (`gh`, a file in the working folder).
 
 ## Rules
 
@@ -325,6 +338,10 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
   ignored, a `stack` with an `action` item is refused with a validation error it can correct, and
   a call to `ui_layout_suggest` is answered as an unknown tool. A `layoutSuggest` key left in
   `config.json` is read by nothing.
+
+- 4.3.0 — `ui_feedback` gains `open` and its result `opening`. Asked for an issue, a session
+  filed the report and left it in the status line, and the operator had to ask a second time to
+  reach GitHub. With `open` the prefilled issue opens in the browser at once (C1 3.3.0).
 
 - 3.2.1 — `ui_feedback`, wording only: a report now reaches the project as a GitHub issue the
   operator reviews and submits (F35), so the description tells the model its text may become

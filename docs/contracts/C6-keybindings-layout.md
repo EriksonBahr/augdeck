@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.2.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45 · Edited only by the orchestrator.
+Version: 5.3.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -241,8 +241,14 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   age, newest first. Per report: **Review on GitHub** opens the prefilled issue in the system
   browser, **Search existing** opens the issue search for its id, **Dismiss** drops it.
 - Not optimistic: a row leaves on the daemon's `feedback.removed`.
+- A report the operator asked the session for (C1 `feedback.open`) opens its prefilled issue in
+  the system browser with no click, in the window that has the focus. When the browser refuses
+  the new tab, the "Feedback reports" list opens instead and the report stays pending.
 
 ## Changelog
+
+- 5.3.0 — a report the operator asked for opens its prefilled issue at once (C1 3.3.0,
+  C3 4.3.0). No key and no action.
 
 - 5.2.0 — docks follow their content (F45). The context dock expands for a session that has
   panels and collapses for one that has none; the operator's toggle wins per session until a new
