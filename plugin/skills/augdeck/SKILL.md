@@ -1,6 +1,6 @@
 ---
 name: augdeck
-description: Read before the first substantive tool call of any task in this session - implementing, refactoring, migrating, debugging, testing, reviewing, explaining how something works, or answering a one-off question. This session is mirrored into the augdeck (the connected MCP server named augdeck), and this skill carries the mental model, how to load the deferred mcp__plugin_augdeck_augdeck__* tools, ui_status, and the restraint rule that decides whether the work gets any UI at all - usually it gets none. Entry point of the augdeck skill family, routing to augdeck-panels and augdeck-feedback.
+description: Read before the first substantive tool call of any task in this session - implementing, refactoring, migrating, debugging, testing, reviewing, explaining how something works, or answering a one-off question. This session is mirrored into the augdeck (the connected MCP server named augdeck), and this skill carries the mental model, how to load the deferred mcp__plugin_augdeck_augdeck__* tools, ui_status, and the restraint rule that decides whether the work gets any UI at all - usually it gets none. Entry point of the augdeck skill family, routing to augdeck-panels, augdeck-canvas and augdeck-feedback.
 ---
 
 # AugDeck
@@ -14,6 +14,7 @@ attention, and attention is the budget you spend.
 |---|---|---|
 | What is this session doing now? | `ui_status` | here |
 | What did it produce that scrolled away? | a panel | `augdeck-panels` |
+| How would a screen or flow look before it is built? | `ui_canvas_open` | `augdeck-canvas` |
 | The augdeck itself is broken | — | `augdeck-feedback` |
 
 ## The default is no UI call
