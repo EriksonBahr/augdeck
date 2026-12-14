@@ -1,0 +1,611 @@
+{
+  "dir": "s2c",
+  "t": "canvas.list.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1",
+        "designs": [
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "onboarding.html",
+            "path": "design/onboarding.html",
+            "folder": false
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 53,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-2",
+        "designs": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1",
+        "designs": [
+          {
+            "name": "checkout",
+            "path": "design/checkout"
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1",
+        "designs": [
+          {
+            "name": "",
+            "path": "design/x",
+            "folder": true
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1",
+        "designs": [
+          {
+            "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+            "path": "design/x",
+            "folder": true
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 52,
+      "ts": 1754150400000,
+      "t": "canvas.list.ok",
+      "data": {
+        "reqId": "list-1",
+        "designs": [
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          },
+          {
+            "name": "checkout",
+            "path": "design/checkout",
+            "folder": true
+          }
+        ]
+      }
+    }
+  ]
+}

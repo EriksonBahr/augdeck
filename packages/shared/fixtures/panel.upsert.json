@@ -335,6 +335,104 @@
           "updatedAt": 1754150400000
         }
       }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 28,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout",
+            "draft": true,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "savedTo": "/Users/op/shop/design/checkout",
+            "savedHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "saved": false
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
     }
   ],
   "invalid": [
@@ -599,6 +697,451 @@
             "draft": true,
             "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n",
             "savedHash": "not-a-hash"
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "",
+                "html": "x"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "00.html",
+                "html": ""
+              },
+              {
+                "file": "01.html",
+                "html": ""
+              },
+              {
+                "file": "02.html",
+                "html": ""
+              },
+              {
+                "file": "03.html",
+                "html": ""
+              },
+              {
+                "file": "04.html",
+                "html": ""
+              },
+              {
+                "file": "05.html",
+                "html": ""
+              },
+              {
+                "file": "06.html",
+                "html": ""
+              },
+              {
+                "file": "07.html",
+                "html": ""
+              },
+              {
+                "file": "08.html",
+                "html": ""
+              },
+              {
+                "file": "09.html",
+                "html": ""
+              },
+              {
+                "file": "10.html",
+                "html": ""
+              },
+              {
+                "file": "11.html",
+                "html": ""
+              },
+              {
+                "file": "12.html",
+                "html": ""
+              },
+              {
+                "file": "13.html",
+                "html": ""
+              },
+              {
+                "file": "14.html",
+                "html": ""
+              },
+              {
+                "file": "15.html",
+                "html": ""
+              },
+              {
+                "file": "16.html",
+                "html": ""
+              },
+              {
+                "file": "17.html",
+                "html": ""
+              },
+              {
+                "file": "18.html",
+                "html": ""
+              },
+              {
+                "file": "19.html",
+                "html": ""
+              },
+              {
+                "file": "20.html",
+                "html": ""
+              },
+              {
+                "file": "21.html",
+                "html": ""
+              },
+              {
+                "file": "22.html",
+                "html": ""
+              },
+              {
+                "file": "23.html",
+                "html": ""
+              },
+              {
+                "file": "24.html",
+                "html": ""
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "0.css",
+                "css": ""
+              },
+              {
+                "file": "1.css",
+                "css": ""
+              },
+              {
+                "file": "2.css",
+                "css": ""
+              },
+              {
+                "file": "3.css",
+                "css": ""
+              },
+              {
+                "file": "4.css",
+                "css": ""
+              },
+              {
+                "file": "5.css",
+                "css": ""
+              },
+              {
+                "file": "6.css",
+                "css": ""
+              },
+              {
+                "file": "7.css",
+                "css": ""
+              },
+              {
+                "file": "8.css",
+                "css": ""
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css"
+              }
+            ],
+            "notes": [
+              "stylesheet ../../../elsewhere.css left out: outside the design's folder and the session folder"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "left out",
+              "left out",
+              "left out",
+              "left out",
+              "left out",
+              "left out",
+              "left out",
+              "left out",
+              "left out"
+            ]
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 27,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout",
+            "draft": false,
+            "html": "",
+            "pages": [
+              {
+                "file": "01-cart.html",
+                "html": "<!doctype html>\n<html data-w=\"390\" data-h=\"844\" data-knob-theme=\"light|dark\">\n<title>Cart</title>\n<link rel=\"stylesheet\" href=\"kit.css\">\n<body><a href=\"02-payment.html\">Continue</a></body>\n"
+              },
+              {
+                "file": "02-payment.html",
+                "html": "<title>Payment</title><p>Pay</p>"
+              },
+              {
+                "file": "errors/01-declined.html",
+                "html": "<link rel=\"stylesheet\" href=\"../kit.css\"><p>Declined</p>"
+              }
+            ],
+            "styles": [
+              {
+                "file": "kit.css",
+                "css": ":root { --gap: 8px }"
+              },
+              {
+                "file": "../../src/app.css",
+                "css": "body { margin: 0 }"
+              }
+            ],
+            "notes": [
+              "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+            ]
           },
           "placement": "context",
           "pin": false,

@@ -9,7 +9,9 @@ import {
 import {
   appStateSchema,
   CANVAS_COMMENTS_MAX,
+  CANVAS_DESIGNS_MAX,
   canvasCommentSchema,
+  canvasDesignSchema,
   diffScopeSchema,
   feedbackIdSchema,
   feedbackItemSchema,
@@ -131,6 +133,10 @@ export const clientDataSchemas = {
     reqId: z.string().min(1),
     comments: z.array(canvasCommentSchema).min(1).max(CANVAS_COMMENTS_MAX),
   }),
+  /** C1 3.4.0: what the session folder's `design/` holds. */
+  'canvas.list': z.object({ sid: sidSchema, reqId: z.string().min(1) }),
+  /** C1 3.4.0: `path` is one `canvas.list` returned, relative to the session's `cwd`. */
+  'canvas.open': z.object({ sid: sidSchema, reqId: z.string().min(1), path: z.string().min(1).max(4096) }),
   /** C1 2.7.0: `opened` means this viewer opened the `issueUrl`, not that the issue exists. */
   'feedback.resolve': z.object({ id: feedbackIdSchema, outcome: z.enum(['opened', 'dismissed']) }),
   'layout.save': z.object({
@@ -173,6 +179,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   envelope('review.send', clientDataSchemas['review.send']),
   envelope('canvas.save', clientDataSchemas['canvas.save']),
   envelope('canvas.send', clientDataSchemas['canvas.send']),
+  envelope('canvas.list', clientDataSchemas['canvas.list']),
+  envelope('canvas.open', clientDataSchemas['canvas.open']),
   envelope('feedback.resolve', clientDataSchemas['feedback.resolve']),
   envelope('layout.save', clientDataSchemas['layout.save']),
   envelope('panel.action', clientDataSchemas['panel.action']),
@@ -240,6 +248,12 @@ export const serverDataSchemas = {
     reqId: z.string().min(1),
     count: z.number().int().positive().max(CANVAS_COMMENTS_MAX),
   }),
+  'canvas.list.ok': z.object({
+    reqId: z.string().min(1),
+    designs: z.array(canvasDesignSchema).max(CANVAS_DESIGNS_MAX),
+  }),
+  /** C1 3.4.0: the panel showing the design rode `panel.upsert` just before, or was already open. */
+  'canvas.open.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */
   'feedback.removed': z.object({ id: feedbackIdSchema }),
@@ -290,6 +304,8 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('review.send.ok', serverDataSchemas['review.send.ok']),
   envelope('canvas.save.ok', serverDataSchemas['canvas.save.ok']),
   envelope('canvas.send.ok', serverDataSchemas['canvas.send.ok']),
+  envelope('canvas.list.ok', serverDataSchemas['canvas.list.ok']),
+  envelope('canvas.open.ok', serverDataSchemas['canvas.open.ok']),
   envelope('feedback.upsert', serverDataSchemas['feedback.upsert']),
   envelope('feedback.removed', serverDataSchemas['feedback.removed']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),

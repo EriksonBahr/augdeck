@@ -12,8 +12,14 @@ import {
 import { augdeckHome, augdeckPort, DEFAULT_PORT } from '../src/constants.js';
 import {
   CANVAS_BODY_MAX,
+  CANVAS_BOARDS_MAX,
   CANVAS_COMMENTS_MAX,
+  CANVAS_DESIGN_MAX_BYTES,
+  CANVAS_DESIGNS_MAX,
   CANVAS_MAX_BYTES,
+  CANVAS_NOTES_MAX,
+  CANVAS_STYLE_MAX_BYTES,
+  CANVAS_STYLES_MAX,
   CANVAS_TRAIL_MAX,
   panelKindSchema,
   parsePanelContent,
@@ -203,6 +209,55 @@ describe('canvas', () => {
     expect(send([{ ...full, knobs: { theme: 'v'.repeat(25) } }])).toBe(false);
     expect(send([{ ...full, trail: [...full.trail, 'one more'] }])).toBe(false);
     expect(send([{ ...full, trail: [''] }])).toBe(false);
+  });
+
+  // C3 4.4.0, C1 3.4.0.
+  it('holds a folder of up to 24 pages, 8 stylesheets and 8 notes', () => {
+    const folder = { path: '/tmp/d/checkout', draft: true, html: '' };
+    const pages = (n: number) => Array.from({ length: n }, (_, i) => ({ file: `errors/0${i}-x.html`, html: '<p>x</p>' }));
+    const styles = (n: number) => Array.from({ length: n }, (_, i) => ({ file: `../../src/${i}.css`, css: 'p{}' }));
+    const ok = (value: object) => parsePanelContent('canvas', { ...folder, ...value }).success;
+
+    expect(ok({ pages: pages(CANVAS_BOARDS_MAX), styles: styles(CANVAS_STYLES_MAX), notes: ['n'.repeat(200)] })).toBe(true);
+    expect(ok({ pages: [{ file: 'a.html', html: 'x'.repeat(CANVAS_DESIGN_MAX_BYTES) }] })).toBe(true);
+    expect(ok({ styles: [{ file: 'kit.css', css: 'x'.repeat(CANVAS_STYLE_MAX_BYTES) }] })).toBe(true);
+    expect(ok({ notes: Array.from({ length: CANVAS_NOTES_MAX }, () => 'left out') })).toBe(true);
+    expect(ok({ pages: pages(CANVAS_BOARDS_MAX + 1) })).toBe(false);
+    expect(ok({ pages: [{ file: '', html: 'x' }] })).toBe(false);
+    expect(ok({ pages: [{ file: 'p'.repeat(201), html: 'x' }] })).toBe(false);
+    expect(ok({ pages: [{ file: 'a.html' }] })).toBe(false);
+    expect(ok({ pages: [{ file: 'a.html', html: 'x'.repeat(CANVAS_DESIGN_MAX_BYTES + 1) }] })).toBe(false);
+    expect(ok({ styles: styles(CANVAS_STYLES_MAX + 1) })).toBe(false);
+    expect(ok({ styles: [{ file: 's'.repeat(301), css: '' }] })).toBe(false);
+    expect(ok({ styles: [{ file: 'kit.css', css: 'x'.repeat(CANVAS_STYLE_MAX_BYTES + 1) }] })).toBe(false);
+    expect(ok({ notes: Array.from({ length: CANVAS_NOTES_MAX + 1 }, () => 'left out') })).toBe(false);
+    expect(ok({ notes: ['n'.repeat(201)] })).toBe(false);
+  });
+
+  it("names a folder's page by its file on canvas.send: any string of 1..200", () => {
+    const send = (board: string) =>
+      clientDataSchemas['canvas.send'].safeParse({ sid: 's_1', panelId: 'p', reqId: 'r', comments: [{ ...comment, board }] })
+        .success;
+    expect(send('errors/01-declined.html')).toBe(true);
+    expect(send('b'.repeat(200))).toBe(true);
+    expect(send('')).toBe(false);
+    expect(send('b'.repeat(201))).toBe(false);
+  });
+
+  it('lists up to 100 designs and opens one by path', () => {
+    const design = { name: 'checkout', path: 'design/checkout', folder: true };
+    const list = (designs: unknown[]) => serverDataSchemas['canvas.list.ok'].safeParse({ reqId: 'r', designs }).success;
+    expect(list([])).toBe(true);
+    expect(list(Array.from({ length: CANVAS_DESIGNS_MAX }, () => design))).toBe(true);
+    expect(list(Array.from({ length: CANVAS_DESIGNS_MAX + 1 }, () => design))).toBe(false);
+    expect(list([{ ...design, name: 'n'.repeat(121) }])).toBe(false);
+    expect(list([{ ...design, name: '' }])).toBe(false);
+    expect(list([{ name: 'checkout', path: 'design/checkout' }])).toBe(false);
+    expect(clientDataSchemas['canvas.list'].safeParse({ sid: 's_1', reqId: 'r' }).success).toBe(true);
+    expect(clientDataSchemas['canvas.open'].safeParse({ sid: 's_1', reqId: 'r', path: 'design/a.html' }).success).toBe(true);
+    expect(clientDataSchemas['canvas.open'].safeParse({ sid: 's_1', reqId: 'r', path: '' }).success).toBe(false);
+    expect(serverDataSchemas['canvas.open.ok'].safeParse({ reqId: 'r', panelId: 'design-checkout' }).success).toBe(true);
+    expect(serverDataSchemas['canvas.open.ok'].safeParse({ reqId: 'r', panelId: 'design/checkout' }).success).toBe(false);
   });
 });
 

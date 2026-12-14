@@ -59,11 +59,12 @@ describe('comments · a comment', () => {
     });
   });
 
-  it('an empty or oversized body, or a board that is not a slug, is no comment', () => {
+  it('an empty or oversized body, or a board that is empty or over 200 characters, is no comment', () => {
     const base = { board: 'cart', target: null, knobs: {}, trail: [] };
     expect(makeComment({ ...base, body: '   ' })).toBeNull();
     expect(makeComment({ ...base, body: 'x'.repeat(CANVAS_BODY_MAX + 1) })).toBeNull();
-    expect(makeComment({ ...base, board: 'not a slug', body: 'x' })).toBeNull();
+    expect(makeComment({ ...base, board: '', body: 'x' })).toBeNull();
+    expect(makeComment({ ...base, board: 'b'.repeat(201), body: 'x' })).toBeNull();
   });
 
   it('clip folds whitespace into one line and cuts', () => {

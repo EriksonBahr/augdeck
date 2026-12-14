@@ -295,15 +295,39 @@ export const CANVAS_BOARDS_MAX = 24;
 export const CANVAS_COMMENTS_MAX = 50;
 export const CANVAS_BODY_MAX = 2000;
 export const CANVAS_TRAIL_MAX = 10;
+/** C3 4.4.0, C1 3.4.0 limits (F46). */
+export const CANVAS_DESIGN_MAX_BYTES = 1024 * 1024;
+export const CANVAS_STYLE_MAX_BYTES = 256 * 1024;
+export const CANVAS_STYLES_MAX = 8;
+export const CANVAS_NOTES_MAX = 8;
+export const CANVAS_DESIGNS_MAX = 100;
 
 export const canvasProblemSchema = z.enum(['missing', 'too_large', 'no_boards']);
 export type CanvasProblem = z.infer<typeof canvasProblemSchema>;
 
-/** C3 `Content["canvas"]`: written by the daemon alone, from the design file it last read. */
+/** C3 `CanvasPage`: `file` is relative to the design folder, `/`-separated, and is the board id. */
+export const canvasPageSchema = z.object({
+  file: z.string().min(1).max(200),
+  html: z.string().max(CANVAS_DESIGN_MAX_BYTES),
+});
+export type CanvasPage = z.infer<typeof canvasPageSchema>;
+
+/** C3 `CanvasStyle`: `file` is relative to the design's folder (a file's own folder), may start with `../`. */
+export const canvasStyleSchema = z.object({
+  file: z.string().min(1).max(300),
+  css: z.string().max(CANVAS_STYLE_MAX_BYTES),
+});
+export type CanvasStyle = z.infer<typeof canvasStyleSchema>;
+
+/** C3 `Content["canvas"]`: written by the daemon alone, from the design it last read. */
 export const canvasContentSchema = z.object({
   path: z.string().min(1).max(4096),
   draft: z.boolean(),
+  /** A folder holds `""` here and its pages in `pages`. */
   html: z.string().max(CANVAS_MAX_BYTES),
+  pages: z.array(canvasPageSchema).max(CANVAS_BOARDS_MAX).optional(),
+  styles: z.array(canvasStyleSchema).max(CANVAS_STYLES_MAX).optional(),
+  notes: z.array(z.string().max(200)).max(CANVAS_NOTES_MAX).optional(),
   problem: canvasProblemSchema.optional(),
   savedTo: z.string().min(1).max(4096).optional(),
   savedHash: z.string().regex(/^[0-9a-f]{64}$/, 'must be a sha256 hex digest').optional(),
@@ -313,7 +337,8 @@ export type CanvasContent = z.infer<typeof canvasContentSchema>;
 
 /** C1 `CanvasComment`: the viewer's until `canvas.send`; the daemon keeps none. */
 export const canvasCommentSchema = z.object({
-  board: slugSchema,
+  /** A file's board id, or a folder's page `file`. */
+  board: z.string().min(1).max(200),
   target: z
     .object({ tag: z.string().min(1).max(300), text: z.string().max(120).optional() })
     .optional(),
@@ -325,6 +350,15 @@ export const canvasCommentSchema = z.object({
   trail: z.array(z.string().min(1).max(120)).max(CANVAS_TRAIL_MAX).optional(),
 });
 export type CanvasComment = z.infer<typeof canvasCommentSchema>;
+
+/** C1 `CanvasDesign` (3.4.0): a design in the session folder's `design/`. */
+export const canvasDesignSchema = z.object({
+  name: z.string().min(1).max(120),
+  /** Relative to the session's `cwd`: `design/checkout`. */
+  path: z.string().min(1).max(4096),
+  folder: z.boolean(),
+});
+export type CanvasDesign = z.infer<typeof canvasDesignSchema>;
 
 export const panelContentSchemas = {
   markdown: z.string(),

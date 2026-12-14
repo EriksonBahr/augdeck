@@ -48,6 +48,10 @@ const REQUIRED = [
   'canvas.send',
   'canvas.save.ok',
   'canvas.send.ok',
+  'canvas.list',
+  'canvas.open',
+  'canvas.list.ok',
+  'canvas.open.ok',
 ];
 
 describe('golden fixtures', () => {

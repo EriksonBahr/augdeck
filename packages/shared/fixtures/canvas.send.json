@@ -397,6 +397,34 @@
           }
         ]
       }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "design-checkout",
+        "reqId": "send-10",
+        "comments": [
+          {
+            "board": "errors/01-declined.html",
+            "target": {
+              "tag": "<a href=\"../01-cart.html\">",
+              "text": "Back to cart"
+            },
+            "body": "Say why it was declined.",
+            "trail": [
+              "open page \"errors/01-declined.html\""
+            ]
+          },
+          {
+            "board": "01-cart.html",
+            "body": "Fine."
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -685,7 +713,7 @@
         "reqId": "send-6",
         "comments": [
           {
-            "board": "not a slug",
+            "board": "",
             "body": "x"
           }
         ]
@@ -769,6 +797,23 @@
               "k11": "a",
               "k12": "a"
             }
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-11",
+        "comments": [
+          {
+            "board": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+            "body": "x"
           }
         ]
       }

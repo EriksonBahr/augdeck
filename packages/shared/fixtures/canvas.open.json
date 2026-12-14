@@ -1,0 +1,61 @@
+{
+  "dir": "c2s",
+  "t": "canvas.open",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.open",
+      "data": {
+        "sid": "s_abc123",
+        "reqId": "open-1",
+        "path": "design/checkout"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.open",
+      "data": {
+        "sid": "s_abc123",
+        "reqId": "open-2",
+        "path": "design/onboarding.html"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.open",
+      "data": {
+        "sid": "s_abc123",
+        "reqId": "open-3"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.open",
+      "data": {
+        "sid": "s_abc123",
+        "reqId": "open-4",
+        "path": ""
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.open",
+      "data": {
+        "sid": "s_abc123",
+        "path": "design/checkout"
+      }
+    }
+  ]
+}
