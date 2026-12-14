@@ -205,7 +205,7 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 CanvasComment = { board: slug,
                   target?: { tag: string(1..300), text?: string(<=120) },   // absent = the whole board
                   body: string(1..2000),
-                  knobs?: Record<slug, string(<=24)>,     // up to 12: what the operator had chosen
+                  knobs?: Record<slug, string(<=24)>,     // up to 12: the values the board showed
                   trail?: string(1..120)[] }              // up to 10: what they did before, oldest first
 ```
 

@@ -2,12 +2,13 @@
 
 Phase: 7 · Effort: L · Depends on: F17 (cage), F38 (expanded panel), F39 (typing a review into the session)
 Contracts: C3 4.3.0 (`ui_canvas_open`, "Design file", kind `canvas`) · C1 3.3.0 (`canvas.save`,
-`canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · **No storage change**: the panel's content
-holds the file's text · **No new key** (C6 unchanged)
+`canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · C6 5.2.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
+holds the file's text · **No new key**
 Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `packages/daemon/src/review/**` (the shared paste), `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
 `packages/daemon/src/hooks/**` (one observer), `packages/daemon/src/server.ts` (one line),
 `packages/daemon/src/feedback/origin.ts` (pins), `packages/shared/**`,
 `packages/ui/src/panels/kinds/canvas/**`, `packages/ui/src/panels/kinds/index.tsx` (one entry),
+`packages/ui/src/state/**` (the two asks), `packages/ui/src/panels/PanelHost.tsx` (zoom),
 `plugin/skills/augdeck-canvas/**`, `plugin/skills/augdeck/SKILL.md` (one route), `e2e/**`
 
 ## Goal
@@ -114,9 +115,9 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - A picked element is named by its opening tag as rendered (cut to 300 characters) and the first
   120 characters of its text.
 - **Trail**: while a board is used, the frame reports each click on an interactive element
-  (`click "<text>"`), each board link followed (`open board "<id>"`) and each restart
-  (`board "<id>" restarted`); the viewer adds knob changes (`set <knob>=<value>`). A comment takes
-  the last 10 and the knobs chosen for its board. The trail empties after a send.
+  (`click "<text>"`) and each board link followed (`open board "<id>"`); the viewer adds each
+  restart (`board "<id>" restarted`) and knob change (`set <knob>=<value>`). A comment takes the
+  last 10 and every knob value its board showed. The trail empties after a send.
 - **Pending list**: numbered pins on the boards, a list with delete, **Send n comments** →
   `canvas.send`. On `.ok` the list empties; on an error it stays and the error shows.
 - **Save**: shown for a draft. **Save to project** while `saved` is not true; then the project

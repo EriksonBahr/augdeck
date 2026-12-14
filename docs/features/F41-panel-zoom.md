@@ -18,7 +18,7 @@ Ownership: `packages/ui/src/panels/{PanelHost.tsx,zoom.ts,panels.css}`,
   panel key; `step`, `reset`). A key with no entry is at 100%. Not in the saved layout: a reload
   starts at 100%.
 - `PanelHost`: `PanelZoom` beside Expand in the tab row and beside Close in the expanded bar, for
-  every kind but `mermaid` (F40 has its own). The percentage is a button back to 100%; `−`/`+` are
+  every kind but `mermaid` (F40 has its own) and `canvas` (F45 has its own). The percentage is a button back to 100%; `−`/`+` are
   disabled at the ends.
 - The body (`panel-body`, the same node in the dock and expanded) carries CSS `zoom` and
   `--panel-zoom`. No transform, no wrapper, no remount: layout reflows, text and frames stay sharp.
@@ -39,7 +39,7 @@ wheel zoom on a panel.
 
 | # | Criterion | Proven by |
 |---|---|---|
-| 1 | The control is in the header of every kind but `mermaid`, in the dock and expanded | `panel-zoom.test.tsx` |
+| 1 | The control is in the header of every kind but `mermaid` and `canvas`, in the dock and expanded | `panel-zoom.test.tsx` |
 | 2 | Steps are C6's; `−`/`+` step one, disabled at 50% and 300%; the percentage goes back to 100% | `panel-zoom.test.tsx` |
 | 3 | A level per panel, kept across tab switches and Expand | `panel-zoom.test.tsx` |
 | 4 | The body is scaled, the header is not; text is drawn at the level | `panel-zoom.test.tsx`; e2e `@panels` |
