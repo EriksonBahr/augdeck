@@ -104,12 +104,25 @@ sends them all at once. They arrive in this terminal as one message:
 ```
 Canvas comments on design/checkout.html (2):
 
-1. board "pay", <button class="primary"> "Pay now" [theme=dark] after: click "Add" > open board "pay"
+1. board "pay" (line 14), <button class="primary"> "Pay now" [theme=dark] after: click "Add" > open board "pay"
    Too low on the screen.
-2. board "cart" (whole board)
+2. board "cart" (line 6), whole board
    Show the empty state first.
 ```
 
-Each names the board, the element, the knobs they had chosen and the steps they
-took. Address them by editing the file; the canvas follows. Do not open it
-again, and do not answer in a panel.
+Each names the board and the line its `<template>` opens on, the element, the
+knobs they had chosen and the steps they took. Address them by editing the
+file; the canvas follows. Do not open it again, and do not answer in a panel.
+
+## Cost
+
+Every board is text you write, and read again after a compaction.
+
+- Start in low fidelity: few boards, plain boxes, one shared `<style>` outside
+  the boards. Add detail only where the operator comments.
+- A variant is a knob, not a copied board.
+- Change the file with small `Edit`s; never rewrite it.
+- After a compaction, read from the line a comment names (`Read` with an
+  offset), not the whole file.
+- The 512 KB cap protects the app, not your context: a file that size costs
+  over 100k tokens to read.
