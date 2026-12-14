@@ -66,7 +66,7 @@ A canvas, decided by the same rules:
 | `packages/daemon/src/pty/**`, `packages/ui/src/terminal/**` | `@sessions @terminal @layout @persistence` |
 | `packages/daemon/src/state/**`, C4 | `@state @fleet @parking @history @groups` |
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
-| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @feedback @generative` |
+| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @canvas @feedback @generative` |
 | `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @canvas @generative` |
 | `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
