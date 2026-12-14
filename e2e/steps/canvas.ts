@@ -191,8 +191,11 @@ When('I save the canvas to the project', async ({ app }) => {
   await canvas(app).getByRole('button', { name: 'Save to project' }).click();
 });
 
+/** At dock width the path is the mark's tooltip; wide, it follows "Saved ·" as well. */
 Then('the canvas says it was saved to {string}', async ({ app }, path: string) => {
-  await expect(canvas(app).getByTestId('canvas-saved')).toHaveText(`Saved to ${path}`);
+  const saved = canvas(app).getByTestId('canvas-saved');
+  await expect(saved).toHaveText(/^Saved( · .+)?$/);
+  await expect(saved).toHaveAttribute('title', path);
 });
 
 Then(

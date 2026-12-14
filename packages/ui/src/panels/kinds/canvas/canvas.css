@@ -11,31 +11,128 @@
   background: var(--bg-app);
 }
 
+/* Toolbar: view and act share the first row; vary has its own unless all three fit in one. */
 .canvas-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  flex: none;
   border-bottom: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--text-muted);
   font: var(--text-sm) var(--font-ui);
 }
 
-/* The zoom group keeps the panel zoom's own look (F41). */
-.canvas-toolbar button:where(:not(.panel-zoom button)) {
-  padding: 2px 8px;
+.canvas-toolbar-row,
+.canvas-vary:not([data-inline='true']) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 6px;
+}
+
+/* The first row never wraps: narrower than its content, it scrolls sideways like the panel tabs. */
+.canvas-toolbar-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.canvas-zone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvas-zone > * {
+  flex: none;
+}
+
+.canvas-act {
+  margin-left: auto;
+}
+
+.canvas-vary[data-inline='true'] {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Drawn in the row's gap: what the zone measures is the same in either row (Toolbar.tsx). */
+.canvas-vary[data-inline='true']:has(> .canvas-zone-name)::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -5px;
+  border-left: 1px solid var(--border);
+}
+
+.canvas-vary:not([data-inline='true']) {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+}
+
+.canvas-toolbar .canvas-vary {
+  gap: 4px 12px;
+}
+
+.canvas-zone-name {
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.canvas-tool,
+.canvas-toolbar .canvas-primary,
+.canvas-toolbar .canvas-refused button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 8px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-raised);
   color: var(--text);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.canvas-toolbar button:where(:not(.panel-zoom button)):hover {
+.canvas-toolbar .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.canvas-toolbar[data-size='compact'] .canvas-tool .canvas-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.canvas-toolbar[data-size='compact'] .canvas-saved .icon {
+  display: none;
+}
+
+.canvas-tool:hover:not(:disabled),
+.canvas-toolbar .canvas-refused button:hover {
   background: var(--bg-hover);
+}
+
+.canvas-tool[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.canvas-tool[aria-pressed='true'] .icon {
+  color: var(--accent);
 }
 
 .canvas button:disabled {
@@ -43,15 +140,44 @@
   cursor: default;
 }
 
-.canvas-toolbar button[aria-pressed='true'],
 .canvas .canvas-primary {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+  font-weight: 600;
+}
+
+.canvas .canvas-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
 
 .canvas-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--text-muted);
+}
+
+.canvas-saved .icon {
+  color: var(--success);
+}
+
+.canvas-strip {
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.canvas-strip:empty {
+  display: none;
+}
+
+.canvas-strip kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
 }
 
 .canvas-refused {
@@ -59,6 +185,17 @@
   align-items: center;
   gap: 6px;
   color: var(--danger);
+}
+
+.canvas-toolbar > .canvas-refused {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+  border-left: 2px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--text);
 }
 
 .canvas-presence {
@@ -84,6 +221,7 @@
   }
 }
 
+/* Knob control: the same in the toolbar and beside a board's title. */
 .canvas-knob {
   display: inline-flex;
   align-items: center;
@@ -95,12 +233,44 @@
 }
 
 .canvas-knob select {
+  height: 24px;
   padding: 0 4px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--bg-raised);
   color: var(--text);
   font: inherit;
+}
+
+.canvas-segments {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.canvas-segments button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.canvas-segments button + button {
+  border-left: 1px solid var(--border-strong);
+}
+
+.canvas-segments button:hover {
+  color: var(--text);
+}
+
+.canvas-segments button[aria-checked='true'] {
+  background: var(--bg-hover);
+  color: var(--text);
 }
 
 .canvas-viewport {

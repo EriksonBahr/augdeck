@@ -188,13 +188,11 @@ describe('canvas · knobs', () => {
     renderCanvas(file());
     const spies = loadAll();
     const board = screen.getAllByTestId('canvas-board')[0] as HTMLElement;
-    fireEvent.change(board.querySelector('select[aria-label="state"]') as HTMLSelectElement, { target: { value: 'full' } });
+    fireEvent.click(within(within(board).getByRole('radiogroup', { name: 'state' })).getByRole('radio', { name: 'full' }));
     expect(spies.get('cart')).toHaveBeenCalledWith({ type: 'canvas:knob', name: 'state', value: 'full' }, '*');
     expect(spies.get('pay')).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByRole('toolbar').querySelector('select[aria-label="theme"]') as HTMLSelectElement, {
-      target: { value: 'light' },
-    });
+    fireEvent.click(within(within(screen.getByRole('toolbar')).getByRole('radiogroup', { name: 'theme' })).getByRole('radio', { name: 'light' }));
     for (const name of ['cart', 'pay', 'done']) {
       expect(spies.get(name)).toHaveBeenCalledWith({ type: 'canvas:knob', name: 'theme', value: 'light' }, '*');
     }
@@ -256,7 +254,7 @@ describe('canvas · camera', () => {
     expect(screen.getByTestId('canvas-zoom').textContent).not.toBe('100%');
   });
 
-  it('−, the percentage, + and then Fit all lead the toolbar, drawn as the panel zoom', () => {
+  it('−, the percentage, + and then Fit lead the toolbar, drawn as the panel zoom', () => {
     renderCanvas(file());
     const toolbar = screen.getByRole('toolbar', { name: 'Canvas' });
     const group = within(toolbar).getByRole('group', { name: 'Canvas zoom' });
@@ -374,7 +372,7 @@ describe('canvas · lifecycle', () => {
     expect(view.container.querySelectorAll('iframe')).toHaveLength(3);
     fireEvent.click(screen.getByTestId('canvas-zoom'));
     fireEvent.wheel(screen.getByTestId('canvas-viewport'), { deltaX: 40, deltaY: 0 });
-    fireEvent.change(screen.getByRole('toolbar').querySelector('select') as HTMLSelectElement, { target: { value: 'light' } });
+    fireEvent.click(within(screen.getByRole('toolbar')).getByRole('radio', { name: 'light' }));
     const camera = transform();
 
     fireEvent.click(screen.getByText('md'));
@@ -382,7 +380,7 @@ describe('canvas · lifecycle', () => {
     fireEvent.click(screen.getByText('design'));
     expect(view.container.querySelectorAll('iframe')).toHaveLength(3);
     expect(transform()).toBe(camera);
-    expect((screen.getByRole('toolbar').querySelector('select') as HTMLSelectElement).value).toBe('light');
+    expect(within(screen.getByRole('toolbar')).getByRole('radio', { name: 'light' }).getAttribute('aria-checked')).toBe('true');
   });
 });
 
@@ -417,11 +415,19 @@ describe('canvas · esc', () => {
     expect(expanded()).toBe(false);
 
     act(() => usePanelExpand.getState().open());
-    escape(screen.getByRole('toolbar').querySelector('select'));
+    escape(within(screen.getByRole('toolbar')).getByRole('radio', { name: 'light' }));
     expect(expanded()).toBe(false);
 
     act(() => usePanelExpand.getState().open());
-    escape(boardOf('cart').querySelector('select'));
+    escape(within(boardOf('cart')).getByRole('radio', { name: 'full' }));
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    fireEvent.click(toggle());
+    escape(screen.getByTestId('canvas-strip'));
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(expanded()).toBe(true);
+    escape(screen.getByTestId('canvas-strip'));
     expect(expanded()).toBe(false);
 
     act(() => usePanelExpand.getState().open());
@@ -533,7 +539,7 @@ describe('canvas · comments', () => {
     renderCanvas(file());
     const spies = loadAll();
     const [cart, pay] = [frameOf('cart'), frameOf('pay')];
-    fireEvent.change(boardOf('cart').querySelector('select[aria-label="state"]') as HTMLSelectElement, { target: { value: 'full' } });
+    fireEvent.click(within(boardOf('cart')).getByRole('radio', { name: 'full' }));
     postFrom(cart.contentWindow, { type: 'canvas:click', text: 'Add to cart' });
     postFrom(cart.contentWindow, { type: 'canvas:link', board: 'pay' });
     postFrom(cart.contentWindow, { type: 'canvas:link', board: 'nowhere' });
@@ -730,7 +736,8 @@ describe('canvas · save', () => {
 
     view.rerender(<CanvasPanel panelId="design" sid="s1" content={content(file(), SAVED)} />);
     reply('canvas.save.ok', { reqId: data.reqId, path: 'design/checkout.html' });
-    expect(screen.getByTestId('canvas-saved').textContent).toBe('Saved to design/checkout.html');
+    expect(screen.getByTestId('canvas-saved').textContent).toBe('Saved');
+    expect(screen.getByTestId('canvas-saved').getAttribute('title')).toBe('design/checkout.html');
     expect(screen.queryByRole('button', { name: 'Save to project' })).toBeNull();
 
     view.rerender(<CanvasPanel panelId="design" sid="s1" content={content(file(PAY, CART), { ...SAVED, saved: false })} />);
@@ -740,8 +747,7 @@ describe('canvas · save', () => {
   it('a cwd spelled through a symbolic link still shows the saved path as design/<file name>', () => {
     act(() => useAugDeckStore.setState({ sessions: new Map([['s1', makeSession({ sid: 's1', cwd: '/tmp/app' })]]) }));
     renderCanvas(file(), { savedTo: '/private/tmp/app/design/checkout.html', savedHash: 'a'.repeat(64), saved: true });
-    expect(screen.getByTestId('canvas-saved').textContent).toBe('Saved to design/checkout.html');
-    expect(screen.getByTestId('canvas-saved').getAttribute('title')).toBe('/private/tmp/app/design/checkout.html');
+    expect(screen.getByTestId('canvas-saved').getAttribute('title')).toBe('design/checkout.html');
   });
 
   it('target_changed asks before force: Keep sends nothing, Overwrite sends force', () => {

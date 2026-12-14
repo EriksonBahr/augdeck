@@ -19,7 +19,6 @@ import { PendingList } from './PendingList';
 import { addStep, makeComment, type Pending, type Step, type Target } from './comments';
 import { bounds, placeBoards, type Placed, type Rect } from './layout';
 import { knobValues, parseDesign, type Design } from './parse';
-import { Save } from './Save';
 import { Toolbar } from './Toolbar';
 
 type CanvasContent = PanelContent['canvas'];
@@ -330,9 +329,10 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
         commenting={picking || draft !== null}
         canComment={comments.length < CANVAS_COMMENTS_MAX}
         onComment={() => (picking || draft !== null ? stopCommenting() : setPicking(true))}
-      >
-        <Save sid={sid} panelId={panelId} content={content} />
-      </Toolbar>
+        sid={sid}
+        panelId={panelId}
+        content={content}
+      />
       <div
         ref={viewport}
         className="canvas-viewport"
