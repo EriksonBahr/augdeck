@@ -20,7 +20,6 @@ Feature: The agent designs a live panel from a plain request
 
     Examples:
       | rubric    | capabilities                                                            | report back | request                                                                                                                                                                         |
-      | wireframe | mobile, desktop, cart, shipping, payment                                | -           | Sketch a wireframe of a checkout flow next to the terminal, with cart, shipping and payment steps I can step through, and a switch between a mobile and a desktop view.          |
       | dashboard | all, open, closed                                                       | -           | Put a small dashboard of this week's support tickets next to the terminal, with made-up numbers and a filter for all, open and closed tickets.                                   |
       | checklist | run the tests, update the changelog, tag the version, publish the notes | -           | Give me a release checklist next to the terminal that I can tick off: run the tests, update the changelog, tag the version, publish the notes.                                   |
       | approval  | -                                                                       | Approve     | Show three candidate names for our command line tool next to the terminal, each with an Approve button, and when I approve one, have my pick come back to you so you can confirm it. |

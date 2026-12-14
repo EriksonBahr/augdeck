@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import { LOOK_WINDOW_MS } from '../support/app.js';
 import { After, Then, When } from '../support/fixtures.js';
 import {
+  GENERATION_MS,
   LIMITS,
   capabilitiesOf,
   changedFrom,
@@ -14,28 +15,22 @@ import {
   listenToFrames,
   newRun,
   overflow,
+  panelOf,
+  panelsSince,
   pointerAway,
   record,
   resizeLoops,
+  runOf,
   settleLayer,
   snapshot,
-  type GenerativeRun,
 } from '../support/generative.js';
-import { JudgeError, judge } from '../support/judge.js';
+import { judge } from '../support/judge.js';
 import { rubric } from '../support/rubrics.js';
-import type { World } from '../support/world.js';
 
-const GENERATION_MS = 10 * 60_000;
+/** What a live panel's look-around captures. */
 const EVIDENCE_MAX = 8;
-
-function runOf(world: World): GenerativeRun {
-  return world.mark<GenerativeRun>('generative');
-}
-
-function panelOf(run: GenerativeRun): string {
-  if (run.panelId === null) throw new Error('no generated panel to look at');
-  return run.panelId;
-}
+/** What the judge is shown: a canvas brings one screenshot per board. */
+const JUDGED_MAX = 12;
 
 When(
   'I ask {string} in plain words for {string}, judged by the {string} rubric',
@@ -51,10 +46,9 @@ When(
 Then('{string} builds a live panel for it', async ({ app, world }, name: string) => {
   const run = runOf(world);
   await app.waitTurnEnd(name, world.turn(name), GENERATION_MS);
-  const mine = [...app.observer.panels.values()].filter((p) => p.sid === run.sid && p.updatedAt >= run.startedAt);
-  const live = mine.filter((p) => p.kind === 'app').sort((a, b) => b.updatedAt - a.updatedAt)[0];
-  const kinds = mine.map((p) => `${p.panelId} (${p.kind})`).join(', ') || 'none';
-  record(run, 'health', 'the agent built an app panel with ui_app_upsert', live !== undefined, `panels from this turn: ${kinds}`);
+  const { panels, named } = panelsSince(app, run);
+  const live = panels.find((p) => p.kind === 'app');
+  record(run, 'health', 'the agent built an app panel with ui_app_upsert', live !== undefined, named);
   if (live === undefined) settleLayer(run, 'health');
   const content = live?.content as { view?: string; state?: unknown; onAction?: string };
   run.panelId = live?.panelId ?? null;
@@ -144,7 +138,7 @@ Then('the generated panel offers {string}, and each changes what it shows', asyn
     const before = await snapshot(frame);
     await control.act();
     await pointerAway(app);
-    const moved = await changedFrom(frame, before);
+    const moved = await changedFrom(() => snapshot(frame), before);
     const error = await errorBox(frame);
     record(run, 'behaviour', `using "${capability}" (${control.how}) leaves no error box`, error === null, error ?? '');
     if (moved && run.evidence.length < EVIDENCE_MAX) {
@@ -220,7 +214,7 @@ Then('the judge finds the generated panel meets its rubric', async ({ world, $te
   const run = runOf(world);
   const questions = rubric(run.rubric);
   try {
-    run.verdict = await judge(run.request, run.evidence.slice(0, EVIDENCE_MAX), questions);
+    run.verdict = await judge(run.request, run.evidence.slice(0, JUDGED_MAX), questions);
   } catch (err) {
     run.layers.rubric.status = 'judge error';
     run.judgeError = err instanceof Error ? err.message : String(err);
@@ -264,6 +258,9 @@ After(async ({ world, $testInfo }) => {
   if (run.view !== null) await $testInfo.attach('view.js', { body: run.view, contentType: 'text/plain' });
   if (run.state !== null) {
     await $testInfo.attach('state.json', { body: JSON.stringify(run.state, null, 2), contentType: 'application/json' });
+  }
+  if (run.design !== null) {
+    await $testInfo.attach('design.json', { body: JSON.stringify(run.design, null, 2), contentType: 'application/json' });
   }
   for (const [index, item] of run.evidence.entries()) {
     await $testInfo.attach(`state ${index + 1}: ${item.label}.png`, { body: item.png, contentType: 'image/png' });

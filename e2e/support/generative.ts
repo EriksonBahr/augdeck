@@ -1,8 +1,12 @@
 import { expect, type ConsoleMessage, type FrameLocator, type Locator } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { APP_STATE_MAX_BYTES, APP_VIEW_MAX_BYTES } from '@augdeck/shared';
+import { APP_STATE_MAX_BYTES, APP_VIEW_MAX_BYTES, type Panel, type PanelContent } from '@augdeck/shared';
 import type { App } from './app.js';
 import type { Evidence, Verdict } from './judge.js';
+import type { World } from './world.js';
+
+/** How long the agent may take over the request. */
+export const GENERATION_MS = 10 * 60_000;
 
 export type LayerName = 'health' | 'behaviour' | 'rubric';
 export type LayerStatus = 'pass' | 'fail' | 'not run' | 'judge error';
@@ -30,6 +34,8 @@ export interface GenerativeRun {
   view: string | null;
   state: unknown;
   onAction: string | null;
+  /** A canvas: what the daemon read from the design, as the panel carries it. */
+  design: PanelContent['canvas'] | null;
   console: Array<{ type: string; text: string; url: string }>;
   evidence: Evidence[];
   layers: Record<LayerName, Layer>;
@@ -48,12 +54,30 @@ export function newRun(request: string, rubric: string, sid: string): Generative
     view: null,
     state: null,
     onAction: null,
+    design: null,
     console: [],
     evidence: [],
     layers: { health: layer(), behaviour: layer(), rubric: layer() },
     verdict: null,
     judgeError: null,
   };
+}
+
+export function runOf(world: World): GenerativeRun {
+  return world.mark<GenerativeRun>('generative');
+}
+
+export function panelOf(run: GenerativeRun): string {
+  if (run.panelId === null) throw new Error('no generated panel to look at');
+  return run.panelId;
+}
+
+/** The session's panels written since the request, newest first, and how a check names them. */
+export function panelsSince(app: App, run: GenerativeRun): { panels: Panel[]; named: string } {
+  const panels = [...app.observer.panels.values()]
+    .filter((p) => p.sid === run.sid && p.updatedAt >= run.startedAt)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  return { panels, named: `panels from this turn: ${panels.map((p) => `${p.panelId} (${p.kind})`).join(', ') || 'none'}` };
 }
 
 export function record(run: GenerativeRun, layer: LayerName, name: string, ok: boolean, detail = ''): boolean {
@@ -250,10 +274,10 @@ export async function pointerAway(app: App): Promise<void> {
   await app.page.mouse.move(2, 2);
 }
 
-/** Waits for the panel to show something other than `before`, up to `ms`. */
-export async function changedFrom(frame: FrameLocator, before: string, ms = 3_000): Promise<boolean> {
+/** Waits for `read` to return something other than `before`, up to `ms`. */
+export async function changedFrom(read: () => Promise<string>, before: string, ms = 3_000): Promise<boolean> {
   try {
-    await expect.poll(() => snapshot(frame), { timeout: ms, intervals: [150, 250, 500] }).not.toBe(before);
+    await expect.poll(read, { timeout: ms, intervals: [150, 250, 500] }).not.toBe(before);
     return true;
   } catch {
     return false;

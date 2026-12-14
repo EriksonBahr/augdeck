@@ -1,7 +1,8 @@
-import { expect, type ElementHandle, type FrameLocator, type Locator } from '@playwright/test';
+import { expect, type ElementHandle } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { TURN_MS, type App } from '../support/app.js';
+import { board, boardFrame, boardFrameElement, canvas, dragBackground, viewOn } from '../support/canvas.js';
 import { Given, Then, When } from '../support/fixtures.js';
 import { prompts } from '../support/prompts.js';
 import type { World } from '../support/world.js';
@@ -84,25 +85,6 @@ function designPath(world: World, file: string): string {
   return world.mark<string>(`design:${file}`);
 }
 
-function canvas(app: App): Locator {
-  return app.panelBody().getByTestId('panel-canvas');
-}
-
-function board(app: App, title: string): Locator {
-  return canvas(app)
-    .getByTestId('canvas-board')
-    .filter({ has: app.page.locator('.canvas-board-title', { hasText: new RegExp(`^${title}$`) }) });
-}
-
-function boardFrameElement(app: App, title: string): Locator {
-  return board(app, title).locator(`iframe[title="board ${title}"]`);
-}
-
-/** The board's own page: read for its text, the way the operator reads it. */
-function boardFrame(app: App, title: string): FrameLocator {
-  return board(app, title).frameLocator(`iframe[title="board ${title}"]`);
-}
-
 Given('a design file {string} of two boards in {string}', async ({ world }, file: string, folder: string) => {
   const path = join(world.folder(folder), file);
   writeFileSync(path, TWO_BOARDS);
@@ -171,21 +153,8 @@ When('I click the link {string} on the board {string}', async ({ app }, link: st
   await boardFrame(app, title).getByRole('link', { name: link, exact: true }).click();
 });
 
-/** Fitted to it: centred in the view, and whole. */
 Then('the canvas view is on the board {string}', async ({ app }, title: string) => {
-  await expect
-    .poll(async () => {
-      const view = await canvas(app).getByTestId('canvas-viewport').boundingBox();
-      const shown = await board(app, title).boundingBox();
-      if (view === null || shown === null) return 'not laid out';
-      const off = Math.max(
-        Math.abs(shown.x + shown.width / 2 - (view.x + view.width / 2)),
-        Math.abs(shown.y + shown.height / 2 - (view.y + view.height / 2)),
-      );
-      const whole = shown.x >= view.x && shown.y >= view.y && shown.x + shown.width <= view.x + view.width && shown.y + shown.height <= view.y + view.height;
-      return off < 2 && whole ? 'on it' : `off by ${Math.round(off)} px${whole ? '' : ', cut'}`;
-    })
-    .toBe('on it');
+  await expect.poll(() => viewOn(app, board(app, title))).toBe('on it');
 });
 
 Then('the headings of the board {string} are drawn in {string}', async ({ app }, title: string, color: string) => {
@@ -234,14 +203,8 @@ When('I click inside the board {string}', async ({ app }, title: string) => {
   await boardFrame(app, title).locator('h1').click();
 });
 
-/** From a corner of the view: the fitted boards keep clear of the edges. */
 When('I drag the canvas background', async ({ app }) => {
-  const box = await canvas(app).getByTestId('canvas-viewport').boundingBox();
-  if (box === null) throw new Error('the canvas has no view');
-  await app.page.mouse.move(box.x + 8, box.y + box.height - 8);
-  await app.page.mouse.down();
-  await app.page.mouse.move(box.x + 48, box.y + box.height - 28, { steps: 4 });
-  await app.page.mouse.up();
+  await dragBackground(app);
 });
 
 When('I turn comments on in the canvas', async ({ app }) => {

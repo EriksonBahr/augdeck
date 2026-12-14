@@ -1,16 +1,43 @@
 import type { Question } from './judge.js';
 
+const LEGIBLE: Question = {
+  id: 'a1',
+  critical: false,
+  text: 'In the screenshots of single boards, is all text legible, with nothing clipped, cut off or overlapping?',
+};
+const FILLS: Question = {
+  id: 'a2',
+  critical: false,
+  text: 'In the screenshots of single boards, does each board fill its size sensibly, with no large unused area and nothing crammed into a corner?',
+};
+
 /**
  * One fixed list of yes/no questions per request, each answerable from screenshots and visible
- * text. Critical questions decide the run; advisory ones are reported.
+ * text. Critical questions decide the run; advisory ones are reported. A canvas is judged from
+ * each board at its own size and the whole canvas fitted.
  */
 export const RUBRICS: Record<string, Question[]> = {
   wireframe: [
-    { id: 'c1', critical: true, text: 'Is the panel a wireframe of a checkout page (not unrelated content, an error or an empty frame)?' },
-    { id: 'c2', critical: true, text: 'Does the checkout show distinct cart, shipping and payment steps, and do the screenshots show more than one of them?' },
-    { id: 'c3', critical: true, text: 'Is there a control to switch between a mobile and a desktop view, and do the mobile and desktop screenshots differ in layout or width?' },
-    { id: 'a1', critical: false, text: 'Is the current step clearly indicated in each screenshot?' },
-    { id: 'a2', critical: false, text: 'Is all text legible, with nothing clipped, cut off or overlapping?' },
+    { id: 'c1', critical: true, text: 'Do the boards show a wireframe of a checkout, with cart, shipping and payment as separate screens (not unrelated content, an error or an empty board)?' },
+    { id: 'c2', critical: true, text: 'Does the cart screen show a visible control to go on to shipping, and the shipping screen one to go on to payment?' },
+    { id: 'c3', critical: true, text: 'Is the checkout shown both for a phone and for a desktop screen, each laid out for its width rather than the same layout stretched?' },
+    LEGIBLE,
+    FILLS,
+  ],
+  onboarding: [
+    { id: 'c1', critical: true, text: 'Do the boards show the onboarding of a habit tracker app as phone-sized screens?' },
+    { id: 'c2', critical: true, text: 'Are there screens that read as Welcome, Pick habits, Reminders and All set: habits to choose on Pick habits, a time or schedule to set on Reminders, a finish on All set?' },
+    { id: 'c3', critical: true, text: 'Does every screen but All set show a visible control to go on to the next one?' },
+    { id: 'c4', critical: true, text: 'Do the screenshots show the screens both in a light and in a dark appearance, clearly different from each other?' },
+    LEGIBLE,
+    FILLS,
+  ],
+  options: [
+    { id: 'c1', critical: true, text: 'Do the boards show alternative layouts of the home screen of a recipe app?' },
+    { id: 'c2', critical: true, text: 'Do the alternatives hold the same kind of content, so that they compare as versions of one screen?' },
+    { id: 'c3', critical: true, text: 'Do the alternatives differ visibly in layout (arrangement, hierarchy or navigation), not only in colour or wording?' },
+    LEGIBLE,
+    FILLS,
   ],
   dashboard: [
     { id: 'c1', critical: true, text: "Does the panel show figures about this week's support tickets?" },
