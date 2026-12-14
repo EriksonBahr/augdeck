@@ -1,7 +1,5 @@
-import { parsePanelContent, type Panel, type PanelPlacement } from '@augdeck/shared';
-import { useAugDeckStore } from '../state/store';
+import { parsePanelContent, type Panel } from '@augdeck/shared';
 import { progressLabel } from './kinds/ProgressPanel';
-import { visiblePanels } from './selectors';
 
 /**
  * A collapsed dock can only summarise what arrived as data. This is why `progress` is a kind
@@ -17,11 +15,4 @@ export function progressBadgeOf(panels: readonly Panel[]): string | undefined {
 
   const first = running[0];
   return first === undefined ? undefined : progressLabel(first);
-}
-
-export function useProgressBadge(placement: PanelPlacement): string | undefined {
-  const panels = useAugDeckStore((s) => s.panels);
-  const focusedSid = useAugDeckStore((s) => s.focusedSid);
-  const sessions = useAugDeckStore((s) => s.sessions);
-  return progressBadgeOf(visiblePanels(panels, focusedSid, placement, sessions));
 }

@@ -120,6 +120,8 @@ export class TerminalSession {
         this.attached = true;
         this.adoptDims(event.cols, event.rows);
         this.replace(event.snapshotB64);
+        // A resize of the host while the attach was in flight could not be sent.
+        if (this.isFocusedView()) this.refit();
         return;
       case 'data':
         this.mount.term.write(event.payload);

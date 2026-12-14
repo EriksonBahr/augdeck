@@ -50,6 +50,32 @@ describe('terminal session', () => {
     expect(spies.resize).not.toHaveBeenCalled();
   });
 
+  it('re-fits after the answer when the host changed size while attaching', () => {
+    session.attach();
+    const fit = (session as unknown as { mount: { fit: { fit: () => void } } }).mount.fit;
+    vi.spyOn(fit, 'fit').mockImplementation(() => session.term.resize(70, 20));
+
+    attached('s1', '', 100, 30);
+    expect(session.term.cols).toBe(70);
+    expect(spies.resize).toHaveBeenCalledWith('s1', { cols: 70, rows: 20 });
+  });
+
+  it('leaves an unfocused view on the daemon geometry after the answer', async () => {
+    const blurred = new TerminalSession({ host, sid: 's2', isFocusedView: () => false });
+    await tick();
+    try {
+      blurred.attach();
+      const fit = (blurred as unknown as { mount: { fit: { fit: () => void } } }).mount.fit;
+      const spy = vi.spyOn(fit, 'fit');
+      attached('s2', '', 100, 30);
+      expect(spy).not.toHaveBeenCalled();
+      expect(blurred.term.cols).toBe(100);
+      expect(spies.resize).not.toHaveBeenCalled();
+    } finally {
+      blurred.dispose();
+    }
+  });
+
   it('writes the attach snapshot and then the live frames', async () => {
     session.attach();
     attached('s1', 'alpha');

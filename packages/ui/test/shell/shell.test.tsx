@@ -1,13 +1,16 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LEADER_WINDOW_MS } from '@augdeck/shared';
 import { makeSession } from '../../src/shell/__fixtures__/fakeServices';
 import { useShellStore } from '../../src/shell/shellStore';
+import { panelKey, useAugDeckStore } from '../../src/state';
 import { advance, leader, press, renderShell, sessions } from './harness';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  act(() => useAugDeckStore.setState({ panels: new Map(), focusedSid: null }));
 });
 
 describe('shell keybindings', () => {
@@ -152,6 +155,24 @@ describe('shell keybindings', () => {
     leader('i');
     leader('f');
     expect(useShellStore.getState().ui).toEqual({ sidebar: true, context: true, zen: false });
+    expect(screen.getByTestId('terminal-host')).toBe(host);
+
+    // The context dock also changes by itself, following the active session's panels (C6 5.2.0).
+    act(() => {
+      useAugDeckStore.setState({
+        panels: new Map([
+          [
+            panelKey('s2', 'notes'),
+            { sid: 's2', panelId: 'notes', title: 'Notes', kind: 'markdown', content: '#', placement: 'context', pin: false, updatedAt: 1 },
+          ],
+        ]),
+      });
+    });
+    leader('3');
+    expect(useShellStore.getState().ui.context).toBe(false);
+    expect(screen.getByTestId('terminal-host')).toBe(host);
+    leader('2');
+    expect(useShellStore.getState().ui.context).toBe(true);
     expect(screen.getByTestId('terminal-host')).toBe(host);
   });
 });

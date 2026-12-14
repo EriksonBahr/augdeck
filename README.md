@@ -8,9 +8,10 @@ one of them needs you.
 AugDeck uses the Claude Code you already have, with your own login and subscription. It does not
 proxy, replace or re-implement the model.
 
-![Four Claude Code sessions in two groups: the fleet shows them working, one asks for permission and is answered in its terminal, and another shows the diagram it drew](docs/assets/augdeck-overview.gif)
+![Seven Claude Code sessions in AugDeck: the fleet shows three at work, one turns amber when it needs an answer and is answered in its terminal, and another opens next to the diagram it drew](docs/assets/augdeck-overview.gif)
 
-Four sessions in two groups. The waits for the model are cut.
+Seven sessions, three at work. One asks a question and is answered in its terminal; another drew a
+diagram, and its panel opens with it. The waits for the model are cut.
 
 > **Status: pre-1.0.** Validated on macOS and Windows. The Linux build exists and is not yet
 > validated. Installers are unsigned for now.
@@ -35,12 +36,19 @@ Four sessions in two groups. The waits for the model are cut.
   and each conversation continues with `claude --resume`.
 - **Keyboard first.** A leader key (`ctrl+space`) and a command palette.
 
-![Asking Claude Code for an interactive checkout wireframe: it builds a live panel next to the terminal, and the clicks between mobile, desktop and the three steps happen in the panel](docs/assets/augdeck-app-panel.gif)
+![Finding sessions with the command palette: cmd+K, a few letters of a name, enter, three times, then a jump by tab number](docs/assets/augdeck-palette.gif)
+
+Any session is a few keys away: `cmd+K`, part of its name or folder, enter. The panels of the
+session you land on come with it.
+
+![Asking Claude Code for an interactive checkout wireframe: it builds a live panel next to the terminal, and the clicks on quantities, steps and the desktop view happen in the panel](docs/assets/augdeck-app-panel.gif)
 
 Asking for an interactive wireframe. The agent builds it as a live panel, and clicking through it
 costs no round trip to the model. The wait is sped up.
 
-![A session in AugDeck: the fleet on the left, the Claude Code terminal in the middle, and a flow diagram the agent drew on the right](docs/assets/augdeck-diagram.png)
+The key labels and the pointer in these recordings are drawn by the recording, not by AugDeck.
+
+![A session in AugDeck: its group's sessions on the left, the Claude Code terminal in the middle, and a flow diagram the agent drew on the right](docs/assets/augdeck-diagram.png)
 
 How it compares with other tools, including where they are stronger:
 [docs/COMPARISON.md](docs/COMPARISON.md).

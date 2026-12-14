@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { GIT_DIFF_PANEL_ID, type PanelPlacement } from '@augdeck/shared';
 import { DOCK_LABELS } from '../shell/layout';
 import { useShellStore } from '../shell/shellStore';
@@ -6,7 +6,7 @@ import { actions, panelKey, useAugDeckStore } from '../state';
 import { useEscapeCloses, usePanelExpand } from './expand';
 import { GitDiffNotice } from './GitDiffNotice';
 import { PanelBody, titleBadge } from './kinds';
-import { visiblePanels } from './selectors';
+import { useDockPanels } from './selectors';
 import { relativeTime, useNow } from './time';
 import { useVisibleSid } from './visible';
 import { stepZoom, usePanelZoom, ZOOM_DEFAULT } from './zoom';
@@ -57,8 +57,6 @@ function PanelZoom({ zoomKey }: { zoomKey: string }): JSX.Element {
  * keep their slots, so the body below is never remounted and a frame in it never reloads.
  */
 export function PanelHost({ placement }: PanelHostProps): JSX.Element {
-  const panels = useAugDeckStore((s) => s.panels);
-  const sessions = useAugDeckStore((s) => s.sessions);
   const sid = useVisibleSid();
   const [selected, setSelected] = useState<string | null>(null);
   const now = useNow();
@@ -68,10 +66,7 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   const dockShown = useShellStore((s) => s.ui.context && !s.ui.zen);
   const askedDiff = useAugDeckStore((s) => (sid === null ? undefined : s.gitDiffs.get(sid)?.reqId));
 
-  const visible = useMemo(
-    () => visiblePanels(panels, sid, placement, sessions),
-    [panels, sid, placement, sessions],
-  );
+  const visible = useDockPanels(placement);
   const active = visible.find((panel) => panelKey(panel.sid, panel.panelId) === selected) ?? visible[0];
   const activeKey = active === undefined ? null : panelKey(active.sid, active.panelId);
   // Both draw their own zoom; the panel's would scale it a second time.
@@ -89,6 +84,18 @@ export function PanelHost({ placement }: PanelHostProps): JSX.Element {
   useEffect(() => {
     if (askedDiff !== undefined && sid !== null) setSelected(panelKey(sid, GIT_DIFF_PANEL_ID));
   }, [askedDiff, sid]);
+
+  // A panel that arrives behind a dock collapsed over others (the operator's choice, or zen) is
+  // the one it opens on (C6 5.2.0).
+  const seen = useRef<{ sid: string | null; keys: ReadonlySet<string> } | null>(null);
+  useEffect(() => {
+    const keys = new Set(visible.map((panel) => panelKey(panel.sid, panel.panelId)));
+    const before = seen.current;
+    seen.current = { sid, keys };
+    if (before === null || before.sid !== sid || before.keys.size === 0 || dockShown) return;
+    const arrived = [...keys].findLast((key) => !before.keys.has(key));
+    if (arrived !== undefined) setSelected(arrived);
+  }, [visible, sid, dockShown]);
 
   useEffect(() => {
     if (!hostsExpand) return;

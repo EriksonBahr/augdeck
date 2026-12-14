@@ -22,6 +22,7 @@ import { Palette } from './Palette';
 import { StatusBar } from './StatusBar';
 import { TabStrip } from './TabStrip';
 import { WorkspaceGrid } from './WorkspaceGrid';
+import { useContextFollow } from './useContextFollow';
 import { useKeybindings } from './useKeybindings';
 import { useLayoutPersistence, useLayoutRestore } from './useLayoutPersistence';
 import { useShellActions } from './useShellActions';
@@ -47,6 +48,7 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
   useNotifications(registry);
   useLayoutRestore();
   useLayoutPersistence(dockApi);
+  useContextFollow();
 
   const actions = useActions(registry);
   const { open: leaderOpen } = useLeader({ registry, keys });

@@ -148,14 +148,15 @@ describe('docks', () => {
     expect(rail.dataset['testid']).toBe('rail-context');
     expect(rail.getAttribute('title')).toBe('Context');
     expect(rail.querySelector('svg')).toBeTruthy();
-    expect(rail.getAttribute('aria-expanded')).toBe('false');
+    // The session has a panel, so the dock followed it (C6 5.2.0).
+    expect(rail.getAttribute('aria-expanded')).toBe('true');
     expect(rail.querySelector('.dock-rail-badge')?.textContent).toBe('3/10');
 
     fireEvent.click(rail);
-    expect(rail.getAttribute('aria-expanded')).toBe('true');
+    expect(rail.getAttribute('aria-expanded')).toBe('false');
     expect(rail.querySelector('.dock-rail-badge')?.textContent).toBe('3/10');
     fireEvent.click(rail);
-    expect(rail.getAttribute('aria-expanded')).toBe('false');
+    expect(rail.getAttribute('aria-expanded')).toBe('true');
   });
 
   it("hides Dockview's tab row on all three groups and never remounts the terminal for it", () => {

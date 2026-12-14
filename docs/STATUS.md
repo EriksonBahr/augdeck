@@ -19,7 +19,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - macOS app menu: **Open at Login**, off by default.
 - Licence: MIT.
 
-**Canvas panel after `v0.8.0`** (F46, unreleased, on the branch `f45/canvas-panel`)
+**Canvas panel after `v0.9.0`** (F46, unreleased, on the branch `f45/canvas-panel`)
 
 | Part | What | State |
 |---|---|---|
@@ -39,27 +39,30 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   element's tag short; a picked element is not marked while its comment box is open.
 - No web font or remote image in a board (the cage has no network); nothing shared between boards.
 
-**Interface refresh after `v0.8.0`** (unreleased)
+**Interface refresh, `v0.9.0`**
 
 | Feature | What | State |
 |---|---|---|
 | F42 | one module owns colour and type (`packages/ui/src/theme/`): tokens, Inter and JetBrains Mono bundled, 13/12/11 px scale, amber only for `needs_you` | implemented |
 | F43 | the app's icon and favicon, drawn from `packages/desktop/build/icon.svg` | implemented; Windows and Linux icons not looked at |
 | F44 | window chrome (C6 5.1.0): 40 px tab strip that is the title bar on macOS, icon rails, docks draw their own headers, status bar, empty window | implemented; the macOS title bar is a human check |
+| F45 | docks follow their content (C6 5.2.0): the context dock opens for a session with panels and closes for one without, the operator's toggle wins per session until a new panel arrives; collapsed rails count panels and sessions that need the operator | implemented; the terminal's re-fit on a session switch is a human check |
 
 - Tests hold the theme: no raw colour or font outside the module, no text under 11 px, 4.5:1 contrast.
 - Terminal at 1440 × 900 with both docks open: 100 × 48 before, 99 × 48 after, nothing over it.
 - Human checks open: dragging by the strip and by the zen bar, the window controls against the
   first tab, full screen and back, the terminal's face on the WebGL renderer, the Dock icon.
+- A focused terminal re-fits once its attach is answered: the dock opening on a session switch resized
+  the host while the attach was in flight, and the terminal stayed cut under the dock.
 - With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
-- Run on the combined tree: `pnpm e2e --tags "not @generative"` 63 passed in 14 minutes; `e2e:desktop` 2 passed.
+- Full run before `v0.9.0`: `pnpm e2e` 68 passed in 17 minutes; `e2e:desktop` 2 passed.
 - A light theme is specified in F42 and not shipped.
 
-**Removed after `v0.8.0`**
+**Removed in `v0.9.0`**
 
 | Removed | Why | State |
 |---|---|---|
-| decision taskbar (F09): bottom strip, permission, elicitation and stalled-tool chips, `leader d` | almost never shown with permission prompts skipped by default; a chip could only jump to the session; a better way to show who needs the operator is to be designed | committed, unreleased |
+| decision taskbar (F09): bottom strip, permission, elicitation and stalled-tool chips, `leader d` | almost never shown with permission prompts skipped by default; a chip could only jump to the session; a better way to show who needs the operator is to be designed | released in `v0.9.0` |
 
 - Still showing `needs_you`: the tab's ●, the fleet row and counter, the group tab count, the OS notification and the title counter.
 - Nothing shows a tool running for more than 10 minutes any more; `activity.toolStartedAt` is still written (C4).
@@ -78,7 +81,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 86 files, 1114 passed, 1 skipped.
+- Suite: 88 files, 1138 passed, 1 skipped. The mermaid fallback test in `kinds.test.tsx` failed once in a
+  full run on a loaded machine and passed alone three times.
 
 **End to end**
 
@@ -107,7 +111,12 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Commits are SSH-signed and carry a GitHub noreply address.
 - `v0.8.0` is out as a pre-release, unsigned, after `v0.7.0`. `release.yml` was green on macOS,
   Windows and Linux; the release carries the installers and the updater manifests for the three.
-- The macOS build from that run was started on a temporary home: it answers as 0.8.0, serves the
+- `v0.9.0` is out as a pre-release, unsigned. `release.yml` was green on the three systems; the
+  release carries their installers and updater manifests. Its macOS zip matches the hash in
+  `latest-mac.yml` and was opened on a temporary home: connected as 0.9.0, a new session drew a live
+  terminal and answered a prompt, and after the app and daemon were stopped the tab came back with
+  its conversation.
+- The macOS build of `v0.8.0` was started on a temporary home: it answers as 0.8.0, serves the
   interface, and its daemon stopped in about 3 s with the window connected. No session was
   opened in it.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
@@ -185,6 +194,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F42 | theme tokens, type scale, bundled fonts | 7 | **implemented** | — |
 | F43 | app icon and favicon | 7 | **implemented**; Windows and Linux icons not looked at | — |
 | F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
+| F45 | docks follow their content (C6 5.2.0) | 7 | **implemented**; the terminal's re-fit on a session switch is a human check | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 

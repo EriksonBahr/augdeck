@@ -1,7 +1,9 @@
 import type { JSX } from 'react';
-import { useProgressBadge } from '../panels';
+import { fleetCounts } from '../fleet';
+import { progressBadgeOf, useDockPanels } from '../panels';
 import { Icon, type IconName } from './icons';
 import { DOCK_LABELS, DOCK_SIDE, type DockGroup } from './layout';
+import { useShellServices } from './services';
 import { useShellStore } from './shellStore';
 
 const ICON: Record<DockGroup, IconName> = { sidebar: 'fleet', context: 'context' };
@@ -12,8 +14,11 @@ const ICON: Record<DockGroup, IconName> = { sidebar: 'fleet', context: 'context'
  */
 export function DockRail({ dock }: { dock: DockGroup }): JSX.Element {
   const expanded = useShellStore((s) => s.ui[dock]);
+  const panels = useDockPanels(dock);
+  const sessions = useShellServices().useSessions();
   // Structured progress is summarisable while collapsed; prose is not.
-  const badge = useProgressBadge(dock);
+  const badge = progressBadgeOf(panels);
+  const count = expanded ? 0 : dock === 'context' ? panels.length : fleetCounts(sessions).needsYou;
   const toggle = useShellStore((s) => s.toggleGroup);
   const label = DOCK_LABELS[dock];
 
@@ -31,6 +36,11 @@ export function DockRail({ dock }: { dock: DockGroup }): JSX.Element {
       <span className="dock-rail-icon">
         <Icon name={ICON[dock]} />
       </span>
+      {count === 0 ? null : (
+        <span className={`dock-rail-count dock-rail-count-${dock}`} data-testid={`rail-count-${dock}`}>
+          {count}
+        </span>
+      )}
       {badge === undefined ? null : <RailBadge text={badge} />}
     </button>
   );

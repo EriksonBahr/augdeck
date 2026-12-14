@@ -65,6 +65,16 @@ Then('the {string} is closed', async ({ app }, dock: string) => {
   await expect(app.rail(dockOf(dock))).toHaveAttribute('aria-expanded', 'false');
 });
 
+Then('the collapsed {string} counts {int}', async ({ app }, dock: string, count: number) => {
+  const rail = app.rail(dockOf(dock));
+  await expect(rail).toHaveAttribute('aria-expanded', 'false');
+  await expect(rail.getByTestId(`rail-count-${dockOf(dock)}`)).toHaveText(String(count));
+});
+
+Then('the {string} rail shows no count', async ({ app }, dock: string) => {
+  await expect(app.rail(dockOf(dock)).getByTestId(`rail-count-${dockOf(dock)}`)).toHaveCount(0);
+});
+
 When('AugDeck has saved the layout with the {string} open', async ({ app }, dock: string) => {
   const flag = dockOf(dock);
   await expect

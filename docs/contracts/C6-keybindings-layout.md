@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.3.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F46 · Edited only by the orchestrator.
+Version: 5.3.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45, F46 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -135,6 +135,22 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   on the rail — it is the concrete payoff of typing progress instead of drawing it: prose cannot be
   summarized. A finished or failed panel produces no badge.
 - Closing a Dockview panel is disabled: collapsing is via the rail or the leader (`f`/`i`).
+- **The context dock follows the active session's panels** (5.2.0). It is expanded while the active
+  session has a panel placed in it and collapsed while it has none. The rule is applied when the
+  active session changes and when that session's panels change.
+  - The operator's own toggle (rail or `leader i`) wins for that session: a dock they collapsed
+    stays collapsed and a dock they expanded stays expanded, with or without panels.
+  - A panel that was not there (a new `panel_id`) ends that choice and the rule applies again: a
+    dock the operator collapsed shows the new panel. An update to a panel already there does not
+    reopen it: a `progress` panel updates every few seconds.
+  - The choice is per session, viewer state, never persisted. The saved `ui.context` is what the
+    dock was; on load the rule decides again.
+  - In zen nothing expands; leaving zen applies the rule. An expanded panel (F38) is unaffected.
+- **A collapsed rail counts what is behind it** (5.2.0), above the progress badge:
+  - context: the number of panels the active session has in that dock; nothing at 0.
+  - fleet: the number of sessions in `needs_you`, in the attention colour; nothing at 0.
+  - An expanded dock's rail shows no count. The fleet does not expand on a state change: it
+    expands only as the fleet scope rules say (4.0.0).
 - **A dock draws its own header** (5.1.0). Dockview's tab row is not shown for any group; the
   terminal has no header.
 - **Status bar** (5.1.0): one line at the bottom of the window, present except in zen: connection,
@@ -230,6 +246,12 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 
 - 5.3.0 — a `canvas` panel (F46) has no panel zoom control: its canvas zooms by itself, and the
   two together scaled it twice. No key and no action changes.
+
+- 5.2.0 — docks follow their content (F45). The context dock expands for a session that has
+  panels and collapses for one that has none; the operator's toggle wins per session until a new
+  panel arrives. A collapsed rail shows a count: panels on the context rail, sessions that need
+  the operator on the fleet rail. No key, no action and no message changes; `ui.context` keeps its
+  place in the saved layout and is no longer what decides on load.
 
 - 5.1.0 — the window's chrome (F44). A rail shows an icon, its name moves to the tooltip; docks
   draw their own headers and Dockview's tab row goes; the status line gets a bar of its own

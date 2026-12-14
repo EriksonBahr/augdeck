@@ -26,6 +26,7 @@ export function resetShell(): void {
     mru: [],
     ui: DEFAULT_UI_FLAGS,
     preZen: null,
+    follow: { sid: null, panels: [], choices: new Map() },
     dialog: 'none',
     scopeGid: null,
     menu: null,
