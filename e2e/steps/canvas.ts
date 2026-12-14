@@ -113,6 +113,36 @@ Then('the board {string} is the same one', async ({ app, world }, title: string)
   expect(await app.page.evaluate(([a, b]) => a === b, [kept, current] as const)).toBe(true);
 });
 
+/* --------------------------------- esc -------------------------------- */
+
+When('I click inside the board {string}', async ({ app }, title: string) => {
+  await boardFrame(app, title).locator('h1').click();
+});
+
+/** From a corner of the view: the fitted boards keep clear of the edges. */
+When('I drag the canvas background', async ({ app }) => {
+  const box = await canvas(app).getByTestId('canvas-viewport').boundingBox();
+  if (box === null) throw new Error('the canvas has no view');
+  await app.page.mouse.move(box.x + 8, box.y + box.height - 8);
+  await app.page.mouse.down();
+  await app.page.mouse.move(box.x + 48, box.y + box.height - 28, { steps: 4 });
+  await app.page.mouse.up();
+});
+
+When('I turn comments on in the canvas', async ({ app }) => {
+  await canvas(app).getByTestId('canvas-comment').click();
+  await expect(canvas(app)).toHaveAttribute('data-picking', 'true');
+});
+
+When('I press esc in the canvas', async ({ app }) => {
+  await app.press('Escape');
+});
+
+Then('comments are off in the canvas', async ({ app }) => {
+  await expect(canvas(app)).toHaveAttribute('data-picking', 'false');
+  await expect(canvas(app).getByTestId('canvas-comment')).toHaveAttribute('aria-pressed', 'false');
+});
+
 /* ------------------------------ comments ----------------------------- */
 
 async function writeComment(app: App, body: string): Promise<void> {

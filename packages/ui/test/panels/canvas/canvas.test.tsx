@@ -13,6 +13,7 @@ import {
 } from '@augdeck/shared';
 import { MARK_MS } from '../../../src/panels/kinds/canvas/Board';
 import { fit } from '../../../src/panels/kinds/canvas/camera';
+import { usePanelExpand } from '../../../src/panels/expand';
 import { CanvasPanel } from '../../../src/panels/kinds/canvas';
 import { GAP } from '../../../src/panels/kinds/canvas/layout';
 import { makeSession } from '../../../src/shell/__fixtures__/fakeServices';
@@ -382,6 +383,110 @@ describe('canvas · lifecycle', () => {
     expect(view.container.querySelectorAll('iframe')).toHaveLength(3);
     expect(transform()).toBe(camera);
     expect((screen.getByRole('toolbar').querySelector('select') as HTMLSelectElement).value).toBe('light');
+  });
+});
+
+describe('canvas · esc', () => {
+  function renderExpanded(): void {
+    setPanels([makePanel({ panelId: 'design', sid: 's1', kind: 'canvas', content: content(file()) })], 's1');
+    renderHost();
+    act(() => usePanelExpand.getState().open());
+    expect(expanded()).toBe(true);
+  }
+  const expanded = (): boolean => screen.getByTestId('panel-host').getAttribute('data-expanded') === 'true';
+  const escape = (target: Element | null): void => {
+    if (target === null) throw new Error('nothing to press esc on');
+    fireEvent.keyDown(target, { key: 'Escape', code: 'Escape' });
+  };
+  const root = (): HTMLElement => screen.getByTestId('panel-canvas');
+
+  // A browser focuses the nearest focusable ancestor of what was pressed; outside the host, that
+  // was dockview's container, which the host's esc did not count as its own (e2e @canvas @expand).
+  it('a press on nothing focusable in the canvas keeps the focus in it, and esc from there closes', () => {
+    renderExpanded();
+    expect(root().getAttribute('tabindex')).toBe('-1');
+    act(() => root().focus());
+    expect(document.activeElement).toBe(root());
+    escape(root());
+    expect(expanded()).toBe(false);
+  });
+
+  it('closes from the toolbar, a knob, the zoom and inside a board', () => {
+    renderExpanded();
+    escape(screen.getByTestId('canvas-fit'));
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    escape(screen.getByRole('toolbar').querySelector('select'));
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    escape(boardOf('cart').querySelector('select'));
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    escape(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    loadAll();
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:escape' });
+    expect(expanded()).toBe(false);
+  });
+
+  it('with the comment toggle on, the first esc turns it off and the next closes, from the canvas or a board', () => {
+    renderExpanded();
+    loadAll();
+    fireEvent.click(toggle());
+    escape(root());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(expanded()).toBe(true);
+    escape(root());
+    expect(expanded()).toBe(false);
+
+    act(() => usePanelExpand.getState().open());
+    fireEvent.click(toggle());
+    postFrom(frameOf('pay').contentWindow, { type: 'canvas:escape' });
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(expanded()).toBe(true);
+    postFrom(frameOf('pay').contentWindow, { type: 'canvas:escape' });
+    expect(expanded()).toBe(false);
+  });
+
+  it('an open comment box takes the first esc, wherever the focus went since', () => {
+    renderExpanded();
+    loadAll();
+    fireEvent.click(toggle());
+    pickIn('cart', { tag: '<h1>', text: 'Cart', rect: null });
+    escape(screen.getByRole('textbox', { name: 'Comment' }));
+    expect(screen.queryByTestId('canvas-comment-box')).toBeNull();
+    expect(expanded()).toBe(true);
+
+    fireEvent.click(toggle());
+    pickIn('cart', { tag: '<h1>', text: 'Cart', rect: null });
+    act(() => root().focus());
+    escape(root());
+    expect(screen.queryByTestId('canvas-comment-box')).toBeNull();
+    expect(expanded()).toBe(true);
+    escape(root());
+    expect(expanded()).toBe(false);
+  });
+
+  it('in the dock, esc from the canvas turns the comment toggle off', () => {
+    renderCanvas(file());
+    fireEvent.click(toggle());
+    act(() => root().focus());
+    escape(root());
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('an esc meant for where the operator types outside the panel stays there', () => {
+    renderExpanded();
+    const terminal = document.body.appendChild(document.createElement('textarea'));
+    act(() => terminal.focus());
+    escape(terminal);
+    expect(expanded()).toBe(true);
+    terminal.remove();
   });
 });
 

@@ -42,6 +42,30 @@ Feature: The agent shows a design file as boards the operator uses, comments on 
     And the fleet shows the goal "KIWI MANGO" for "alpha"
     And the canvas holds no comment
 
+  @expand
+  Scenario: Expanded, esc closes from inside a board and after a pan, and ends comments first
+    F45 esc, F38. A press on the background leaves the focus in the canvas, not around the panel.
+    Given AugDeck is running
+    And a session "alpha" is ready in "shop"
+    And a design file "checkout.html" of two boards in "shop"
+    When I ask "alpha" to open the design file "checkout.html" as the canvas "checkout" titled "Checkout"
+    And I expand the panel "checkout"
+    And I click inside the board "Cart"
+    And I press esc in the canvas
+    Then the panel "checkout" is back in the dock
+    When I expand the panel "checkout"
+    And I drag the canvas background
+    And I press esc in the canvas
+    Then the panel "checkout" is back in the dock
+    When I expand the panel "checkout"
+    And I turn comments on in the canvas
+    And I drag the canvas background
+    And I press esc in the canvas
+    Then comments are off in the canvas
+    And the panel "checkout" is expanded
+    When I press esc in the canvas
+    Then the panel "checkout" is back in the dock
+
   Scenario: Saving a draft copies it into the session folder's design folder
     Given AugDeck is running
     And a project folder "sketches"

@@ -224,6 +224,15 @@ describe('frame runtime · reports', () => {
     expect(board.sent).toEqual([{ type: 'canvas:escape' }]);
   });
 
+  it('an esc the board handled stays in the board', () => {
+    const board = open(
+      '<input id="f"><script>document.getElementById("f").addEventListener("keydown", (e) => e.preventDefault())</script>',
+    );
+    const key = new board.dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    board.doc.getElementById('f')?.dispatchEvent(key);
+    expect(board.sent).toEqual([]);
+  });
+
   // A click on a label reaches its control as a second click: the control's is the step.
   it('a click on a control is a step named by its label or text; a click elsewhere is none', () => {
     const board = open(

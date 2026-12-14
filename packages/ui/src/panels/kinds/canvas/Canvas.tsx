@@ -310,7 +310,9 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
   } as CSSProperties;
 
   return (
-    <div className="canvas" data-testid="panel-canvas" data-picking={picking} onKeyDown={onKeyDown}>
+    // Focusable, so a press on nothing focusable in it keeps the keys here (`esc` included), not
+    // on whatever held them before or on dockview's focusable container around the panel.
+    <div className="canvas" data-testid="panel-canvas" data-picking={picking} tabIndex={-1} onKeyDown={onKeyDown}>
       <Toolbar
         zoom={view.zoom}
         onStep={(direction) =>

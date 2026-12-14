@@ -39,6 +39,10 @@ export const usePanelExpand = create<PanelExpandState>((set, get) => ({
  * `esc` closes the expanded panel when it comes from inside it or from nowhere in particular. It
  * listens on the window, after everything else: an open leader consumes its own `esc` first, and
  * a dialog over the panel keeps its own.
+ *
+ * An ancestor of the host is nowhere in particular: the host covers the window, so a focused
+ * ancestor (the body, or dockview's focusable content container) was a press on the panel where
+ * nothing could take the focus.
  */
 export function useEscapeCloses(host: RefObject<HTMLElement | null>, on: boolean): void {
   useEffect(() => {
@@ -46,11 +50,10 @@ export function useEscapeCloses(host: RefObject<HTMLElement | null>, on: boolean
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       const target = event.target;
+      const element = host.current;
       const inside =
-        target === document.body ||
-        target === document.documentElement ||
         target === window ||
-        (target instanceof Node && host.current?.contains(target) === true);
+        (target instanceof Node && element !== null && (element.contains(target) || target.contains(element)));
       if (!inside) return;
       event.preventDefault();
       usePanelExpand.getState().close();

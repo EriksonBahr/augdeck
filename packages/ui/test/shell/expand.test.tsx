@@ -122,6 +122,23 @@ describe('expanded panel (F38, C6 4.1.0)', () => {
     expectKept(kept);
   });
 
+  // A press where nothing in the panel takes the focus leaves it on the nearest focusable
+  // ancestor: dockview's content container, around the host.
+  it('closes on an esc from an ancestor of the panel, and leaves the terminal its own', () => {
+    renderShell();
+    setPanels([NOTES]);
+    leader('e');
+    const terminal = document.querySelector('.xterm-helper-textarea');
+    expect(terminal).not.toBeNull();
+    press({ key: 'Escape' }, terminal ?? document);
+    expect(host().dataset['expanded']).toBe('true');
+
+    const ancestor = host().closest('.dv-content-container') ?? host().parentElement;
+    expect(ancestor).not.toBe(document.body);
+    press({ key: 'Escape' }, ancestor ?? document);
+    expect(host().dataset['expanded']).toBe('false');
+  });
+
   it('leaves an esc to the leader and to a dialog opened over it', () => {
     renderShell();
     setPanels([NOTES]);
