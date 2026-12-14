@@ -32,7 +32,7 @@ Ownership: `packages/ui/src/panels/{expand,usePanelActions}.ts`, `packages/ui/sr
 |---|---|
 | Expand (⤢) in the dock's panel header | open |
 | `leader e`, "Expand panel" in the palette | toggle; opens the context dock (leaving zen) first |
-| `esc` from inside the panel or from the page body | close (window listener, bubble phase) |
+| `esc` from inside the panel, from the page body, or from an ancestor of the panel's host | close (window listener, bubble phase). Trap: Dockview's `.dv-content-container` is focusable (`tabIndex -1`) and takes the focus after a press on anything in the panel that cannot take it |
 | `esc` inside an `app` frame | the runtime posts `augdeck:escape`; `AppPanel` replays a keydown from the frame element, which bubbles to the window |
 | `esc` inside an `html` frame | stays in the frame (no runtime there) |
 | Close | close |
