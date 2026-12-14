@@ -33,7 +33,8 @@ const SHIM = `
 })();
 `;
 
-const STYLE = 'html,body{margin:0;padding:0;color-scheme:dark light;font:13px system-ui,sans-serif}';
+// The scheme on the root alone: the body inherits it, so a page that sets it on `:root` sets it everywhere.
+const STYLE = 'html,body{margin:0;padding:0;font:13px system-ui,sans-serif}html{color-scheme:dark light}';
 
 /**
  * Model markup is embedded verbatim -- arbitrary HTML is the feature. Everything that makes it

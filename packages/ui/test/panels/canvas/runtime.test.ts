@@ -74,6 +74,13 @@ describe('frame document', () => {
     expect(source).not.toMatch(/__name|__vite|_interop/);
   });
 
+  it('sets the colour scheme on the root alone, so a theme knob that sets it on :root reaches the body', () => {
+    const { doc } = open('<p>hi</p>');
+    const rules = Array.from(doc.styleSheets).flatMap((sheet) => Array.from(sheet.cssRules)) as CSSStyleRule[];
+    const scheming = rules.filter((rule) => (rule.style?.getPropertyValue('color-scheme') ?? '') !== '');
+    expect(scheming.map((rule) => rule.selectorText)).toEqual(['html']);
+  });
+
   it('a style or a knob value cannot end its element early', () => {
     const doc = boardSrcdoc('', '</style><script>bad()</script>', { knobs: { k: '</script><script>bad()' } });
     expect(doc).not.toContain('</style><script>bad()');
