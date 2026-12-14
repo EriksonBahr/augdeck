@@ -28,7 +28,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `v0.9.0`).
 - Licence: MIT.
 
-**Canvas panel after `v0.10.0`** (F46, unreleased, on the branch `f45/canvas-panel`)
+**Canvas panel, `v0.11.0`** (F46)
 
 | Part | What | State |
 |---|---|---|
@@ -40,14 +40,20 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | skill | `augdeck-canvas`, routed from `augdeck`; `augdeck-canvas-kit` (`kit.css` and its class table) | implemented |
 
 - The viewer never writes the design file; the agent is the editor.
-- Run on the branch, `main` (`v0.10.0`) merged in: 97 files, 1367 passed, 1 skipped;
-  `pnpm e2e --tags "@canvas"` 8 passed. The whole e2e suite has not run since the merge, and
-  `e2e/support/prompts.ts` changed since.
+- Full run before `v0.11.0`: 98 files, 1402 unit tests passed, 1 skipped; `pnpm e2e` 79 passed in
+  20 minutes; `e2e:desktop` 2 passed.
+- `@generative` gained three canvas requests (wireframe, onboarding, options); `wireframe` left
+  the live-panel set, where a session now opens a canvas for it. Two runs of the set, before the
+  two fixes below: wireframe 2/2, onboarding 1/2, options 1/2, dashboard 1/2, checklist 2/2,
+  approval 2/2.
+- Found by those requests and fixed: the cage forced `color-scheme` on `body`, so a theme knob
+  using `light-dark()` changed nothing (also in `html` panels); a table's longest word widened a
+  live panel past a narrow dock (the dashboard request then passed 4 of 4).
 - Cost, measured once (`docs/notes/canvas-cost.md`): a three-board flow 2,031 output tokens and a
   3 KB file; two comments addressed in 1,010, by three edits and no read.
 - Human checks open: pan, zoom and pinch on a trackpad; the feel of an edit landing; the canvas
   in the desktop app.
-- Known, not fixed: a section's title can touch the row above under about 27 % zoom; choosing a
+- Known, not fixed: zoomed far out, the titles of a lower row are drawn over the row above; choosing a
   design from the menu closes an expanded panel; expanding keeps the dock's camera until **Fit**; the pending list cuts the
   element's tag short; a picked element is not marked while its comment box is open.
 - No web font or remote image in a board (the cage has no network); nothing shared between boards.
@@ -215,6 +221,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F43 | app icon and favicon | 7 | **implemented**; Windows and Linux icons not looked at | — |
 | F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
 | F45 | docks follow their content (C6 5.2.0) | 7 | **implemented**; the terminal's re-fit on a session switch is a human check | — |
+| F46 | canvas panel (C1 3.5.0, C2 2.2.0, C3 4.5.0, C6 5.4.0) | 7 | **implemented**; trackpad gestures and the canvas in the installed app are human checks | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 
