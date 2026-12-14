@@ -100,10 +100,11 @@ different layout: another board.
 
 ## Flows
 
-- A link to another board (`#<board>`) or page moves the view there; any other
-  navigation is dropped.
-- State (a cart filling up, a wizard) lives in one board, as script. Nothing is
-  shared between boards; a board whose `<script>` changes starts over.
+- A flow across screens is boards and links: one board per screen or step, so
+  the operator sees every step at once and comments on any. A link to another
+  board (`#<board>`) or page moves the view there; any other navigation is dropped.
+- Script is for what changes within a screen (a cart filling up, a form).
+  Nothing is shared between boards; a board whose `<script>` changes starts over.
 
 ## The cage
 
