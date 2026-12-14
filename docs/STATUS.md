@@ -10,14 +10,34 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 **Surface**
 
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
-- MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
-  `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.1.0.
+- MCP tools (7): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_canvas_open`,
+  `ui_panel_remove`, `ui_status`, `ui_feedback`.
+- Contracts: C1 3.3.0 · C2 2.1.0 · C3 4.3.0 · C4 3.1.0 · C5 3.0.0 · C6 5.2.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
 - macOS app menu: **Open at Login**, off by default.
 - Licence: MIT.
+
+**Canvas panel after `v0.8.0`** (F45, unreleased, on the branch `f45/canvas-panel`)
+
+| Part | What | State |
+|---|---|---|
+| design file | one HTML file, a `<template data-board>` per board, knobs, `#board` links; opened by path with `ui_canvas_open` | implemented |
+| daemon | `canvas/`: reads the file, follows the session's `Write`/`Edit`/`MultiEdit` by hook, `canvas.save`, `canvas.send` | implemented |
+| viewer | `kinds/canvas/`: pan and zoom, a caged frame per board, knobs, live patch that keeps a flow's place, comments with trail, save | implemented |
+| skill | `augdeck-canvas`, routed from `augdeck` | implemented |
+
+- The viewer never writes the design file; the agent is the editor.
+- Run on the branch: 92 files, 1240 passed, 1 skipped; `pnpm e2e --tags "@canvas"` 4 passed; the
+  impact set (`@mcp @panels @panels-html @panels-app @hooks @diff @expand`, not `@generative`) 31 passed.
+- Cost, measured once (`docs/notes/canvas-cost.md`): a three-board flow 2,031 output tokens and a
+  3 KB file; two comments addressed in 1,010, by three edits and no read.
+- Human checks open: pan, zoom and pinch on a trackpad; the feel of an edit landing; the canvas
+  in the desktop app.
+- Known, not fixed: expanding keeps the dock's camera until **Fit all**; the pending list cuts the
+  element's tag short; a picked element is not marked while its comment box is open.
+- No web font or remote image in a board (the cage has no network); nothing shared between boards.
 
 **Interface refresh after `v0.8.0`** (unreleased)
 
