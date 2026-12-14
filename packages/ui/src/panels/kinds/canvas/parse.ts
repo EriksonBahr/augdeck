@@ -1,5 +1,6 @@
-/** C3 4.3.0 "Design file". */
-export const BOARDS_MAX = 24;
+import { CANVAS_BOARDS_MAX, slugSchema } from '@augdeck/shared';
+
+/** C3 4.3.0 "Design file": the bounds shared does not name. */
 export const SIZE_MIN = 120;
 export const SIZE_MAX = 4000;
 export const DEFAULT_W = 1280;
@@ -8,8 +9,6 @@ const KNOBS_MAX = 6;
 const OPTIONS_MIN = 2;
 const OPTIONS_MAX = 8;
 const OPTION_MAX_CHARS = 24;
-const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-const SLUG_MAX = 64;
 const KNOB_PREFIX = 'data-knob-';
 const BOARD_ATTRIBUTES = new Set(['data-board', 'data-title', 'data-w', 'data-h', 'data-x', 'data-y']);
 
@@ -40,7 +39,7 @@ export interface Design {
   problems: string[];
 }
 
-const isSlug = (value: string): boolean => value.length <= SLUG_MAX && SLUG.test(value);
+const isSlug = (value: string): boolean => slugSchema.safeParse(value).success;
 
 function number(value: string): number | null {
   const trimmed = value.trim();
@@ -146,11 +145,11 @@ export function parseDesign(text: string): Design {
     .join('\n');
   const templates = Array.from(doc.querySelectorAll('template[data-board]'));
   if (templates.length === 0) problems.push('no board: write one as <template data-board="id">…</template>');
-  if (templates.length > BOARDS_MAX) {
-    problems.push(`${templates.length} boards: the first ${BOARDS_MAX} are shown`);
+  if (templates.length > CANVAS_BOARDS_MAX) {
+    problems.push(`${templates.length} boards: the first ${CANVAS_BOARDS_MAX} are shown`);
   }
   const taken = new Set<string>();
-  const boards = templates.slice(0, BOARDS_MAX).map((template, index) => boardOf(template, index, taken, problems));
+  const boards = templates.slice(0, CANVAS_BOARDS_MAX).map((template, index) => boardOf(template, index, taken, problems));
   return { styles, knobs, boards, problems };
 }
 

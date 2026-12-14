@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { slugSchema } from '@augdeck/shared';
 import { fromFrame } from '../../html/bridge';
 import { clip, STEP_MAX, TAG_MAX, TEXT_MAX } from '../comments';
 import type { PatchOp } from '../patch';
@@ -48,7 +49,7 @@ const frameMessageSchema = z.discriminatedUnion('type', [
   /** Pick off: a click on a control, named by its label or text. */
   z.object({ type: z.literal('canvas:click'), text: z.string().transform((value) => clip(value, STEP_MAX)) }),
   /** `<a href="#<board>">` clicked; every other navigation is dropped in the frame. */
-  z.object({ type: z.literal('canvas:link'), board: z.string().max(64) }),
+  z.object({ type: z.literal('canvas:link'), board: slugSchema }),
   /** A wheel nothing in the board could scroll by, or a zoom gesture; frame px. */
   z.object({
     type: z.literal('canvas:wheel'),

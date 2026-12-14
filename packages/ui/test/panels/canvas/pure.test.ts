@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { clampZoom, fit, pan, wheelPixels, wheelZoom, zoomAt, ZOOM_MAX, ZOOM_MIN } from '../../../src/panels/kinds/canvas/camera';
 import { bounds, GAP, placeBoards } from '../../../src/panels/kinds/canvas/layout';
-import { BOARDS_MAX, DEFAULT_H, DEFAULT_W, knobValues, parseDesign } from '../../../src/panels/kinds/canvas/parse';
+import { CANVAS_BOARDS_MAX as BOARDS_MAX } from '@augdeck/shared';
+import { DEFAULT_H, DEFAULT_W, knobValues, parseDesign } from '../../../src/panels/kinds/canvas/parse';
 
 const FILE = `<!doctype html>
 <html data-knob-theme="dark|light">
