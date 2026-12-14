@@ -9,11 +9,12 @@ export type SaveResult =
   | { ok: true; target: string; hash: string }
   | { ok: false; code: 'target_changed' | 'write_failed'; msg: string };
 
-/** What a save writes, by path relative to the target (`""` = the target itself), and its hash. */
+/** What a save writes, by path relative to the target (`""` = the target itself). */
 interface Copy {
   files: Map<string, Buffer>;
+  /** The hash of what is written, for a copy that cannot be read back. */
   hash: string;
-  /** The target's own hash, as `savedHash` would read it; null when it cannot be read. */
+  /** C1 `savedHash` of the target as it stands; null when it cannot be read. */
   targetHash: (target: string) => string | null;
 }
 
@@ -51,12 +52,24 @@ export function saveDraft(content: CanvasContent, cwd: string, force: boolean): 
     const written = writeThrough(join(target, file), data);
     if (written !== null) return failed(`cannot write ${join(shown, file)}: ${written}`);
   }
-  return { ok: true, target, hash: copy.hash };
+  return { ok: true, target, hash: copy.targetHash(target) ?? copy.hash };
 }
 
-/** C1 "Canvas": what a save of this draft would record as `savedHash`; `saved` compares it on every read. */
-export function draftHash(draft: Pick<CanvasContent, 'path' | 'html' | 'pages'>): string {
-  return copyOf(draft)?.hash ?? folderHash(new Map());
+/**
+ * C1 "Canvas" `saved`, on every read: a file's text hashes to `savedHash`; a folder's every file
+ * is in the copy with the same bytes, whatever else the copy holds.
+ */
+export function isSaved(draft: Pick<CanvasContent, 'path' | 'html' | 'pages'>, savedTo: string | undefined, savedHash: string): boolean {
+  if (draft.pages === undefined) return sha256(draft.html) === savedHash;
+  const files = readDraftFiles(draft.path);
+  if (savedTo === undefined || files === null || files.size === 0) return false;
+  return [...files].every(([file, data]) => {
+    try {
+      return readFileSync(join(savedTo, file)).equals(data);
+    } catch {
+      return false;
+    }
+  });
 }
 
 function copyOf(draft: Pick<CanvasContent, 'path' | 'html' | 'pages'>): Copy | null {
@@ -77,7 +90,7 @@ function fileHash(path: string): string | null {
   }
 }
 
-/** C1 3.4.0: the target folder's own files of the saved kinds, not only those at the draft's paths. */
+/** C1 3.4.0: the copy as it stands, over the target folder's own files of the saved kinds. */
 function folderHashOf(folder: string): string | null {
   const files = readDraftFiles(folder);
   return files === null ? null : folderHash(files);

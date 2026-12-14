@@ -24,7 +24,7 @@ import {
   isVisibleChange,
   type DesignFile,
 } from './rules.js';
-import { draftHash, saveDraft } from './save.js';
+import { isSaved, saveDraft } from './save.js';
 
 export { composeCanvasComments } from './compose.js';
 export { readDesign } from './design.js';
@@ -60,7 +60,7 @@ function canvasOf(panel: Panel | undefined): { panel: Panel; content: CanvasCont
 }
 
 function afterRead(previous: CanvasContent | undefined, read: DesignFile): CanvasContent {
-  return contentFromRead(previous, read, () => draftHash(read));
+  return contentFromRead(previous, read, (savedTo, savedHash) => isSaved(read, savedTo, savedHash));
 }
 
 /** C3 `ui_canvas_open`: read the design, upsert the panel, answer with what was read. */

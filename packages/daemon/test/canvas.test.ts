@@ -910,7 +910,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(contentOf(r)).toMatchObject({ problem: 'missing', pages: [{ file: '01-cart.html' }, { file: '02-pay.html' }, { file: 'errors/01-declined.html' }] });
   });
 
-  it('saves a draft folder into design/<folder>/, saved by the folder hash, and keeps a changed target until force', async () => {
+  it('saves a draft folder into design/<folder>/, hashing the copy it left, and keeps a changed copy until force', async () => {
     const r = await rig();
     const files = {
       '01-cart.html': page('Cart', sheet('kit.css')),
@@ -957,7 +957,6 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(contentOf(r).saved).toBe(true);
 
     // Its own copy is overwritten without asking; a file only the copy has stays.
-    rmSync(join(target, 'extra.html'));
     writeFileSync(join(draft, 'kit.css'), 'p { margin: 0 }');
     await r.wrote(join(draft, 'kit.css'));
     expect(contentOf(r).saved).toBe(false);
@@ -966,15 +965,56 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(readFileSync(join(target, 'kit.css'), 'utf8')).toBe('p { margin: 0 }');
     expect(contentOf(r).saved).toBe(true);
     expect(listed().filter((file) => file.endsWith('.tmp'))).toEqual([]);
+    expect(listed()).toContain('extra.html');
+  });
 
-    // A page removed from the draft stays in the copy, and is no change to the copy.
-    rmSync(join(draft, '02-pay.html'));
-    writeFileSync(join(draft, '01-cart.html'), page('Basket', sheet('kit.css')));
-    await r.wrote(join(draft, '01-cart.html'));
-    r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'save-5' });
-    await r.inbox.waitFor((m) => m.t === 'canvas.save.ok' && m.data.reqId === 'save-5');
-    expect(readFileSync(join(target, '01-cart.html'), 'utf8')).toBe(page('Basket', sheet('kit.css')));
-    expect(readFileSync(join(target, '02-pay.html'), 'utf8')).toBe(page('Pay'));
+  it('keeps a page removed from the draft in the copy, and saves again and again without asking', async () => {
+    const r = await rig();
+    const draft = folderOf(join(r.scratch, 'flow'), { '01.html': page('one'), '02.html': page('two'), '03.html': page('three') });
+    open(r, draft, 'flow');
+    const target = join(r.cwd, 'design', 'flow');
+    const save = async (reqId: string, force = false): Promise<ServerMessage> => {
+      r.inbox.send('canvas.save', { sid: r.sid, panelId: 'flow', reqId, ...(force ? { force: true } : {}) });
+      return r.inbox.waitFor((m) => (m.t === 'canvas.save.ok' || m.t === 'error') && m.data.reqId === reqId);
+    };
+    const copyHash = (): string => {
+      const files = (readdirSync(target, { recursive: true }) as string[]).filter((file) => file.endsWith('.html')).sort();
+      return sha(files.map((file) => `${file}\t${sha(readFileSync(join(target, file), 'utf8'))}\n`).join(''));
+    };
+    expect((await save('first')).t).toBe('canvas.save.ok');
+
+    // Removed from the draft, saved, then another page changed and saved again: the copy keeps it.
+    rmSync(join(draft, '02.html'));
+    await r.wrote(join(draft, '02.html'), 'Write');
+    expect((await save('removed')).t).toBe('canvas.save.ok');
+    writeFileSync(join(draft, '01.html'), page('one, again'));
+    await r.wrote(join(draft, '01.html'));
+    expect((await save('changed')).t).toBe('canvas.save.ok');
+    expect(readFileSync(join(target, '01.html'), 'utf8')).toBe(page('one, again'));
+    expect(readFileSync(join(target, '02.html'), 'utf8')).toBe(page('two'));
+    expect(contentOf(r, 'flow')).toMatchObject({ savedHash: copyHash(), saved: true });
+
+    // The page only the copy has leaves `saved` true; a changed draft page clears it; the save brings it back.
+    writeFileSync(join(draft, '03.html'), page('three, again'));
+    await r.wrote(join(draft, '03.html'));
+    expect(contentOf(r, 'flow').saved).toBe(false);
+    expect((await save('again')).t).toBe('canvas.save.ok');
+    expect(contentOf(r, 'flow').saved).toBe(true);
+
+    // A file someone added to the copy changes its hash: refused once a file being written differs.
+    writeFileSync(join(target, 'notes.md'), '# theirs');
+    writeFileSync(join(draft, '03.html'), page('three, at last'));
+    await r.wrote(join(draft, '03.html'));
+    expect((await save('added')).data).toMatchObject({ code: 'target_changed' });
+    expect(readFileSync(join(target, '03.html'), 'utf8')).toBe(page('three, again'));
+    expect((await save('forced', true)).t).toBe('canvas.save.ok');
+    expect(readFileSync(join(target, '03.html'), 'utf8')).toBe(page('three, at last'));
+    expect(readFileSync(join(target, 'notes.md'), 'utf8')).toBe('# theirs');
+
+    // With nothing being written that differs, an added file refuses nothing.
+    writeFileSync(join(target, 'theirs.css'), 'p {}');
+    expect((await save('unchanged')).t).toBe('canvas.save.ok');
+    expect(contentOf(r, 'flow').saved).toBe(true);
   });
 
   it('will not write a draft folder over a target it did not write, unless it already holds the copy', async () => {

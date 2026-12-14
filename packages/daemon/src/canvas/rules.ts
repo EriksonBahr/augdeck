@@ -202,12 +202,12 @@ export function problemMessage(path: string, problem: ReadProblem, folder: boole
 
 /**
  * The panel's content after a good read. The project copy is remembered only for the same design,
- * and `saved` is recomputed from what was just read: `draftHash` hashes it as `canvas.save` would.
+ * and `saved` is recomputed against it from what was just read.
  */
 export function contentFromRead(
   previous: CanvasContent | undefined,
   read: DesignFile,
-  draftHash: () => string,
+  isSaved: (savedTo: string | undefined, savedHash: string) => boolean,
 ): CanvasContent {
   const kept = previous?.path === read.path ? previous : undefined;
   const { savedTo, savedHash } = kept ?? {};
@@ -219,7 +219,7 @@ export function contentFromRead(
     ...(read.styles === undefined ? {} : { styles: read.styles }),
     ...(read.notes === undefined ? {} : { notes: read.notes }),
     ...(savedTo === undefined ? {} : { savedTo }),
-    ...(savedHash === undefined ? {} : { savedHash, saved: draftHash() === savedHash }),
+    ...(savedHash === undefined ? {} : { savedHash, saved: isSaved(savedTo, savedHash) }),
   };
 }
 
