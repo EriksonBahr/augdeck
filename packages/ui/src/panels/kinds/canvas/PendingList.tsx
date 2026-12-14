@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import type { Pending } from './comments';
 
-/** F45: the comments the viewer holds, numbered as their pins, and the one Send. */
+/** F46: the comments the viewer holds, numbered as their pins, and the one Send. */
 export function PendingList({
   comments,
   titles,

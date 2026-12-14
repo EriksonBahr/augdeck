@@ -1,6 +1,6 @@
 @canvas
 Feature: The agent shows a design file as boards the operator uses, comments on and saves
-  F45, C1 "Canvas", C3 4.3.0. The agent writes one HTML file and opens it by path; its own edits
+  F46, C1 "Canvas", C3 4.3.0. The agent writes one HTML file and opens it by path; its own edits
   land on the live boards; the operator's comments reach the session as one message; a draft is
   copied into the session folder's design folder on the operator's click.
 
@@ -44,7 +44,7 @@ Feature: The agent shows a design file as boards the operator uses, comments on 
 
   @expand
   Scenario: Expanded, esc closes from inside a board and after a pan, and ends comments first
-    F45 esc, F38. A press on the background leaves the focus in the canvas, not around the panel.
+    F46 esc, F38. A press on the background leaves the focus in the canvas, not around the panel.
     Given AugDeck is running
     And a session "alpha" is ready in "shop"
     And a design file "checkout.html" of two boards in "shop"

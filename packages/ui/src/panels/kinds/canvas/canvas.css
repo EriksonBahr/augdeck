@@ -1,4 +1,4 @@
-/* F45 canvas. The chrome takes the theme's tokens; what a board draws is the model's. */
+/* F46 canvas. The chrome takes the theme's tokens; what a board draws is the model's. */
 .canvas {
   position: relative;
   display: flex;

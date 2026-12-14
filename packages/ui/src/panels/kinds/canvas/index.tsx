@@ -5,7 +5,7 @@ import type { PanelKindProps } from '../types';
 import { Canvas } from './Canvas';
 import './canvas.css';
 
-/** C3 4.3.0 kind `canvas` (F45): the boards of one design file, used as pages. */
+/** C3 4.3.0 kind `canvas` (F46): the boards of one design file, used as pages. */
 export function CanvasPanel({ content, panelId, sid }: PanelKindProps): JSX.Element {
   const parsed = useMemo(() => parsePanelContent('canvas', content), [content]);
   if (!parsed.success) return <InvalidContent kind="canvas" error={parsed.error} />;

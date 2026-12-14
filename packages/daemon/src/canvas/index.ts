@@ -68,7 +68,7 @@ export function openCanvas({ ctx, panels }: CanvasDeps, sid: string, input: Canv
   return { ok: true, panel_id: input.panel_id, boards: read.boards, draft: read.draft };
 }
 
-/** F45, C1 "Canvas": save and send on the bus, and the refresh on the session's own writes. */
+/** F46, C1 "Canvas": save and send on the bus, and the refresh on the session's own writes. */
 export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick<HookIngest, 'onHookEvent'>): void {
   hooks.onHookEvent((event) => refresh(ctx, panels, event));
 

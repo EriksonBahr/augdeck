@@ -18,7 +18,7 @@ Ownership: `packages/ui/src/panels/{PanelHost.tsx,zoom.ts,panels.css}`,
   panel key; `step`, `reset`). A key with no entry is at 100%. Not in the saved layout: a reload
   starts at 100%.
 - `PanelHost`: `PanelZoom` beside Expand in the tab row and beside Close in the expanded bar, for
-  every kind but `mermaid` (F40 has its own) and `canvas` (F45 has its own). The percentage is a button back to 100%; `−`/`+` are
+  every kind but `mermaid` (F40 has its own) and `canvas` (F46 has its own). The percentage is a button back to 100%; `−`/`+` are
   disabled at the ends.
 - The body (`panel-body`, the same node in the dock and expanded) carries CSS `zoom` and
   `--panel-zoom`. No transform, no wrapper, no remount: layout reflows, text and frames stay sharp.

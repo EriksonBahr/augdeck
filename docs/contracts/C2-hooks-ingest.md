@@ -1,6 +1,6 @@
 # C2 — Hooks Ingest (claude → daemon)
 
-Version: 2.1.0 · Consumers: F06, F07, F12, F13, F26, F45 · Edited only by the orchestrator.
+Version: 2.1.0 · Consumers: F06, F07, F12, F13, F26, F46 · Edited only by the orchestrator.
 
 ## Non-negotiable principle
 
@@ -105,7 +105,7 @@ Events outside the table: accept and log (forward-compat), no effect.
 ## Changelog
 
 - 2.1.0 — `PostToolUse` of `Write`, `Edit` and `MultiEdit` refreshes a `canvas` panel whose file
-  the tool wrote (F45). A file changed any other way (a shell command) is read again on the next
+  the tool wrote (F46). A file changed any other way (a shell command) is read again on the next
   `ui_canvas_open`.
 
 - 2.0.0 — **pre-publication cut.** The decision mode on `PreToolUse` (1.2.0) leaves with the

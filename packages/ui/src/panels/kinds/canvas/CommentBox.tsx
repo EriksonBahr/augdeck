@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react';
 import { CANVAS_BODY_MAX } from '@augdeck/shared';
 import type { Target } from './comments';
 
-/** F45: what a pick opens. Whatever the board named is shown as text. */
+/** F46: what a pick opens. Whatever the board named is shown as text. */
 export function CommentBox({
   title,
   target,

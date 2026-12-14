@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F45 · Edited only by the orchestrator.
+Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -46,8 +46,8 @@ Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `git.diff` | `{ sid, scope: "uncommitted" \| "branch", reqId, full?: string[] }` | `panel.upsert` of that session's panel `augdeck-diff` (kind `diff`, C3), then `git.diff.ok { reqId, panelId }`; or `error` with `reqId` (F37). See "Git diff" below |
 | `review.save` | `{ sid, panelId, drafts: ReviewDraft[], dismissed: string[] }` | `panel.upsert` with the panel's `review` replaced (F39). See "Review" below |
 | `review.send` | `{ sid, panelId, reqId }` | the review typed into the session, `panel.upsert` with what was sent marked, then `review.send.ok { reqId, count }`; or `error` with `reqId` (F39) |
-| `canvas.save` | `{ sid, panelId, reqId, force?: boolean }` | the draft copied into the session folder, `panel.upsert` with `savedTo`, `savedHash`, `saved: true`, then `canvas.save.ok { reqId, path }`; or `error` with `reqId` (F45). See "Canvas" below |
-| `canvas.send` | `{ sid, panelId, reqId, comments: CanvasComment[] }` | the comments typed into the session, then `canvas.send.ok { reqId, count }`; or `error` with `reqId` (F45) |
+| `canvas.save` | `{ sid, panelId, reqId, force?: boolean }` | the draft copied into the session folder, `panel.upsert` with `savedTo`, `savedHash`, `saved: true`, then `canvas.save.ok { reqId, path }`; or `error` with `reqId` (F46). See "Canvas" below |
+| `canvas.send` | `{ sid, panelId, reqId, comments: CanvasComment[] }` | the comments typed into the session, then `canvas.send.ok { reqId, count }`; or `error` with `reqId` (F46) |
 | `feedback.resolve` | `{ id, outcome: "opened" \| "dismissed" }` | `feedback.removed { id }` (F35). `opened` = this viewer opened the report's `issueUrl`; the daemon cannot see whether the form was submitted and the name does not pretend it can. An id that is unknown or no longer pending → `error unknown_feedback` |
 | `layout.save` | `{ id: "workspace", json }` | — (persists the window's own arrangement, C6; any other `id` → `error bad_message`) |
 | `panel.action` | `{ panelId, sid, action, payload }` | — (F17: an `html` widget asked for something; the daemon logs it and rebroadcasts the same shape) |
@@ -71,8 +71,8 @@ Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `panel.removed` | `{ panelId, sid }` |
 | `git.diff.ok` | `{ reqId, panelId }` (F37: the panel was upserted; sent to the asking client only) |
 | `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
-| `canvas.save.ok` | `{ reqId, path }` (F45: `path` is the project copy, relative to the session's `cwd`; sent to the asking client only) |
-| `canvas.send.ok` | `{ reqId, count }` (F45: `count` comments reached the session; sent to the asking client only) |
+| `canvas.save.ok` | `{ reqId, path }` (F46: `path` is the project copy, relative to the session's `cwd`; sent to the asking client only) |
+| `canvas.send.ok` | `{ reqId, count }` (F46: `count` comments reached the session; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
@@ -187,7 +187,7 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 - Errors, always with `reqId` and nothing marked as sent: `unknown_panel`, `nothing_to_send`,
   `session_not_running` (the session has no process: the operator starts it and sends again).
 
-## Canvas (3.3.0, F45)
+## Canvas (3.3.0, F46)
 
 - A `canvas` panel shows one design file (C3 "Design file"). The file is the truth: the daemon
   reads it, never edits it, and the panel's content is what it last read.
@@ -251,7 +251,7 @@ CanvasComment = { board: slug,
 
 ## Changelog
 
-- 3.3.0 — `canvas.save`, `canvas.send` and their `.ok` replies (F45): a draft design file copied
+- 3.3.0 — `canvas.save`, `canvas.send` and their `.ok` replies (F46): a draft design file copied
   into the session folder on the operator's click, and the operator's comments on a canvas sent
   to the session in one message.
 

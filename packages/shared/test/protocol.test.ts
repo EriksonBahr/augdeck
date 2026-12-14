@@ -161,7 +161,7 @@ describe('panel content', () => {
   });
 });
 
-// C3 4.3.0, C1 3.3.0 (F45).
+// C3 4.3.0, C1 3.3.0 (F46).
 describe('canvas', () => {
   const content = { path: '/tmp/d/checkout.html', draft: true, html: '<template data-board="a"></template>' };
   const comment = { board: 'cart', body: 'why here?' };

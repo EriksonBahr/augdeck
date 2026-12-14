@@ -2,7 +2,7 @@ import { useState, type JSX } from 'react';
 import type { PanelContent } from '@augdeck/shared';
 import { actions, canvasAskKey, useAugDeckStore } from '../../../state';
 
-/** F45, C1 `canvas.save`: a draft only. A target someone else changed is overwritten only when asked. */
+/** F46, C1 `canvas.save`: a draft only. A target someone else changed is overwritten only when asked. */
 export function Save({ sid, panelId, content }: { sid: string; panelId: string; content: PanelContent['canvas'] }): JSX.Element | null {
   const ask = useAugDeckStore((s) => s.canvasAsks.get(canvasAskKey(sid, panelId, 'save')));
   const [answered, setAnswered] = useState<string | null>(null);

@@ -157,7 +157,7 @@ describe('camera · pan, zoom about a point, fit', () => {
 });
 
 describe('camera · − and + stops', () => {
-  it('are F45 stops, from 5 % to 400 %, the zoom limits', () => {
+  it('are F46 stops, from 5 % to 400 %, the zoom limits', () => {
     expect(ZOOM_STOPS).toEqual([5, 10, 25, 33, 50, 67, 75, 100, 125, 150, 200, 300, 400]);
     expect(Math.min(...ZOOM_STOPS) / 100).toBe(ZOOM_MIN);
     expect(Math.max(...ZOOM_STOPS) / 100).toBe(ZOOM_MAX);

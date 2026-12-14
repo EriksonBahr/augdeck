@@ -33,7 +33,7 @@ export interface ReviewSend {
   msg?: string;
 }
 
-/** F45: the last `canvas.send` or `canvas.save` of a panel, until it is answered (C1 3.3.0). */
+/** F46: the last `canvas.send` or `canvas.save` of a panel, until it is answered (C1 3.3.0). */
 export type CanvasAsk = ReviewSend;
 
 export interface AugDeckState {

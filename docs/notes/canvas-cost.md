@@ -1,4 +1,4 @@
-# Canvas cost, measured once (F45)
+# Canvas cost, measured once (F46)
 
 - Date: 2026-12-13.
 - Request, typed as the operator would: `show me a three-screen sign-up flow as a canvas`.

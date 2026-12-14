@@ -289,7 +289,7 @@ const diffCommentsSchema = z
   // `dismissed` and `sent` name a comment by its id.
   .refine((comments) => new Set(comments.map((c) => c.id)).size === comments.length, 'comment ids must be unique');
 
-/** C3 4.3.0, C1 3.3.0 limits (F45). */
+/** C3 4.3.0, C1 3.3.0 limits (F46). */
 export const CANVAS_MAX_BYTES = 512 * 1024;
 export const CANVAS_BOARDS_MAX = 24;
 export const CANVAS_COMMENTS_MAX = 50;

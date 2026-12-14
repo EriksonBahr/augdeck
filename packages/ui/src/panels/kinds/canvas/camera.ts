@@ -12,7 +12,7 @@ export interface Size {
   h: number;
 }
 
-/** F45. */
+/** F46. */
 export const ZOOM_MIN = 0.05;
 export const ZOOM_MAX = 4;
 /** Where `−`/`+` stop, in percent; the ends are ZOOM_MIN and ZOOM_MAX. */

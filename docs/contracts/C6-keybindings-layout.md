@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.2.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45 · Edited only by the orchestrator.
+Version: 5.3.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F46 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -209,7 +209,7 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 
 ## Panel zoom (F41, 4.3.0)
 
-- Every panel but `mermaid` (F40) and `canvas` (F45), which have their own zoom, gets `−`, the percentage and `+` in its
+- Every panel but `mermaid` (F40) and `canvas` (F46), which have their own zoom, gets `−`, the percentage and `+` in its
   header, in the dock and expanded. A click on the percentage goes back to 100%.
 - Steps: 50, 67, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300.
 - It scales what the panel shows, text included, an `html` or `app` panel's frame too. The header
@@ -228,7 +228,7 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 
 ## Changelog
 
-- 5.2.0 — a `canvas` panel (F45) has no panel zoom control: its canvas zooms by itself, and the
+- 5.3.0 — a `canvas` panel (F46) has no panel zoom control: its canvas zooms by itself, and the
   two together scaled it twice. No key and no action changes.
 
 - 5.1.0 — the window's chrome (F44). A rail shows an icon, its name moves to the tooltip; docks

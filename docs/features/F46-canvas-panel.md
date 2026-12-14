@@ -1,8 +1,8 @@
-# F45 — canvas panel: boards from a design file, used and commented on live
+# F46 — canvas panel: boards from a design file, used and commented on live
 
 Phase: 7 · Effort: L · Depends on: F17 (cage), F38 (expanded panel), F39 (typing a review into the session)
 Contracts: C3 4.3.0 (`ui_canvas_open`, "Design file", kind `canvas`) · C1 3.3.0 (`canvas.save`,
-`canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · C6 5.2.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
+`canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · C6 5.3.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
 holds the file's text · **No new key**
 Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `packages/daemon/src/review/**` (the shared paste), `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
 `packages/daemon/src/hooks/**` (one observer), `packages/daemon/src/server.ts` (one line),

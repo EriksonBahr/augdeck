@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.3.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F45 · Edited only by the orchestrator.
+Version: 4.3.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
 
 ## Server
 
@@ -263,7 +263,7 @@ ui_app_upsert(..., on_action?: "off" | "prefill" | "ask")   // default "off"
 The line names panel, action and payload in one short sentence; the full payload never goes to the
 terminal, so it stays out of the model's context until the operator puts it there.
 
-### `ui_canvas_open` — shows a design file as a canvas (4.3.0, F45)
+### `ui_canvas_open` — shows a design file as a canvas (4.3.0, F46)
 
 ```ts
 input:  { panel_id: slug, title: string(<=60), path: string,
@@ -379,7 +379,7 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 
 ## Changelog
 
-- 4.3.0 — `ui_canvas_open` and the design file (F45): boards the operator pans, uses as pages and
+- 4.3.0 — `ui_canvas_open` and the design file (F46): boards the operator pans, uses as pages and
   comments on, read from a file the model edits with its own tools. Kind `canvas` on the wire,
   written by the daemon alone. One more WHEN TO USE line in the instructions.
 
