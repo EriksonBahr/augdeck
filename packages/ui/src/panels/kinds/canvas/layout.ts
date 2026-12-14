@@ -11,7 +11,7 @@ export interface Placed extends Rect {
   heading?: string;
 }
 
-/** C3 4.3.0: between a board without a place and the one before it. */
+/** C3 4.4.0: between a board without a place and the one before it. */
 export const GAP = 80;
 /** Between two rows of a folder: room for a section title and a board title, drawn at screen size. */
 export const ROW_GAP = 2 * GAP;
@@ -35,7 +35,7 @@ export function placeBoards(
 }
 
 /**
- * A folder (C3 4.4.0): its own pages in the first row, then a row per section in the order the
+ * A folder (C3 4.5.0): its own pages in the first row, then a row per section in the order the
  * pages arrive, left to right. A row starts below the tallest board of the row above.
  */
 export function placeRows(

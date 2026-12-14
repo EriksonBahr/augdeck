@@ -115,25 +115,25 @@ export const actions = {
     send('review.send', { sid, panelId, reqId });
   },
 
-  /** C1 3.3.0: the comments stay the viewer's; the answer is `canvas.send.ok` or a refusal. Returns the `reqId`. */
+  /** C1 3.4.0: the comments stay the viewer's; the answer is `canvas.send.ok` or a refusal. Returns the `reqId`. */
   sendCanvas(sid: string, panelId: string, comments: CanvasComment[]): string {
     const reqId = noteCanvasAsk(sid, panelId, 'send');
     send('canvas.send', { sid, panelId, reqId, comments });
     return reqId;
   },
 
-  /** C1 3.3.0: the answer is `canvas.save.ok` with the panel's `panel.upsert`, or a refusal. */
+  /** C1 3.4.0: the answer is `canvas.save.ok` with the panel's `panel.upsert`, or a refusal. */
   saveCanvas(sid: string, panelId: string, force: boolean): void {
     const reqId = noteCanvasAsk(sid, panelId, 'save');
     send('canvas.save', { sid, panelId, reqId, ...(force ? { force: true } : {}) });
   },
 
-  /** C1 3.4.0: the designs in the session folder's `design/`, kept on the asking panel's ask. */
+  /** C1 3.5.0: the designs in the session folder's `design/`, kept on the asking panel's ask. */
   listCanvas(sid: string, panelId: string): void {
     send('canvas.list', { sid, reqId: noteCanvasAsk(sid, panelId, 'list') });
   },
 
-  /** C1 3.4.0: `path` as `canvas.list` gave it; the answer names the panel that shows it. Returns the `reqId`. */
+  /** C1 3.5.0: `path` as `canvas.list` gave it; the answer names the panel that shows it. Returns the `reqId`. */
   openCanvas(sid: string, panelId: string, path: string): string {
     const reqId = noteCanvasAsk(sid, panelId, 'open');
     send('canvas.open', { sid, reqId, path });

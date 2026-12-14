@@ -90,7 +90,7 @@ function fileHash(path: string): string | null {
   }
 }
 
-/** C1 3.4.0: the copy as it stands, over the target folder's own files of the saved kinds. */
+/** C1 3.5.0: the copy as it stands, over the target folder's own files of the saved kinds. */
 function folderHashOf(folder: string): string | null {
   const files = readDraftFiles(folder);
   return files === null ? null : folderHash(files);

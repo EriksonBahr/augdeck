@@ -99,7 +99,7 @@ export const panelKindSchema = z.enum([
 export type PanelKind = z.infer<typeof panelKindSchema>;
 
 /**
- * Kinds `ui_panel_upsert` accepts (C3 3.0.0, 4.3.0). `app` and `canvas` have their own tools, so
+ * Kinds `ui_panel_upsert` accepts (C3 3.0.0, 4.4.0). `app` and `canvas` have their own tools, so
  * they are not values the model may send here — they stay on the wire and in the db.
  */
 export const toolPanelKindSchema = panelKindSchema.exclude(['app', 'canvas']);
@@ -289,13 +289,13 @@ const diffCommentsSchema = z
   // `dismissed` and `sent` name a comment by its id.
   .refine((comments) => new Set(comments.map((c) => c.id)).size === comments.length, 'comment ids must be unique');
 
-/** C3 4.3.0, C1 3.3.0 limits (F46). */
+/** C3 4.4.0, C1 3.4.0 limits (F46). */
 export const CANVAS_MAX_BYTES = 512 * 1024;
 export const CANVAS_BOARDS_MAX = 24;
 export const CANVAS_COMMENTS_MAX = 50;
 export const CANVAS_BODY_MAX = 2000;
 export const CANVAS_TRAIL_MAX = 10;
-/** C3 4.4.0, C1 3.4.0 limits (F46). */
+/** C3 4.5.0, C1 3.5.0 limits (F46). */
 export const CANVAS_DESIGN_MAX_BYTES = 1024 * 1024;
 export const CANVAS_STYLE_MAX_BYTES = 256 * 1024;
 export const CANVAS_STYLES_MAX = 8;
@@ -351,7 +351,7 @@ export const canvasCommentSchema = z.object({
 });
 export type CanvasComment = z.infer<typeof canvasCommentSchema>;
 
-/** C1 `CanvasDesign` (3.4.0): a design in the session folder's `design/`. */
+/** C1 `CanvasDesign` (3.5.0): a design in the session folder's `design/`. */
 export const canvasDesignSchema = z.object({
   name: z.string().min(1).max(120),
   /** Relative to the session's `cwd`: `design/checkout`. */

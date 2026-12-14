@@ -1,6 +1,6 @@
 import { CANVAS_BOARDS_MAX, slugSchema, type CanvasContent, type CanvasPage } from '@augdeck/shared';
 
-/** C3 4.3.0 "Design file": the bounds shared does not name. */
+/** C3 4.4.0 "Design file": the bounds shared does not name. */
 export const SIZE_MIN = 120;
 export const SIZE_MAX = 4000;
 export const DEFAULT_W = 1280;

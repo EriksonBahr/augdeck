@@ -1,8 +1,8 @@
 # F46 — canvas panel: boards from a design file, used and commented on live
 
 Phase: 7 · Effort: L · Depends on: F17 (cage), F38 (expanded panel), F39 (typing a review into the session)
-Contracts: C3 4.4.0 (`ui_canvas_open`, "Design file", "Design folder", "Stylesheets by link", kind
-`canvas`) · C1 3.4.0 (`canvas.save`, `canvas.send`, `canvas.list`, `canvas.open`, "Canvas") · C2 2.2.0 (canvas refresh) · C6 5.3.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
+Contracts: C3 4.5.0 (`ui_canvas_open`, "Design file", "Design folder", "Stylesheets by link", kind
+`canvas`) · C1 3.5.0 (`canvas.save`, `canvas.send`, `canvas.list`, `canvas.open`, "Canvas") · C2 2.2.0 (canvas refresh) · C6 5.4.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
 holds the file's text · **No new key**
 Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `packages/daemon/src/review/**` (the shared paste), `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
 `packages/daemon/src/hooks/**` (one observer), `packages/daemon/src/server.ts` (one line),
@@ -67,7 +67,7 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - `canvas.send`: the same PTY write as `review.send` (bracketed paste, then `CR`), through
   `packages/daemon/src/composer/` (`stripControl`, `submitToComposer`), which `review/` uses too.
 - MCP: `ui_canvas_open` in `tools.ts`; `ui_panel_upsert` refuses `kind: "canvas"` naming the tool;
-  the instructions gain the C3 4.3.0 line, pinned by the existing test, within the 2 KB cap.
+  the instructions gain the C3 4.4.0 line, pinned by the existing test, within the 2 KB cap.
 
 ### 3. Plugin
 
@@ -153,7 +153,7 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - **Save**: shown for a draft. **Save to project** while `saved` is not true; then the project
   path, relative. `target_changed` asks before `force`.
 
-### 6. Design folder, stylesheets, switching (C3 4.4.0, C1 3.4.0, C2 2.2.0)
+### 6. Design folder, stylesheets, switching (C3 4.5.0, C1 3.5.0, C2 2.2.0)
 
 **Shared**
 

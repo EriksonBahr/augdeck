@@ -92,7 +92,7 @@ export function linkedStyles(design: Pick<CanvasContent, 'path' | 'html' | 'page
   );
 }
 
-/** C1 `canvas.save` (3.4.0): the files a draft folder's copy holds, by path relative to it; null when unreadable. */
+/** C1 `canvas.save` (3.5.0): the files a draft folder's copy holds, by path relative to it; null when unreadable. */
 export function readDraftFiles(folder: string): Map<string, Buffer> | null {
   const files = folderFiles(folder);
   if (files === null) return null;
@@ -107,7 +107,7 @@ export function readDraftFiles(folder: string): Map<string, Buffer> | null {
   return read;
 }
 
-/** C1 `canvas.list` (3.4.0): the direct children of `<cwd>/design` that are designs, by name. Never throws. */
+/** C1 `canvas.list` (3.5.0): the direct children of `<cwd>/design` that are designs, by name. Never throws. */
 export function listDesigns(cwd: string): CanvasDesign[] {
   const designs = realPath(join(cwd, 'design'));
   const found: CanvasDesign[] = [];
@@ -121,7 +121,7 @@ export function listDesigns(cwd: string): CanvasDesign[] {
   return found;
 }
 
-/** C1 `canvas.open` (3.4.0): `path` resolved, when it is a direct child of `<cwd>/design`; else null. */
+/** C1 `canvas.open` (3.5.0): `path` resolved, when it is a direct child of `<cwd>/design`; else null. */
 export function designChild(path: string, cwd: string): string | null {
   const resolved = realPath(designPath(path, cwd));
   return dirname(resolved) === realPath(join(cwd, 'design')) ? resolved : null;

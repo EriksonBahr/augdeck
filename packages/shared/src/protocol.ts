@@ -120,7 +120,7 @@ export const clientDataSchemas = {
     dismissed: reviewDismissedSchema,
   }),
   'review.send': z.object({ sid: sidSchema, panelId: slugSchema, reqId: z.string().min(1) }),
-  /** C1 3.3.0: the draft design file copied to `<cwd>/design/`; `force` overwrites a changed target. */
+  /** C1 3.4.0: the draft design file copied to `<cwd>/design/`; `force` overwrites a changed target. */
   'canvas.save': z.object({
     sid: sidSchema,
     panelId: slugSchema,
@@ -133,9 +133,9 @@ export const clientDataSchemas = {
     reqId: z.string().min(1),
     comments: z.array(canvasCommentSchema).min(1).max(CANVAS_COMMENTS_MAX),
   }),
-  /** C1 3.4.0: what the session folder's `design/` holds. */
+  /** C1 3.5.0: what the session folder's `design/` holds. */
   'canvas.list': z.object({ sid: sidSchema, reqId: z.string().min(1) }),
-  /** C1 3.4.0: `path` is one `canvas.list` returned, relative to the session's `cwd`. */
+  /** C1 3.5.0: `path` is one `canvas.list` returned, relative to the session's `cwd`. */
   'canvas.open': z.object({ sid: sidSchema, reqId: z.string().min(1), path: z.string().min(1).max(4096) }),
   /** C1 2.7.0: `opened` means this viewer opened the `issueUrl`, not that the issue exists. */
   'feedback.resolve': z.object({ id: feedbackIdSchema, outcome: z.enum(['opened', 'dismissed']) }),
@@ -242,7 +242,7 @@ export const serverDataSchemas = {
   'git.diff.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   /** C1 3.2.0: the asking client's answer; the sent marks rode `panel.upsert` just before. */
   'review.send.ok': z.object({ reqId: z.string().min(1), count: z.number().int().positive() }),
-  /** C1 3.3.0: `path` is the project copy, relative to the session's `cwd`. */
+  /** C1 3.4.0: `path` is the project copy, relative to the session's `cwd`. */
   'canvas.save.ok': z.object({ reqId: z.string().min(1), path: z.string().min(1) }),
   'canvas.send.ok': z.object({
     reqId: z.string().min(1),
@@ -252,7 +252,7 @@ export const serverDataSchemas = {
     reqId: z.string().min(1),
     designs: z.array(canvasDesignSchema).max(CANVAS_DESIGNS_MAX),
   }),
-  /** C1 3.4.0: the panel showing the design rode `panel.upsert` just before, or was already open. */
+  /** C1 3.5.0: the panel showing the design rode `panel.upsert` just before, or was already open. */
   'canvas.open.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */

@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.3.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45, F46 · Edited only by the orchestrator.
+Version: 5.4.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45, F46 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -244,7 +244,7 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
 
 ## Changelog
 
-- 5.3.0 — a `canvas` panel (F46) has no panel zoom control: its canvas zooms by itself, and the
+- 5.4.0 — a `canvas` panel (F46) has no panel zoom control: its canvas zooms by itself, and the
   two together scaled it twice. No key and no action changes.
 
 - 5.2.0 — docks follow their content (F45). The context dock expands for a session that has

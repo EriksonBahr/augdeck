@@ -34,7 +34,7 @@ export interface ReviewSend {
   msg?: string;
 }
 
-/** F46: the last `canvas.send`, `.save`, `.list` or `.open` of a panel, until it is answered (C1 3.4.0). */
+/** F46: the last `canvas.send`, `.save`, `.list` or `.open` of a panel, until it is answered (C1 3.5.0). */
 export interface CanvasAsk extends ReviewSend {
   /** `list`: the last answer, kept while the next one is pending. */
   designs?: CanvasDesign[];

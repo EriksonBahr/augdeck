@@ -167,7 +167,7 @@ describe('panel content', () => {
   });
 });
 
-// C3 4.3.0, C1 3.3.0 (F46).
+// C3 4.4.0, C1 3.4.0 (F46).
 describe('canvas', () => {
   const content = { path: '/tmp/d/checkout.html', draft: true, html: '<template data-board="a"></template>' };
   const comment = { board: 'cart', body: 'why here?' };
@@ -211,7 +211,7 @@ describe('canvas', () => {
     expect(send([{ ...full, trail: [''] }])).toBe(false);
   });
 
-  // C3 4.4.0, C1 3.4.0.
+  // C3 4.5.0, C1 3.5.0.
   it('holds a folder of up to 24 pages, 8 stylesheets and 8 notes', () => {
     const folder = { path: '/tmp/d/checkout', draft: true, html: '' };
     const pages = (n: number) => Array.from({ length: n }, (_, i) => ({ file: `errors/0${i}-x.html`, html: '<p>x</p>' }));

@@ -56,7 +56,7 @@ export function isPage(file: string): boolean {
   return DESIGN_NAME.test(file) && file.split('/').every((part) => !HIDDEN.test(part));
 }
 
-/** C1 `canvas.save` (3.4.0): what a draft folder's copy holds. */
+/** C1 `canvas.save` (3.5.0): what a draft folder's copy holds. */
 export function isSavedFile(file: string): boolean {
   return SAVED_NAME.test(file);
 }
@@ -128,7 +128,7 @@ export function sha256(text: string | Buffer): string {
   return createHash('sha256').update(text).digest('hex');
 }
 
-/** C1 `canvas.save` (3.4.0): the sha256 of the lines `<relative path>\t<sha256 of the file>`, sorted. */
+/** C1 `canvas.save` (3.5.0): the sha256 of the lines `<relative path>\t<sha256 of the file>`, sorted. */
 export function folderHash(files: ReadonlyMap<string, string | Buffer>): string {
   const lines = [...files].map(([file, data]) => `${file}\t${sha256(data)}\n`).sort();
   return sha256(lines.join(''));
@@ -139,7 +139,7 @@ export function saveTarget(path: string, cwd: string): string {
   return join(cwd, 'design', basename(path));
 }
 
-/** C1 `canvas.open` (3.4.0): `design-<name as a slug>`, within the slug rule of `ui_canvas_open`. */
+/** C1 `canvas.open` (3.5.0): `design-<name as a slug>`, within the slug rule of `ui_canvas_open`. */
 export function designPanelId(name: string): string {
   const slug = name
     .toLowerCase()

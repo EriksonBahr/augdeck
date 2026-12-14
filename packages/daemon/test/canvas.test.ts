@@ -265,7 +265,7 @@ function folderOf(root: string, files: Record<string, string>): string {
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
 
-describe('readDesign: a design folder (C3 4.4.0)', () => {
+describe('readDesign: a design folder (C3 4.5.0)', () => {
   it('reads every page of the folder and of its sections, in show order, one board each', () => {
     const cwd = tempDir('project');
     const folder = folderOf(join(cwd, 'design', 'checkout'), {
@@ -333,7 +333,7 @@ describe('readDesign: a design folder (C3 4.4.0)', () => {
   });
 });
 
-describe('readDesign: stylesheets by link (C3 4.4.0)', () => {
+describe('readDesign: stylesheets by link (C3 4.5.0)', () => {
   it("reads each linked stylesheet once, keyed by its path from the design's folder, the project's CSS included", () => {
     const cwd = tempDir('project');
     folderOf(cwd, { 'src/app.css': 'body { margin: 0 }' });
@@ -464,7 +464,7 @@ describe('readDesign: stylesheets by link (C3 4.4.0)', () => {
   });
 });
 
-describe('composeCanvasComments: the page form (C1 3.4.0)', () => {
+describe('composeCanvasComments: the page form (C1 3.5.0)', () => {
   it("names a page by its file with no line, under the folder's path, and closes on the pages", () => {
     const folder = { path: '/p/design/checkout', html: '', pages: [{ file: '01-cart.html', html: '<template data-board="x">' }] };
     const message = composeCanvasComments(folder, '/p', [
@@ -493,7 +493,7 @@ describe('composeCanvasComments: the page form (C1 3.4.0)', () => {
   });
 });
 
-describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
+describe('the canvas panel on the bus (C1 3.4.0, C2 2.1.0)', () => {
   interface Rig {
     harness: Harness;
     ctx: DaemonContext;
@@ -851,7 +851,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(r.harness.pty.writes).toEqual([]);
   });
 
-  // C3 4.4.0, C2 2.2.0.
+  // C3 4.5.0, C2 2.2.0.
   it('opens a folder as one panel of its pages, and follows a new page, an edited page and a linked stylesheet', async () => {
     const r = await rig();
     const folder = folderOf(join(r.cwd, 'design', 'checkout'), {
@@ -1033,7 +1033,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(readFileSync(join(target, '02.html'), 'utf8')).toBe(page('two'));
   });
 
-  // C1 3.4.0.
+  // C1 3.5.0.
   it('lists the designs of design/ by name, up to 100, and none without a design/', async () => {
     const r = await rig();
     r.inbox.send('canvas.list', { sid: r.sid, reqId: 'none' });
@@ -1177,7 +1177,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
   });
 });
 
-describe('ui_canvas_open and the refresh, through the daemon (C3 4.3.0, C2 2.1.0)', () => {
+describe('ui_canvas_open and the refresh, through the daemon (C3 4.4.0, C2 2.1.0)', () => {
   let daemon: Daemon;
   let sid: string;
   let cwd: string;

@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.4.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
+Version: 4.5.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
 
 ## Server
 
@@ -263,7 +263,7 @@ ui_app_upsert(..., on_action?: "off" | "prefill" | "ask")   // default "off"
 The line names panel, action and payload in one short sentence; the full payload never goes to the
 terminal, so it stays out of the model's context until the operator puts it there.
 
-### `ui_canvas_open` — shows a design file as a canvas (4.3.0, F46)
+### `ui_canvas_open` — shows a design file as a canvas (4.4.0, F46)
 
 ```ts
 input:  { panel_id: slug, title: string(<=60), path: string,
@@ -294,9 +294,9 @@ result: { ok: true, panel_id, boards: number, draft: boolean }
 Content["canvas"] = { path: string,                 // absolute: the file, or the folder
                       draft: boolean,
                       html: string,                 // a file: its text as last read, <=512KB; a folder: ""
-                      pages?: CanvasPage[],         // a folder (4.4.0): its pages in show order, up to 24
-                      styles?: CanvasStyle[],       // 4.4.0: the linked stylesheets that were read, up to 8
-                      notes?: string[],             // 4.4.0: up to 8 lines of string(<=200): what was left out and why
+                      pages?: CanvasPage[],         // a folder (4.5.0): its pages in show order, up to 24
+                      styles?: CanvasStyle[],       // 4.5.0: the linked stylesheets that were read, up to 8
+                      notes?: string[],             // 4.5.0: up to 8 lines of string(<=200): what was left out and why
                       problem?: "missing"|"too_large"|"no_boards",
                       savedTo?: string,             // draft: absolute path of the project copy
                       savedHash?: string,           // sha256 hex: a file, the text the copy was written with; a folder, the copy as the save left it (C1 "Canvas")
@@ -306,7 +306,7 @@ CanvasPage  = { file: string(1..200), html: string }   // `file` relative to `pa
 CanvasStyle = { file: string(1..300), css: string }    // `file` relative to the design's folder (a file's own folder), may start with "../"
 ```
 
-#### Design file (4.3.0)
+#### Design file (4.4.0)
 
 One HTML file, one `<template>` per board:
 
@@ -347,7 +347,7 @@ One HTML file, one `<template>` per board:
   of each board to the live page, so a flow in progress keeps its place; a board whose `<script>`
   changed starts over. A board the file no longer has goes away.
 
-#### Design folder (4.4.0)
+#### Design folder (4.5.0)
 
 A design that grows, or that is kept, is a folder of ordinary pages: one file a screen, so a read,
 an edit and a diff touch one screen.
@@ -384,7 +384,7 @@ design/checkout/           <- the design: one canvas
   runs in the same cage as a board, with the same limits.
 - Pages and stylesheets together: up to 1 MB.
 
-#### Stylesheets by link (4.4.0)
+#### Stylesheets by link (4.5.0)
 
 - `<link rel="stylesheet" href="<relative path>.css">` in a page, or outside the boards of a
   design file, is read by the daemon and applied where the link stands, as a browser applies it:
@@ -437,11 +437,11 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 
 ## Changelog
 
-- 4.4.0 — a design can be a folder of pages, one file a board, subfolders as sections (F46), and
+- 4.5.0 — a design can be a folder of pages, one file a board, subfolders as sections (F46), and
   a design links stylesheets the daemon reads. `Content["canvas"]` gains `pages`, `styles` and
   `notes`. The WHEN TO USE line names both forms.
 
-- 4.3.0 — `ui_canvas_open` and the design file (F46): boards the operator pans, uses as pages and
+- 4.4.0 — `ui_canvas_open` and the design file (F46): boards the operator pans, uses as pages and
   comments on, read from a file the model edits with its own tools. Kind `canvas` on the wire,
   written by the daemon alone. One more WHEN TO USE line in the instructions.
 

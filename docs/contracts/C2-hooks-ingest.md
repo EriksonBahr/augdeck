@@ -105,7 +105,7 @@ Events outside the table: accept and log (forward-compat), no effect.
 ## Changelog
 
 - 2.2.0 — the canvas refresh also matches a file inside a panel's design folder and a stylesheet
-  the design links (F46, C3 4.4.0).
+  the design links (F46, C3 4.5.0).
 
 - 2.1.0 — `PostToolUse` of `Write`, `Edit` and `MultiEdit` refreshes a `canvas` panel whose file
   the tool wrote (F46). A file changed any other way (a shell command) is read again on the next
