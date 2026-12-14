@@ -1,6 +1,6 @@
 # C2 — Hooks Ingest (claude → daemon)
 
-Version: 2.1.0 · Consumers: F06, F07, F12, F13, F26, F46 · Edited only by the orchestrator.
+Version: 2.2.0 · Consumers: F06, F07, F12, F13, F26, F46 · Edited only by the orchestrator.
 
 ## Non-negotiable principle
 
@@ -80,7 +80,7 @@ content (decision 10); any doubt keeps the bound id.
 | `SessionStart` | may return `additionalContext` (response mode); bind claude_session_id/transcript_path; state `idle`; source startup/resume/clear |
 | `UserPromptSubmit` | → `working`; may return `additionalContext` (response mode) |
 | `PreToolUse` / `PostToolUse` | activity (lastTool, since); PostToolUse clears needs_you(source=permission). **`TodoWrite` matcher**: the payload already carries the whole list, so the daemon mirrors it into an ambient `tasklist` panel (`panel_id "todos"`) at zero token cost — it shows up even when the skill does not fire. The curated `"tasks"` panel takes precedence: if it exists, the mirror goes away |
-| `PostToolUse` of `Write`, `Edit`, `MultiEdit` | **Canvas refresh (2.1.0)**: when `tool_input.file_path`, resolved against the payload's `cwd`, is the file of one of that session's `canvas` panels, the daemon reads the file again (C1 "Canvas"). A payload without a string `file_path` is ignored |
+| `PostToolUse` of `Write`, `Edit`, `MultiEdit` | **Canvas refresh (2.1.0)**: when `tool_input.file_path`, resolved against the payload's `cwd`, is the file of one of that session's `canvas` panels, a file inside its design folder, or a stylesheet its design links (2.2.0), the daemon reads the design again (C1 "Canvas"). A payload without a string `file_path` is ignored |
 | `PostToolUseFailure` | activity with an error flag |
 | `Notification` | matcher: permission/idle/elicitation → needs_you(corresponding source) |
 | `PermissionRequest` | needs_you(permission) + the permission payload for the mirror chip |
@@ -103,6 +103,9 @@ Events outside the table: accept and log (forward-compat), no effect.
 4. F06 installs the wiring and logs; the state machine itself is F07 (reducer separate from the ingest).
 
 ## Changelog
+
+- 2.2.0 — the canvas refresh also matches a file inside a panel's design folder and a stylesheet
+  the design links (F46, C3 4.4.0).
 
 - 2.1.0 — `PostToolUse` of `Write`, `Edit` and `MultiEdit` refreshes a `canvas` panel whose file
   the tool wrote (F46). A file changed any other way (a shell command) is read again on the next

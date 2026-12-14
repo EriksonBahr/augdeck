@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46 · Edited only by the orchestrator.
+Version: 3.4.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -48,6 +48,8 @@ Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `review.send` | `{ sid, panelId, reqId }` | the review typed into the session, `panel.upsert` with what was sent marked, then `review.send.ok { reqId, count }`; or `error` with `reqId` (F39) |
 | `canvas.save` | `{ sid, panelId, reqId, force?: boolean }` | the draft copied into the session folder, `panel.upsert` with `savedTo`, `savedHash`, `saved: true`, then `canvas.save.ok { reqId, path }`; or `error` with `reqId` (F46). See "Canvas" below |
 | `canvas.send` | `{ sid, panelId, reqId, comments: CanvasComment[] }` | the comments typed into the session, then `canvas.send.ok { reqId, count }`; or `error` with `reqId` (F46) |
+| `canvas.list` | `{ sid, reqId }` | `canvas.list.ok { reqId, designs }`: what the session folder's `design/` holds; or `error` with `reqId` (3.4.0, F46) |
+| `canvas.open` | `{ sid, reqId, path }` | `panel.upsert` of a `canvas` panel showing that design, then `canvas.open.ok { reqId, panelId }`; or `error` with `reqId` (3.4.0, F46) |
 | `feedback.resolve` | `{ id, outcome: "opened" \| "dismissed" }` | `feedback.removed { id }` (F35). `opened` = this viewer opened the report's `issueUrl`; the daemon cannot see whether the form was submitted and the name does not pretend it can. An id that is unknown or no longer pending → `error unknown_feedback` |
 | `layout.save` | `{ id: "workspace", json }` | — (persists the window's own arrangement, C6; any other `id` → `error bad_message`) |
 | `panel.action` | `{ panelId, sid, action, payload }` | — (F17: an `html` widget asked for something; the daemon logs it and rebroadcasts the same shape) |
@@ -73,6 +75,8 @@ Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
 | `canvas.save.ok` | `{ reqId, path }` (F46: `path` is the project copy, relative to the session's `cwd`; sent to the asking client only) |
 | `canvas.send.ok` | `{ reqId, count }` (F46: `count` comments reached the session; sent to the asking client only) |
+| `canvas.list.ok` | `{ reqId, designs: CanvasDesign[] }` (3.4.0; sent to the asking client only) |
+| `canvas.open.ok` | `{ reqId, panelId }` (3.4.0; sent to the asking client only) |
 | `feedback.upsert` | `{ item: FeedbackItem }` (F35: the model filed a report through C3's `ui_feedback`, or a panel of kind `other` filed one by itself) |
 | `feedback.removed` | `{ id }` (the report left `pending`: opened or dismissed, by any viewer) |
 | `panel.action` | `{ panelId, sid, action, payload }` (F17: a widget asked for something. It is still rebroadcast; **delivery to the model is decided by the panel**, via C3 3.2.0's `on_action`, and happens with the daemon writing into the session's composer — it is not a new message) |
@@ -189,7 +193,8 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 
 ## Canvas (3.3.0, F46)
 
-- A `canvas` panel shows one design file (C3 "Design file"). The file is the truth: the daemon
+- A `canvas` panel shows one design: a file (C3 "Design file") or a folder of pages (C3 "Design
+  folder", 3.4.0). What is said of the file below holds for the folder. The file is the truth: the daemon
   reads it, never edits it, and the panel's content is what it last read.
 - The daemon reads the file again when C3's `ui_canvas_open` names the panel and when a hook
   says the session wrote the file (C2 2.1.0). No timer, no file watcher. A changed text is a
@@ -202,7 +207,7 @@ Therefore the distinction is by **listener**, which is deterministic and does no
   one file.
 
 ```ts
-CanvasComment = { board: slug,
+CanvasComment = { board: string(1..200),                // a file's board id; a folder's page `file`
                   target?: { tag: string(1..300), text?: string(<=120) },   // absent = the whole board
                   body: string(1..2000),
                   knobs?: Record<slug, string(<=24)>,     // up to 12: the values the board showed
@@ -214,6 +219,14 @@ CanvasComment = { board: slug,
   exists and whose sha256 is neither the panel's `savedHash` nor that of the text being written
   is not overwritten: `error target_changed`, and the viewer asks before sending `force: true`. The draft stays the file the
   panel shows; a later save writes the same target.
+- A draft **folder** (3.4.0) is copied to `<cwd>/design/<folder name>/`: every `.html`, `.htm`,
+  `.css` and `.md` file directly in it and directly in its subfolders, at the same relative path,
+  each written as above. `savedHash` is the sha256 of the lines `<relative path>\t<sha256 of the
+  file>`, sorted. A target file that exists and differs from the one being written makes the
+  whole save `target_changed`, with nothing written, unless the target's files at those paths
+  hash to `savedHash`. A file only the target has is left alone: a page removed from the draft
+  stays in the copy until someone deletes it. `saved` compares the draft folder on disk, by the
+  same hash, on every read.
 - Errors, always with `reqId` and nothing written: `unknown_panel` (no such panel, or not a
   `canvas`), `not_a_draft`, `target_changed`, `write_failed` (`msg` carries the reason; a `cwd`
   that is gone is one).
@@ -237,7 +250,27 @@ CanvasComment = { board: slug,
   reads that part of the file and not all of it; `(line <n>)` is left out for a board the text
   does not have. `"<text>"`, the
   bracket and `after:` are left out when empty. A body's further lines keep the indent.
+- For a folder (3.4.0) an item reads `1. page "<file>", <tag> …` with no line number, `<path>` is
+  the folder, and the last line is `Edit the pages to address these; the canvas follows your
+  edits.`
 - Errors, always with `reqId`: `unknown_panel`, `session_not_running`.
+
+```ts
+CanvasDesign = { name: string(1..120),      // the file or folder name
+                 path: string,              // relative to the session's `cwd`: "design/checkout"
+                 folder: boolean }
+```
+
+- `canvas.list` (3.4.0): the direct children of `<cwd>/design` that are designs: an `.html`/`.htm`
+  file, or a folder holding at least one page (C3 "Design folder"). By name, up to 100. No
+  `design/` is an empty list. The viewer asks when a canvas appears, after a save, and when the
+  operator opens the list: the daemon pushes nothing.
+- `canvas.open` (3.4.0): `path` is one `canvas.list` would return. The session's `canvas` panel
+  that already shows it answers; otherwise the daemon opens it as C3's `ui_canvas_open` would,
+  with `panel_id` `design-<name as a slug>` and the name as title. The operator switches designs
+  without a turn; the session is not told until a comment names the path.
+- Errors, always with `reqId`: `unknown_session`, `not_a_design` (`msg` carries the reason: not
+  under `design/`, unreadable, no board, too large).
 
 ## Flow rules
 
@@ -250,6 +283,10 @@ CanvasComment = { board: slug,
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.4.0 — a canvas shows a folder of pages too (F46, C3 4.4.0): `canvas.save` copies a draft
+  folder, a comment names its page, and `canvas.list` / `canvas.open` let the operator switch
+  between the designs of the session folder without a turn.
 
 - 3.3.0 — `canvas.save`, `canvas.send` and their `.ok` replies (F46): a draft design file copied
   into the session folder on the operator's click, and the operator's comments on a canvas sent

@@ -1,15 +1,15 @@
 # F46 — canvas panel: boards from a design file, used and commented on live
 
 Phase: 7 · Effort: L · Depends on: F17 (cage), F38 (expanded panel), F39 (typing a review into the session)
-Contracts: C3 4.3.0 (`ui_canvas_open`, "Design file", kind `canvas`) · C1 3.3.0 (`canvas.save`,
-`canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · C6 5.3.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
+Contracts: C3 4.4.0 (`ui_canvas_open`, "Design file", "Design folder", "Stylesheets by link", kind
+`canvas`) · C1 3.4.0 (`canvas.save`, `canvas.send`, `canvas.list`, `canvas.open`, "Canvas") · C2 2.2.0 (canvas refresh) · C6 5.3.0 (no panel zoom on a canvas) · **No storage change**: the panel's content
 holds the file's text · **No new key**
 Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `packages/daemon/src/review/**` (the shared paste), `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
 `packages/daemon/src/hooks/**` (one observer), `packages/daemon/src/server.ts` (one line),
 `packages/daemon/src/feedback/origin.ts` (pins), `packages/shared/**`,
 `packages/ui/src/panels/kinds/canvas/**`, `packages/ui/src/panels/kinds/index.tsx` (one entry),
 `packages/ui/src/state/**` (the two asks), `packages/ui/src/panels/PanelHost.tsx` (zoom),
-`plugin/skills/augdeck-canvas/**`, `plugin/skills/augdeck/SKILL.md` (one route), `e2e/**`
+`plugin/skills/augdeck-canvas/**`, `plugin/skills/augdeck-canvas-kit/**`, `plugin/skills/augdeck/SKILL.md` (one route), `e2e/**`
 
 ## Goal
 
@@ -26,7 +26,11 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 | Decision | Why |
 |---|---|
 | The design is a file the model edits with its own tools, opened by path | an `Edit` costs a few lines; each one is a visible step; the file can be kept in the project |
-| One HTML file, one `<template>` per board | plain HTML, no template language, nothing to compile under the cage's CSP |
+| One HTML file, one `<template>` per board, for a sketch | plain HTML, no template language, nothing to compile under the cage's CSP |
+| A folder of pages, one file a board, for a design that grows or is kept | a read, an edit and a diff touch one screen; two sessions edit two screens; a page opens in any browser |
+| No JSON beside the HTML | it would repeat what the attributes and the folder say, and drift |
+| CSS by `<link>`, read by the daemon; the kit is a file copied into the design | one mechanism for the project's CSS and for a shared base; nothing injected by the app, no kit version |
+| The kit's class table is a skill of its own | read only when the model chooses the kit |
 | One caged iframe per board | a board is written as a page: `body`, `100vh`, `position: fixed`, its own scripts and styles |
 | Refresh from the `PostToolUse` hook, not a file watcher | the daemon already receives it; nothing to poll, nothing to leak |
 | Variation by knobs and by sibling boards | switching costs no turn |
@@ -149,13 +153,75 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - **Save**: shown for a draft. **Save to project** while `saved` is not true; then the project
   path, relative. `target_changed` asks before `force`.
 
-### 6. End to end: `e2e/features/canvas.feature`, tag `@canvas`
+### 6. Design folder, stylesheets, switching (C3 4.4.0, C1 3.4.0, C2 2.2.0)
+
+**Shared**
+
+- `canvasContentSchema` gains `pages`, `styles`, `notes`; `canvasCommentSchema.board` is a string
+  of 1..200; `canvas.list`, `canvas.open` and their `.ok`; `CanvasDesign`.
+- Constants: `CANVAS_DESIGN_MAX_BYTES = 1024 * 1024`, `CANVAS_STYLE_MAX_BYTES = 256 * 1024`,
+  `CANVAS_STYLES_MAX = 8`, `CANVAS_NOTES_MAX = 8`, `CANVAS_DESIGNS_MAX = 100`.
+- Golden fixtures, valid and invalid, for each new shape.
+
+**Daemon (`canvas/`, same exports, no new module)**
+
+- `readDesign` takes a file or a folder and stays the only reader. A folder: pages by the C3
+  rule, in show order; `html` is `""`.
+- Stylesheet links are found by scanning the text for `<link …>` tags (no DOM): `rel` holding
+  `stylesheet`, a relative `href` ending in `.css`. In a design file only links outside the
+  boards count. Each is resolved, checked (inside the design's folder or the `cwd`, regular file,
+  size, count) and read once per design; a failure is a note, never a problem.
+- Refresh (C2 2.2.0): the hook's path matches a panel when it is the panel's file, is inside its
+  folder, or is a stylesheet its design links, read or not.
+- `canvas.save` for a folder, `saved` by the folder hash (C1).
+- `composeCanvasComments`: the page form of the message for a folder.
+- `canvas.list`, `canvas.open` on the bus, in `attachCanvas`; `canvas.open` goes through
+  `openCanvas`.
+
+**Viewer (same module)**
+
+- `parse.ts` takes the panel's content, not a text: a file as today, a folder as one board per
+  page. A page's source is its whole document; its `<html>` attributes are the board's; knobs
+  declared by two or more pages become file knobs for those pages.
+- Styles: each `<link rel="stylesheet">` whose resolved `file` is in `styles` becomes that CSS,
+  in place, before the page's own; a link with no match is dropped (the daemon's note says why).
+  A stylesheet's change reaches the boards as a style update, without a restart.
+- `layout.ts`: a folder's pages are rows. The folder's own pages first, then one row per section
+  with its title above the row's first board; `data-x`/`data-y` are not read for a folder.
+- Links: the frame reports the `href`; the host resolves it against the page's `file` and moves
+  to that page when the design has it. `#<board>` stays for a design file.
+- Comments: the board id is the page's `file`; the pending list shows the page's title.
+- `notes` join the notice with the parser's own list.
+- **Designs**: an icon button at the start of the view zone, shown when `canvas.list` returns a
+  design other than the one shown. It opens a menu of the designs by name, the shown one marked;
+  a choice sends `canvas.open` and brings the answered panel to the front. The first row's
+  widths (toolbar bullets above) hold with the button in place.
+- **Save** for a folder: the same button and question; the saved label reads `design/<folder>`.
+
+**Plugin**
+
+- `augdeck-canvas`: both forms and when each (a sketch: one file; anything that grows, is kept,
+  or uses the project's CSS: a folder, written in the project's `design/` when it links project
+  CSS); the page rules; `README.md` first when continuing a design, and kept current; stylesheet
+  links and their limits; one line pointing at the kit. The skill does not grow past what a
+  session needs to write its first design: under 6 KB.
+- `augdeck-canvas-kit` (new, read only when the kit is wanted): `kit.css` beside its `SKILL.md`,
+  under 2.5 KB: a reset, colour and space tokens for light and dark on `data-theme`, default
+  looks for button, input and link, about ten classes (stack, row, card, button variants, muted,
+  badge, divider). The skill is the class table and one line on use: copy `kit.css` into the
+  design folder, link it, declare `data-knob-theme="light|dark"`.
+
+### 7. End to end: `e2e/features/canvas.feature`, tag `@canvas`
 
 - The agent opens a canvas from a file of two boards: the panel shows both titles.
 - The agent edits one board's text: the board shows it, and a counter the board's script wrote
   before the edit is still there.
 - The operator comments on an element and sends: the session receives the message.
 - The operator saves a draft: the file is under the session folder's `design/`.
+- A folder of two pages and one section opens as three boards in two rows; an edit of one page
+  updates that board alone; a link to the other page moves the view; a linked stylesheet's edit
+  restyles the boards.
+- A second design in `design/` is opened from the **Designs** menu with no turn.
 
 ## Limits (said in the UI or the skill where the operator or the model would trip)
 
@@ -163,7 +229,10 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - Nothing is shared between two boards, and nothing a board holds survives its restart or the
   panel being hidden.
 - Pending comments and the camera are the viewer's: a window reload loses them.
-- A file changed by a shell command is not noticed until `ui_canvas_open` is called again.
+- A file changed by a shell command is not noticed until `ui_canvas_open` is called again; so is
+  a page deleted or renamed with `rm` or `mv`.
+- A page removed from a draft stays in the saved copy.
+- `@import` and `url()` in a linked stylesheet load nothing.
 - The viewer never writes the design file; chosen knob values are not stored in it.
 - No import from or export to Figma or any other design tool.
 
@@ -180,4 +249,11 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 9. `canvas.save` writes `<cwd>/design/<name>`; a second save overwrites it; a target changed by someone else is kept until `force`.
 10. `fetch`, `window.top`, cookies and `eval` fail inside a board (read from the page, not through CDP).
 11. Expanded, `esc` closes from the toolbar, a knob, the background after a pan and inside a board; with the comment toggle on it turns the toggle off first.
-12. Human checks: pan, zoom and pinch on a trackpad; the feel of an edit landing; the outline and tag on a changed element; the canvas in the expanded panel.
+12. `ui_canvas_open` on a folder of pages → one board per page in the C3 order, sections as rows with their titles; a 25th page is left out with a note.
+13. A `Write` of a new page in the folder adds its board; an `Edit` of one page patches that board alone and sends no other page's text as changed.
+14. A linked stylesheet inside the folder or the `cwd` styles the boards; one outside both, missing, not `.css` or over 256 KB is a note and the boards still draw; its `Edit` restyles without restarting a board.
+15. A relative link to another page moves the view; the same page opened in a plain browser follows the link and loads the stylesheet.
+16. A comment on a page reaches the session as `page "<file>"` with no line number.
+17. `canvas.save` on a draft folder writes `design/<folder>/` with its pages, stylesheets and `README.md`; a changed target file is kept until `force`.
+18. `canvas.list` returns the files and folders of `design/`; `canvas.open` shows one in a panel and returns the same panel when asked again; a path outside `design/` is `not_a_design`.
+19. Human checks: pan, zoom and pinch on a trackpad; the feel of an edit landing; the outline and tag on a changed element; the canvas in the expanded panel.

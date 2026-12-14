@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.3.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
+Version: 4.4.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
 
 ## Server
 
@@ -31,8 +31,8 @@ WHEN TO USE:
 - ui_app_upsert: a panel that must change while the operator watches, or that
   needs a button -> send the view once, then patch it with ui_app_state.
 - ui_canvas_open: a screen, flow or layout to look at before building it ->
-  write ONE HTML file of boards (the `augdeck-canvas` skill has the format),
-  open it once, then just edit the file - the canvas follows every edit.
+  write it as HTML boards, one file or a folder of pages (the `augdeck-canvas`
+  skill has the format), open it once, then just edit - the canvas follows.
 - ui_status: one-line current goal, update on milestones.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
@@ -271,16 +271,18 @@ input:  { panel_id: slug, title: string(<=60), path: string,
 result: { ok: true, panel_id, boards: number, draft: boolean }
 ```
 
-- `path` names a design file (below); a relative one is resolved against the session's `cwd`.
+- `path` names a design file or a design folder (below); a relative one is resolved against the
+  session's `cwd`.
   The content never travels through the tool: the model writes the file with its own file tools,
   so a change is an `Edit` of a few lines and the operator watches it land.
 - **Single door**: there is no inline-content variant, and `canvas` is not a value of
   `ui_panel_upsert`'s `kind`.
 - Same `panel_id` = the same panel, read again; a different `path` replaces what it shows and
   forgets `savedTo`, `savedHash`, `saved`.
-- `isError`, one actionable line each: the path is not a readable regular file; its name does not
-  end in `.html` or `.htm`; it is over 512 KB; it has no board (the message shows the opening tag
-  of one); `panel_id` is `augdeck-diff` (reserved, 4.1.0); `panels.html` is off in `config.json`
+- `isError`, one actionable line each: the path is neither a readable regular file nor a folder;
+  a file's name does not end in `.html` or `.htm`; a file is over 512 KB, a folder's pages and
+  stylesheets together over 1 MB; it has no board (the message shows the opening tag of one, or
+  for a folder says it holds no page); `panel_id` is `augdeck-diff` (reserved, 4.1.0); `panels.html` is off in `config.json`
   (boards run in the cage `html` and `app` run in, so revoking one revokes all three).
 - `draft: true` = the file is outside the `cwd`. The operator can copy a draft into the project
   with a button (C1 `canvas.save`); the tool never writes.
@@ -289,13 +291,19 @@ result: { ok: true, panel_id, boards: number, draft: boolean }
 **The `kind` `"canvas"` is on the wire only** (C1 `Panel`, C5 `content_json`), written by the daemon:
 
 ```ts
-Content["canvas"] = { path: string,                 // absolute
+Content["canvas"] = { path: string,                 // absolute: the file, or the folder
                       draft: boolean,
-                      html: string,                 // the file as last read, <=512KB
+                      html: string,                 // a file: its text as last read, <=512KB; a folder: ""
+                      pages?: CanvasPage[],         // a folder (4.4.0): its pages in show order, up to 24
+                      styles?: CanvasStyle[],       // 4.4.0: the linked stylesheets that were read, up to 8
+                      notes?: string[],             // 4.4.0: up to 8 lines of string(<=200): what was left out and why
                       problem?: "missing"|"too_large"|"no_boards",
                       savedTo?: string,             // draft: absolute path of the project copy
-                      savedHash?: string,           // sha256 hex of the text that copy was written with
-                      saved?: boolean }             // draft: the project copy equals `html`
+                      savedHash?: string,           // sha256 hex of what that copy was written with (C1 "Canvas")
+                      saved?: boolean }             // draft: the project copy equals the draft
+
+CanvasPage  = { file: string(1..200), html: string }   // `file` relative to `path`, `/`-separated: "02-pay.html", "errors/01-declined.html"
+CanvasStyle = { file: string(1..300), css: string }    // `file` relative to the design's folder (a file's own folder), may start with "../"
 ```
 
 #### Design file (4.3.0)
@@ -339,6 +347,54 @@ One HTML file, one `<template>` per board:
   of each board to the live page, so a flow in progress keeps its place; a board whose `<script>`
   changed starts over. A board the file no longer has goes away.
 
+#### Design folder (4.4.0)
+
+A design that grows, or that is kept, is a folder of ordinary pages: one file a screen, so a read,
+an edit and a diff touch one screen.
+
+```
+design/checkout/           <- the design: one canvas
+  README.md                <- the request, what was decided, what is open (for the next session; not shown)
+  kit.css
+  01-cart.html             <- a page = a board
+  02-payment.html
+  errors/                  <- a subfolder = a section: a named row of boards
+    01-declined.html
+```
+
+```html
+<!doctype html>
+<html data-w="390" data-h="844" data-knob-theme="light|dark">
+<title>Cart</title>
+<link rel="stylesheet" href="kit.css">
+<body> … <a href="02-payment.html">Continue</a> … <script>…</script>
+```
+
+| Part | Rule |
+|---|---|
+| page | every `.html`/`.htm` file directly in the folder, and directly in one of its subfolders; a name starting with `.` or `_` is skipped; up to 24, the rest left out with a note |
+| order | pages of the folder by file name, then each section by folder name, its pages by file name (plain character order: prefix `01-`, `02-`) |
+| board id | the page's `file`: its path relative to the folder |
+| title | the page's `<title>`; default the file name without extension and without a leading `NN-`. A section's title is its folder name without a leading `NN-` |
+| `<html data-w data-h>` | as a board's; `data-x`/`data-y` are not read: sections are rows |
+| `<html data-knob-<name>="a\|b">` | as a board's. The same name on two or more pages is one control for those pages, with the options of the first page that declares it |
+| `<a href="<page>">` | a relative link to another page of the design moves the operator's view there; any other navigation is dropped |
+
+- A page is a whole document and opens by itself in any browser, links included. In the canvas it
+  runs in the same cage as a board, with the same limits.
+- Pages and stylesheets together: up to 1 MB.
+
+#### Stylesheets by link (4.4.0)
+
+- `<link rel="stylesheet" href="<relative path>.css">` in a page, or outside the boards of a
+  design file, is read by the daemon and applied before the page's or the file's own `<style>`:
+  a design uses the project's own CSS, or one shared file, without repeating it per screen.
+- `href` is relative to the file that holds the link. The target must be a `.css` file inside the
+  design's folder or inside the session's `cwd` (symbolic links resolved), up to 256 KB; up to 8
+  per design. One that fails is left out and named in `notes`; the boards draw without it.
+- The cage has no network: `@import` and `url()` inside a stylesheet load nothing. `data:` works.
+- A draft outside the `cwd` can link only into its own folder or into the `cwd`.
+
 ### `ui_panel_remove`
 
 ```ts
@@ -378,6 +434,10 @@ person or customer. The public text never carries `host`, `repoBasename`, `cwdHa
 4. Names, schemas and semantics above are immutable without a bump of this contract.
 
 ## Changelog
+
+- 4.4.0 — a design can be a folder of pages, one file a board, subfolders as sections (F46), and
+  a design links stylesheets the daemon reads. `Content["canvas"]` gains `pages`, `styles` and
+  `notes`. The WHEN TO USE line names both forms.
 
 - 4.3.0 — `ui_canvas_open` and the design file (F46): boards the operator pans, uses as pages and
   comments on, read from a file the model edits with its own tools. Kind `canvas` on the wire,
