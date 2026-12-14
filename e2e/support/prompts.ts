@@ -49,15 +49,22 @@ export const prompts = {
     `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "diff" ` +
     `and content ${json({ files, comments })} — every string exactly as given. ${ONLY}`,
 
-  /** The review arrives later as one pasted message; the goal is how a scenario reads what it held. */
-  answerReview: (): string =>
-    'My next message will list review comments. When it arrives, call the augdeck MCP tool ui_status with goal set to ' +
+  /** The comments arrive later as one pasted message; the goal is how a scenario reads what it held. */
+  answerReview: (what = 'review comments'): string =>
+    `My next message will list ${what}. When it arrives, call the augdeck MCP tool ui_status with goal set to ` +
     'the words written in capital letters in its numbered list, in the order they appear, separated by single spaces, ' +
     'and do nothing else. Do not call any tool now. Reply with only the word OK.',
 
   mermaid: (panelId: string, title: string, code: string): string =>
     `Call the augdeck MCP tool ui_panel_upsert with panel_id ${json(panelId)}, title ${json(title)}, kind "mermaid" ` +
     `and content ${json(code)} — the string exactly as given. ${ONLY}`,
+
+  canvas: (panelId: string, title: string, path: string): string =>
+    `Call the augdeck MCP tool ui_canvas_open with panel_id ${json(panelId)}, title ${json(title)} and path ${json(path)}. ${ONLY}`,
+
+  /** The Edit tool, not a shell command: only a file tool's hook refreshes the canvas. */
+  edit: (path: string, from: string, to: string): string =>
+    `Read the file ${json(path)}, then use the Edit tool once on it to replace the text ${json(from)} with ${json(to)}. ${ONLY}`,
 
   removePanel: (panelId: string): string =>
     `Call the augdeck MCP tool ui_panel_remove with panel_id ${json(panelId)}. ${ONLY}`,

@@ -245,7 +245,7 @@ Then('the review bar reads {string}', async ({ app }, text: string) => {
 When('I send the review', async ({ app, world }) => {
   const send = diff(app).getByRole('button', { name: /^Send \d+ to session$/ });
   await expect(send).toBeEnabled();
-  world.marks.set('review', Date.now());
+  world.marks.set('sent', Date.now());
   await send.click();
 });
 
@@ -253,10 +253,10 @@ Then('Send says {string}', async ({ app }, text: string) => {
   await expect(diff(app).getByTestId('diff-review-refused')).toHaveText(text);
 });
 
-/** One message is one turn: a review split over several prompts would start several. */
-Then('{string} took the review as one turn', async ({ app, world }, name: string) => {
+/** One message is one turn: comments split over several prompts would start several. */
+Then('{string} took the review/comments as one turn', async ({ app, world }, name: string) => {
   const sid = await app.sidOf(name);
-  const since = world.mark<number>('review');
+  const since = world.mark<number>('sent');
   await app.waitTurnEnd(name, since);
   await app.observeQuiet(sid, Date.now(), LOOK_WINDOW_MS);
   const states = app.observer.statesSince(sid, since);
