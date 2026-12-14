@@ -137,14 +137,18 @@
   position: absolute;
 }
 
-/* Kept at screen size whatever the zoom, and never wider than the board on screen. */
+/*
+ * Kept at screen size whatever the zoom, and never wider than the board on screen. Knobs that do
+ * not fit beside the title wrap below it, so a narrow board still shows its title.
+ */
 .canvas-board-head {
   position: absolute;
   bottom: 100%;
   left: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   width: calc(var(--board-w) * var(--canvas-zoom, 1) * 1px);
   padding-bottom: 4px;
   overflow: hidden;
@@ -182,7 +186,7 @@ button.canvas-board-title {
   width: 100%;
   height: 100%;
   border: 0;
-  outline: 1px solid var(--border);
+  outline: calc(1px / var(--canvas-zoom, 1)) solid var(--border);
   background: var(--bg-surface);
 }
 
