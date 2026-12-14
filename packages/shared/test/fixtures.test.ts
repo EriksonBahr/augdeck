@@ -44,6 +44,10 @@ const REQUIRED = [
   'review.save',
   'review.send',
   'review.send.ok',
+  'canvas.save',
+  'canvas.send',
+  'canvas.save.ok',
+  'canvas.send.ok',
 ];
 
 describe('golden fixtures', () => {

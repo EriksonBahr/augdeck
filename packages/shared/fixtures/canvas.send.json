@@ -1,0 +1,777 @@
+{
+  "dir": "c2s",
+  "t": "canvas.send",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-1",
+        "comments": [
+          {
+            "board": "pay",
+            "target": {
+              "tag": "<button class=\"primary\" type=\"submit\">",
+              "text": "Pay now"
+            },
+            "body": "Too low on the screen.\nMove it above the fold.",
+            "knobs": {
+              "theme": "dark",
+              "state": "full"
+            },
+            "trail": [
+              "click \"Add to cart\"",
+              "open board \"pay\""
+            ]
+          },
+          {
+            "board": "cart",
+            "body": "Show the empty state first."
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-2",
+        "comments": [
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 0"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 1"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 2"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 3"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 4"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 5"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 6"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 7"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 8"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 9"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 10"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 11"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 12"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 13"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 14"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 15"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 16"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 17"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 18"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 19"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 20"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 21"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 22"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 23"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 24"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 25"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 26"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 27"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 28"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 29"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 30"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 31"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 32"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 33"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 34"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 35"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 36"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 37"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 38"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 39"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 40"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 41"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 42"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 43"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 44"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 45"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 46"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 47"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 48"
+          },
+          {
+            "board": "cart",
+            "target": {
+              "tag": "<li>"
+            },
+            "body": "item 49"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-3",
+        "comments": []
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-4",
+        "comments": [
+          {
+            "board": "cart",
+            "body": "item 0"
+          },
+          {
+            "board": "cart",
+            "body": "item 1"
+          },
+          {
+            "board": "cart",
+            "body": "item 2"
+          },
+          {
+            "board": "cart",
+            "body": "item 3"
+          },
+          {
+            "board": "cart",
+            "body": "item 4"
+          },
+          {
+            "board": "cart",
+            "body": "item 5"
+          },
+          {
+            "board": "cart",
+            "body": "item 6"
+          },
+          {
+            "board": "cart",
+            "body": "item 7"
+          },
+          {
+            "board": "cart",
+            "body": "item 8"
+          },
+          {
+            "board": "cart",
+            "body": "item 9"
+          },
+          {
+            "board": "cart",
+            "body": "item 10"
+          },
+          {
+            "board": "cart",
+            "body": "item 11"
+          },
+          {
+            "board": "cart",
+            "body": "item 12"
+          },
+          {
+            "board": "cart",
+            "body": "item 13"
+          },
+          {
+            "board": "cart",
+            "body": "item 14"
+          },
+          {
+            "board": "cart",
+            "body": "item 15"
+          },
+          {
+            "board": "cart",
+            "body": "item 16"
+          },
+          {
+            "board": "cart",
+            "body": "item 17"
+          },
+          {
+            "board": "cart",
+            "body": "item 18"
+          },
+          {
+            "board": "cart",
+            "body": "item 19"
+          },
+          {
+            "board": "cart",
+            "body": "item 20"
+          },
+          {
+            "board": "cart",
+            "body": "item 21"
+          },
+          {
+            "board": "cart",
+            "body": "item 22"
+          },
+          {
+            "board": "cart",
+            "body": "item 23"
+          },
+          {
+            "board": "cart",
+            "body": "item 24"
+          },
+          {
+            "board": "cart",
+            "body": "item 25"
+          },
+          {
+            "board": "cart",
+            "body": "item 26"
+          },
+          {
+            "board": "cart",
+            "body": "item 27"
+          },
+          {
+            "board": "cart",
+            "body": "item 28"
+          },
+          {
+            "board": "cart",
+            "body": "item 29"
+          },
+          {
+            "board": "cart",
+            "body": "item 30"
+          },
+          {
+            "board": "cart",
+            "body": "item 31"
+          },
+          {
+            "board": "cart",
+            "body": "item 32"
+          },
+          {
+            "board": "cart",
+            "body": "item 33"
+          },
+          {
+            "board": "cart",
+            "body": "item 34"
+          },
+          {
+            "board": "cart",
+            "body": "item 35"
+          },
+          {
+            "board": "cart",
+            "body": "item 36"
+          },
+          {
+            "board": "cart",
+            "body": "item 37"
+          },
+          {
+            "board": "cart",
+            "body": "item 38"
+          },
+          {
+            "board": "cart",
+            "body": "item 39"
+          },
+          {
+            "board": "cart",
+            "body": "item 40"
+          },
+          {
+            "board": "cart",
+            "body": "item 41"
+          },
+          {
+            "board": "cart",
+            "body": "item 42"
+          },
+          {
+            "board": "cart",
+            "body": "item 43"
+          },
+          {
+            "board": "cart",
+            "body": "item 44"
+          },
+          {
+            "board": "cart",
+            "body": "item 45"
+          },
+          {
+            "board": "cart",
+            "body": "item 46"
+          },
+          {
+            "board": "cart",
+            "body": "item 47"
+          },
+          {
+            "board": "cart",
+            "body": "item 48"
+          },
+          {
+            "board": "cart",
+            "body": "item 49"
+          },
+          {
+            "board": "cart",
+            "body": "item 50"
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "comments": [
+          {
+            "board": "pay",
+            "target": {
+              "tag": "<button class=\"primary\" type=\"submit\">",
+              "text": "Pay now"
+            },
+            "body": "Too low on the screen.\nMove it above the fold.",
+            "knobs": {
+              "theme": "dark",
+              "state": "full"
+            },
+            "trail": [
+              "click \"Add to cart\"",
+              "open board \"pay\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-5",
+        "comments": [
+          {
+            "board": "cart",
+            "body": ""
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-6",
+        "comments": [
+          {
+            "board": "not a slug",
+            "body": "x"
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-7",
+        "comments": [
+          {
+            "board": "cart",
+            "body": "x",
+            "target": {
+              "tag": "<div class=\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\">"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-8",
+        "comments": [
+          {
+            "board": "cart",
+            "body": "x",
+            "trail": [
+              "click \"0\"",
+              "click \"1\"",
+              "click \"2\"",
+              "click \"3\"",
+              "click \"4\"",
+              "click \"5\"",
+              "click \"6\"",
+              "click \"7\"",
+              "click \"8\"",
+              "click \"9\"",
+              "click \"10\""
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.send",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "send-9",
+        "comments": [
+          {
+            "board": "cart",
+            "body": "x",
+            "knobs": {
+              "k0": "a",
+              "k1": "a",
+              "k2": "a",
+              "k3": "a",
+              "k4": "a",
+              "k5": "a",
+              "k6": "a",
+              "k7": "a",
+              "k8": "a",
+              "k9": "a",
+              "k10": "a",
+              "k11": "a",
+              "k12": "a"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

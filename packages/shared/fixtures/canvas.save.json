@@ -1,0 +1,64 @@
+{
+  "dir": "c2s",
+  "t": "canvas.save",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "save-1"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "save-2",
+        "force": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "checkout",
+        "reqId": "save-3",
+        "force": "yes"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "canvas.save",
+      "data": {
+        "sid": "s_abc123",
+        "panelId": "not a slug",
+        "reqId": "save-4"
+      }
+    }
+  ]
+}

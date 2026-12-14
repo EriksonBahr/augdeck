@@ -8,6 +8,8 @@ import {
 } from './constants.js';
 import {
   appStateSchema,
+  CANVAS_COMMENTS_MAX,
+  canvasCommentSchema,
   diffScopeSchema,
   feedbackIdSchema,
   feedbackItemSchema,
@@ -116,6 +118,19 @@ export const clientDataSchemas = {
     dismissed: reviewDismissedSchema,
   }),
   'review.send': z.object({ sid: sidSchema, panelId: slugSchema, reqId: z.string().min(1) }),
+  /** C1 3.3.0: the draft design file copied to `<cwd>/design/`; `force` overwrites a changed target. */
+  'canvas.save': z.object({
+    sid: sidSchema,
+    panelId: slugSchema,
+    reqId: z.string().min(1),
+    force: z.boolean().optional(),
+  }),
+  'canvas.send': z.object({
+    sid: sidSchema,
+    panelId: slugSchema,
+    reqId: z.string().min(1),
+    comments: z.array(canvasCommentSchema).min(1).max(CANVAS_COMMENTS_MAX),
+  }),
   /** C1 2.7.0: `opened` means this viewer opened the `issueUrl`, not that the issue exists. */
   'feedback.resolve': z.object({ id: feedbackIdSchema, outcome: z.enum(['opened', 'dismissed']) }),
   'layout.save': z.object({
@@ -156,6 +171,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   envelope('git.diff', clientDataSchemas['git.diff']),
   envelope('review.save', clientDataSchemas['review.save']),
   envelope('review.send', clientDataSchemas['review.send']),
+  envelope('canvas.save', clientDataSchemas['canvas.save']),
+  envelope('canvas.send', clientDataSchemas['canvas.send']),
   envelope('feedback.resolve', clientDataSchemas['feedback.resolve']),
   envelope('layout.save', clientDataSchemas['layout.save']),
   envelope('panel.action', clientDataSchemas['panel.action']),
@@ -217,6 +234,12 @@ export const serverDataSchemas = {
   'git.diff.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   /** C1 3.2.0: the asking client's answer; the sent marks rode `panel.upsert` just before. */
   'review.send.ok': z.object({ reqId: z.string().min(1), count: z.number().int().positive() }),
+  /** C1 3.3.0: `path` is the project copy, relative to the session's `cwd`. */
+  'canvas.save.ok': z.object({ reqId: z.string().min(1), path: z.string().min(1) }),
+  'canvas.send.ok': z.object({
+    reqId: z.string().min(1),
+    count: z.number().int().positive().max(CANVAS_COMMENTS_MAX),
+  }),
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */
   'feedback.removed': z.object({ id: feedbackIdSchema }),
@@ -265,6 +288,8 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('panel.removed', serverDataSchemas['panel.removed']),
   envelope('git.diff.ok', serverDataSchemas['git.diff.ok']),
   envelope('review.send.ok', serverDataSchemas['review.send.ok']),
+  envelope('canvas.save.ok', serverDataSchemas['canvas.save.ok']),
+  envelope('canvas.send.ok', serverDataSchemas['canvas.send.ok']),
   envelope('feedback.upsert', serverDataSchemas['feedback.upsert']),
   envelope('feedback.removed', serverDataSchemas['feedback.removed']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),

@@ -10,7 +10,15 @@ import {
   serverDataSchemas,
 } from '../src/protocol.js';
 import { augdeckHome, augdeckPort, DEFAULT_PORT } from '../src/constants.js';
-import { parsePanelContent } from '../src/types.js';
+import {
+  CANVAS_BODY_MAX,
+  CANVAS_COMMENTS_MAX,
+  CANVAS_MAX_BYTES,
+  CANVAS_TRAIL_MAX,
+  panelKindSchema,
+  parsePanelContent,
+  toolPanelKindSchema,
+} from '../src/types.js';
 
 describe('envelope roundtrip', () => {
   it('encodes and parses a server message', () => {
@@ -150,6 +158,51 @@ describe('panel content', () => {
       scope: 'branch',
       base: 'origin/main',
     });
+  });
+});
+
+// C3 4.3.0, C1 3.3.0 (F45).
+describe('canvas', () => {
+  const content = { path: '/tmp/d/checkout.html', draft: true, html: '<template data-board="a"></template>' };
+  const comment = { board: 'cart', body: 'why here?' };
+
+  it('is a panel kind on the wire and not a value of ui_panel_upsert', () => {
+    expect(panelKindSchema.safeParse('canvas').success).toBe(true);
+    expect(toolPanelKindSchema.safeParse('canvas').success).toBe(false);
+    expect(toolPanelKindSchema.safeParse('app').success).toBe(false);
+    expect(toolPanelKindSchema.safeParse('html').success).toBe(true);
+  });
+
+  it('holds the file as last read, within 512 KB', () => {
+    expect(parsePanelContent('canvas', content).success).toBe(true);
+    expect(parsePanelContent('canvas', { ...content, html: 'x'.repeat(CANVAS_MAX_BYTES) }).success).toBe(true);
+    expect(parsePanelContent('canvas', { ...content, html: 'x'.repeat(CANVAS_MAX_BYTES + 1) }).success).toBe(false);
+    expect(parsePanelContent('canvas', { ...content, problem: 'no_boards' }).success).toBe(true);
+    expect(parsePanelContent('canvas', { ...content, problem: 'unreadable' }).success).toBe(false);
+    expect(parsePanelContent('canvas', { ...content, savedHash: 'F'.repeat(64) }).success).toBe(false);
+    expect(parsePanelContent('canvas', { html: content.html }).success).toBe(false);
+  });
+
+  it('takes 1..50 comments of the C1 shape on canvas.send', () => {
+    const send = (comments: unknown[]) =>
+      clientDataSchemas['canvas.send'].safeParse({ sid: 's_1', panelId: 'p', reqId: 'r', comments }).success;
+    const full = {
+      ...comment,
+      target: { tag: `<${'b'.repeat(298)}>`, text: 't'.repeat(120) },
+      knobs: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`k${i}`, 'v'.repeat(24)])),
+      trail: Array.from({ length: CANVAS_TRAIL_MAX }, () => 's'.repeat(120)),
+    };
+    expect(send([full])).toBe(true);
+    expect(send(Array.from({ length: CANVAS_COMMENTS_MAX }, () => comment))).toBe(true);
+    expect(send([])).toBe(false);
+    expect(send(Array.from({ length: CANVAS_COMMENTS_MAX + 1 }, () => comment))).toBe(false);
+    expect(send([{ ...comment, body: 'x'.repeat(CANVAS_BODY_MAX + 1) }])).toBe(false);
+    expect(send([{ ...full, target: { tag: '' } }])).toBe(false);
+    expect(send([{ ...full, target: { tag: '<b>', text: 't'.repeat(121) } }])).toBe(false);
+    expect(send([{ ...full, knobs: { ...full.knobs, k12: 'a' } }])).toBe(false);
+    expect(send([{ ...full, knobs: { theme: 'v'.repeat(25) } }])).toBe(false);
+    expect(send([{ ...full, trail: [...full.trail, 'one more'] }])).toBe(false);
+    expect(send([{ ...full, trail: [''] }])).toBe(false);
   });
 });
 

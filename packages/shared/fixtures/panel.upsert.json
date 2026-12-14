@@ -265,6 +265,76 @@
           "updatedAt": 1754150400000
         }
       }
+    },
+    {
+      "v": 1,
+      "seq": 60,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/Users/op/shop/design/checkout.html",
+            "draft": false,
+            "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n"
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 61,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout.html",
+            "draft": true,
+            "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n",
+            "savedTo": "/Users/op/shop/design/checkout.html",
+            "savedHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "saved": true
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 62,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout.html",
+            "draft": true,
+            "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n",
+            "problem": "missing"
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
     }
   ],
   "invalid": [
@@ -462,6 +532,73 @@
           "content": {
             "unified": "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n",
             "review": { "drafts": [], "dismissed": [] }
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 63,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout.html",
+            "draft": true
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 64,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout.html",
+            "draft": true,
+            "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n",
+            "problem": "gone"
+          },
+          "placement": "context",
+          "pin": false,
+          "updatedAt": 1754150400000
+        }
+      }
+    },
+    {
+      "v": 1,
+      "seq": 65,
+      "ts": 1754150400000,
+      "t": "panel.upsert",
+      "data": {
+        "panel": {
+          "panelId": "checkout",
+          "sid": "s_abc123",
+          "title": "Checkout",
+          "kind": "canvas",
+          "content": {
+            "path": "/tmp/scratch/checkout.html",
+            "draft": true,
+            "html": "<!doctype html>\n<html data-knob-theme=\"dark|light\">\n<title>Checkout</title>\n<template data-board=\"cart\" data-title=\"Cart\" data-w=\"390\" data-h=\"844\"><p>Cart</p></template>\n<template data-board=\"pay\" data-title=\"Payment\"><button>Pay now</button></template>\n</html>\n",
+            "savedHash": "not-a-hash"
           },
           "placement": "context",
           "pin": false,

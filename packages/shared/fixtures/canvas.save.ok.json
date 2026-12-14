@@ -1,0 +1,37 @@
+{
+  "dir": "s2c",
+  "t": "canvas.save.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 50,
+      "ts": 1754150400000,
+      "t": "canvas.save.ok",
+      "data": {
+        "reqId": "save-1",
+        "path": "design/checkout.html"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 50,
+      "ts": 1754150400000,
+      "t": "canvas.save.ok",
+      "data": {
+        "reqId": "save-1"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 50,
+      "ts": 1754150400000,
+      "t": "canvas.save.ok",
+      "data": {
+        "reqId": "save-1",
+        "path": ""
+      }
+    }
+  ]
+}

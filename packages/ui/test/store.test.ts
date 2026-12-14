@@ -225,6 +225,7 @@ describe('store: C1 fixtures', () => {
     expect([...state.panels.keys()].sort()).toEqual([
       's_abc123/arch',
       's_abc123/augdeck-diff',
+      's_abc123/checkout',
       's_abc123/pr-42',
       's_abc123/progress',
       's_abc123/tasks',

@@ -94,14 +94,15 @@ export const panelKindSchema = z.enum([
   'other',
   'html',
   'app',
+  'canvas',
 ]);
 export type PanelKind = z.infer<typeof panelKindSchema>;
 
 /**
- * Kinds `ui_panel_upsert` accepts (C3 3.0.0). The live panel has its own tools, so `app` is not a
- * value the model may send here — it stays on the wire and in the db, where the panel lives.
+ * Kinds `ui_panel_upsert` accepts (C3 3.0.0, 4.3.0). `app` and `canvas` have their own tools, so
+ * they are not values the model may send here — they stay on the wire and in the db.
  */
-export const toolPanelKindSchema = panelKindSchema.exclude(['app']);
+export const toolPanelKindSchema = panelKindSchema.exclude(['app', 'canvas']);
 export type ToolPanelKind = z.infer<typeof toolPanelKindSchema>;
 
 export const panelPlacementSchema = z.enum(['context', 'sidebar']);
@@ -288,6 +289,43 @@ const diffCommentsSchema = z
   // `dismissed` and `sent` name a comment by its id.
   .refine((comments) => new Set(comments.map((c) => c.id)).size === comments.length, 'comment ids must be unique');
 
+/** C3 4.3.0, C1 3.3.0 limits (F45). */
+export const CANVAS_MAX_BYTES = 512 * 1024;
+export const CANVAS_BOARDS_MAX = 24;
+export const CANVAS_COMMENTS_MAX = 50;
+export const CANVAS_BODY_MAX = 2000;
+export const CANVAS_TRAIL_MAX = 10;
+
+export const canvasProblemSchema = z.enum(['missing', 'too_large', 'no_boards']);
+export type CanvasProblem = z.infer<typeof canvasProblemSchema>;
+
+/** C3 `Content["canvas"]`: written by the daemon alone, from the design file it last read. */
+export const canvasContentSchema = z.object({
+  path: z.string().min(1).max(4096),
+  draft: z.boolean(),
+  html: z.string().max(CANVAS_MAX_BYTES),
+  problem: canvasProblemSchema.optional(),
+  savedTo: z.string().min(1).max(4096).optional(),
+  savedHash: z.string().regex(/^[0-9a-f]{64}$/, 'must be a sha256 hex digest').optional(),
+  saved: z.boolean().optional(),
+});
+export type CanvasContent = z.infer<typeof canvasContentSchema>;
+
+/** C1 `CanvasComment`: the viewer's until `canvas.send`; the daemon keeps none. */
+export const canvasCommentSchema = z.object({
+  board: slugSchema,
+  target: z
+    .object({ tag: z.string().min(1).max(300), text: z.string().max(120).optional() })
+    .optional(),
+  body: z.string().min(1).max(CANVAS_BODY_MAX),
+  knobs: z
+    .record(slugSchema, z.string().max(24))
+    .refine((knobs) => Object.keys(knobs).length <= 12, 'at most 12 knobs')
+    .optional(),
+  trail: z.array(z.string().min(1).max(120)).max(CANVAS_TRAIL_MAX).optional(),
+});
+export type CanvasComment = z.infer<typeof canvasCommentSchema>;
+
 export const panelContentSchemas = {
   markdown: z.string(),
   mermaid: z.string(),
@@ -329,6 +367,7 @@ export const panelContentSchemas = {
     ),
   html: z.object({ html: z.string() }),
   app: appContentSchema,
+  canvas: canvasContentSchema,
 } as const satisfies Record<PanelKind, z.ZodTypeAny>;
 
 export type PanelContent = {
