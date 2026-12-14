@@ -13,7 +13,8 @@ export type SaveResult =
 interface Copy {
   files: Map<string, Buffer>;
   hash: string;
-  hashOf: (files: Map<string, Buffer>) => string;
+  /** The target's own hash, as `savedHash` would read it; null when it cannot be read. */
+  targetHash: (target: string) => string | null;
 }
 
 /**
@@ -27,20 +28,17 @@ export function saveDraft(content: CanvasContent, cwd: string, force: boolean): 
   const copy = copyOf(content);
   if (copy === null) return failed(`nothing to copy: the draft folder ${content.path} holds no design file`);
   if (!force) {
-    const theirs = new Map<string, Buffer>();
     let differs = false;
     for (const [file, data] of copy.files) {
       try {
-        const found = readFileSync(join(target, file));
-        theirs.set(file, found);
-        differs ||= !found.equals(data);
+        differs ||= !readFileSync(join(target, file)).equals(data);
       } catch (err) {
         if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
           return failed(`cannot read ${join(shown, file)}: ${reason(err)}`);
         }
       }
     }
-    if (differs && copy.hashOf(theirs) !== content.savedHash) {
+    if (differs && copy.targetHash(target) !== content.savedHash) {
       return { ok: false, code: 'target_changed', msg: `${shown} was changed since the last save` };
     }
   }
@@ -64,11 +62,25 @@ export function draftHash(draft: Pick<CanvasContent, 'path' | 'html' | 'pages'>)
 function copyOf(draft: Pick<CanvasContent, 'path' | 'html' | 'pages'>): Copy | null {
   if (draft.pages === undefined) {
     const text = Buffer.from(draft.html, 'utf8');
-    return { files: new Map([['', text]]), hash: sha256(text), hashOf: (files) => sha256(files.get('') ?? '') };
+    return { files: new Map([['', text]]), hash: sha256(text), targetHash: fileHash };
   }
   const files = readDraftFiles(draft.path);
   if (files === null || files.size === 0) return null;
-  return { files, hash: folderHash(files), hashOf: folderHash };
+  return { files, hash: folderHash(files), targetHash: folderHashOf };
+}
+
+function fileHash(path: string): string | null {
+  try {
+    return sha256(readFileSync(path));
+  } catch {
+    return null;
+  }
+}
+
+/** C1 3.4.0: the target folder's own files of the saved kinds, not only those at the draft's paths. */
+function folderHashOf(folder: string): string | null {
+  const files = readDraftFiles(folder);
+  return files === null ? null : folderHash(files);
 }
 
 /** Written beside `target` and renamed over it; the reason when it failed, else null. */

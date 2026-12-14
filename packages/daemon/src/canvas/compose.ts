@@ -32,7 +32,7 @@ export function composeCanvasComments(
 function heading(comment: CanvasComment, kind: 'board' | 'page', line: number | undefined): string {
   let text = `${kind} "${oneLine(comment.board)}"${line === undefined ? '' : ` (line ${line})`}, `;
   if (comment.target === undefined) {
-    text += 'whole board';
+    text += `whole ${kind}`;
   } else {
     const picked = oneLine(comment.target.text ?? '');
     text += `${oneLine(comment.target.tag)}${picked === '' ? '' : ` "${picked}"`}`;

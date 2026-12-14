@@ -58,16 +58,16 @@ export function readDesign(path: string, cwd: string): DesignRead {
   const resolved = realPath(designPath(path, cwd));
   const root = realPath(cwd);
   const folder = isFolder(resolved);
-  const refuse = (problem: ReadProblem): DesignRead => ({
+  const refuse = (problem: ReadProblem, withStyles = false): DesignRead => ({
     ok: false,
     path: resolved,
     problem,
-    message: problemMessage(resolved, problem, folder),
+    message: problemMessage(resolved, problem, folder, withStyles),
   });
   const read = folder ? readPages(resolved) : readFile(resolved);
   if (!read.ok) return refuse(read.problem);
   const linked = readStyles(documentsOf({ path: resolved, ...read }), root);
-  if (folder && read.bytes + linked.bytes > CANVAS_DESIGN_MAX_BYTES) return refuse('too_large');
+  if (read.bytes + linked.bytes > CANVAS_DESIGN_MAX_BYTES) return refuse('too_large', true);
   const notes = capNotes([...read.notes, ...linked.notes]);
   return {
     ok: true,

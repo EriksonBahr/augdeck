@@ -9,6 +9,7 @@ import {
 } from '@augdeck/shared';
 import { submitToComposer } from '../composer/index.js';
 import type { HookEvent, HookIngest } from '../hooks/index.js';
+import { isHtmlEnabled } from '../mcp/html-gate.js';
 import type { PanelStore } from '../mcp/panels.js';
 import type { DaemonContext } from '../seams.js';
 import { composeCanvasComments } from './compose.js';
@@ -147,6 +148,10 @@ export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick
     const session = ctx.registry.get(sid);
     if (session === undefined) {
       fail('unknown_session', `no session ${sid}`);
+      return;
+    }
+    if (!isHtmlEnabled()) {
+      fail('panels_off', 'panels.html is off in config.json');
       return;
     }
     const design = designChild(path, session.cwd);

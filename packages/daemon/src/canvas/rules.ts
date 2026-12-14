@@ -181,15 +181,17 @@ export function capNotes(notes: string[]): string[] {
   return kept.map((note) => (note.length > NOTE_MAX ? `${note.slice(0, NOTE_MAX - 1)}…` : note));
 }
 
-export function problemMessage(path: string, problem: ReadProblem, folder: boolean): string {
+/** `withStyles`: a file too large only once its stylesheets are counted. */
+export function problemMessage(path: string, problem: ReadProblem, folder: boolean, withStyles = false): string {
   switch (problem) {
     case 'missing':
       return `${path} is not a readable file or folder: write the design first, then open it`;
     case 'not_html':
       return `${path} is not a design file: its name must end in .html or .htm`;
     case 'too_large':
-      return folder
-        ? `${path} is over 1 MB with its stylesheets: split the pages across smaller designs`
+      if (folder) return `${path} is over 1 MB with its stylesheets: split the pages across smaller designs`;
+      return withStyles
+        ? `${path} is over 1 MB with its stylesheets: link fewer or smaller stylesheets`
         : `${path} is over 512 KB: split the boards across smaller design files`;
     case 'no_boards':
       return folder

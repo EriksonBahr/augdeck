@@ -434,6 +434,20 @@ describe('readDesign: stylesheets by link (C3 4.4.0)', () => {
     ]);
   });
 
+  it('counts a design file and its stylesheets together against 1 MB, refused as too large', () => {
+    const cwd = tempDir('heavy-file');
+    const half = 'x'.repeat(250 * 1024);
+    folderOf(cwd, { 'a.css': half, 'b.css': half, 'c.css': half });
+    writeFileSync(join(cwd, 'heavy.html'), design('a') + ['a.css', 'b.css', 'c.css'].map(sheet).join('') + 'x'.repeat(300 * 1024));
+    writeFileSync(join(cwd, 'light.html'), design('a') + ['a.css', 'b.css'].map(sheet).join('') + 'x'.repeat(300 * 1024));
+
+    const heavy = readDesign('heavy.html', cwd);
+    expect(heavy).toMatchObject({ ok: false, problem: 'too_large' });
+    if (heavy.ok) throw new Error('heavy.html was read');
+    expect(heavy.message).toBe(`${join(cwd, 'heavy.html')} is over 1 MB with its stylesheets: link fewer or smaller stylesheets`);
+    expect(readDesign('light.html', cwd)).toMatchObject({ ok: true, boards: 1, styles: [{ file: 'a.css' }, { file: 'b.css' }] });
+  });
+
   it('reads up to 8 stylesheets a design links', () => {
     const cwd = tempDir('ten');
     const files = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`s${i}.css`, `.s${i} {}`]));
@@ -465,10 +479,10 @@ describe('composeCanvasComments: the page form (C1 3.4.0)', () => {
         '',
         '1. page "errors/01-declined.html", <a href="../01-cart.html"> "Back" after: click "Pay"',
         '   Say why.',
-        '2. page "01-cart.html", whole board',
+        '2. page "01-cart.html", whole page',
         '   Fine.',
         '   Really.',
-        '3. page "two lines.html", whole board',
+        '3. page "two lines.html", whole page',
         '   x',
         '',
         'Edit the pages to address these; the canvas follows your edits.',
@@ -943,6 +957,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(contentOf(r).saved).toBe(true);
 
     // Its own copy is overwritten without asking; a file only the copy has stays.
+    rmSync(join(target, 'extra.html'));
     writeFileSync(join(draft, 'kit.css'), 'p { margin: 0 }');
     await r.wrote(join(draft, 'kit.css'));
     expect(contentOf(r).saved).toBe(false);
@@ -951,7 +966,15 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(readFileSync(join(target, 'kit.css'), 'utf8')).toBe('p { margin: 0 }');
     expect(contentOf(r).saved).toBe(true);
     expect(listed().filter((file) => file.endsWith('.tmp'))).toEqual([]);
-    expect(listed()).toContain('extra.html');
+
+    // A page removed from the draft stays in the copy, and is no change to the copy.
+    rmSync(join(draft, '02-pay.html'));
+    writeFileSync(join(draft, '01-cart.html'), page('Basket', sheet('kit.css')));
+    await r.wrote(join(draft, '01-cart.html'));
+    r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'save-5' });
+    await r.inbox.waitFor((m) => m.t === 'canvas.save.ok' && m.data.reqId === 'save-5');
+    expect(readFileSync(join(target, '01-cart.html'), 'utf8')).toBe(page('Basket', sheet('kit.css')));
+    expect(readFileSync(join(target, '02-pay.html'), 'utf8')).toBe(page('Pay'));
   });
 
   it('will not write a draft folder over a target it did not write, unless it already holds the copy', async () => {
@@ -1094,6 +1117,23 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(unknown.data).toMatchObject({ code: 'unknown_session' });
     expect(r.upserts).toEqual([]);
     expect(r.inbox.types()).not.toContain('canvas.open.ok');
+  });
+
+  it('refuses canvas.open with panels_off while panels.html is off, as ui_canvas_open does', async () => {
+    const r = await rig();
+    const config = homePaths(process.env['AUGDECK_HOME'] as string).config;
+    folderOf(join(r.cwd, 'design'), { 'a.html': design('a') });
+    writeFileSync(config, JSON.stringify({ panels: { html: false } }));
+    try {
+      r.inbox.send('canvas.open', { sid: r.sid, reqId: 'off', path: 'design/a.html' });
+      const refused = await r.inbox.waitFor((m) => m.t === 'error' && m.data.reqId === 'off');
+      expect(refused.data).toEqual({ code: 'panels_off', msg: 'panels.html is off in config.json', reqId: 'off' });
+    } finally {
+      rmSync(config, { force: true });
+    }
+    expect(r.upserts).toEqual([]);
+    r.inbox.send('canvas.open', { sid: r.sid, reqId: 'on', path: 'design/a.html' });
+    await r.inbox.waitFor((m) => m.t === 'canvas.open.ok' && m.data.reqId === 'on');
   });
 });
 
