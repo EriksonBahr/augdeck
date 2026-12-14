@@ -377,7 +377,7 @@ design/checkout/           <- the design: one canvas
 | board id | the page's `file`: its path relative to the folder |
 | title | the page's `<title>`; default the file name without extension and without a leading `NN-`. A section's title is its folder name without a leading `NN-` |
 | `<html data-w data-h>` | as a board's; `data-x`/`data-y` are not read: sections are rows |
-| `<html data-knob-<name>="a\|b">` | as a board's. The same name on two or more pages is one control for those pages, with the options of the first page that declares it |
+| `<html data-knob-<name>="a\|b">` | as a board's. The same name on two or more pages is one control for those pages, with the options of the first page that declares it; up to 6 such controls, the rest left out and listed |
 | `<a href="<page>">` | a relative link to another page of the design moves the operator's view there; any other navigation is dropped |
 
 - A page is a whole document and opens by itself in any browser, links included. In the canvas it
@@ -387,7 +387,7 @@ design/checkout/           <- the design: one canvas
 #### Stylesheets by link (4.4.0)
 
 - `<link rel="stylesheet" href="<relative path>.css">` in a page, or outside the boards of a
-  design file, is read by the daemon and applied before the page's or the file's own `<style>`:
+  design file, is read by the daemon and applied where the link stands, as a browser applies it:
   a design uses the project's own CSS, or one shared file, without repeating it per screen.
 - `href` is relative to the file that holds the link. The target must be a `.css` file inside the
   design's folder or inside the session's `cwd` (symbolic links resolved), up to 256 KB; up to 8

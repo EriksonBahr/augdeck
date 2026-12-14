@@ -110,7 +110,7 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
   - The first row never wraps. Under 640 px of toolbar the labels are the short ones (**Save**,
     **Saved** with `design/<file>` as its tooltip); wider, **Save to project** and
     **Saved · design/<file>**. Under about 340 px **Fit** shows its icon alone; under about 285 px
-    the first row scrolls sideways, as the panel tabs do.
+    (315 px with the **Designs** button) the first row scrolls sideways, as the panel tabs do.
   - Variations join the first row whenever the three zones fit, whatever the labels.
   - A refused save (**Overwrite** / **Keep it**, or the error) is a row of its own under the first.
   - The **Variations** row is absent when the file has no knob and the session is not working.
@@ -194,8 +194,8 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
 - `notes` join the notice with the parser's own list.
 - **Designs**: an icon button at the start of the view zone, shown when `canvas.list` returns a
   design other than the one shown. It opens a menu of the designs by name, the shown one marked;
-  a choice sends `canvas.open` and brings the answered panel to the front. The first row's
-  widths (toolbar bullets above) hold with the button in place.
+  a choice sends `canvas.open` and brings the answered panel to the front (an expanded panel
+  closes, as on any change of panel). The menu is the app's own (`shell/ContextMenu`).
 - **Save** for a folder: the same button and question; the saved label reads `design/<folder>`.
 
 **Plugin**
