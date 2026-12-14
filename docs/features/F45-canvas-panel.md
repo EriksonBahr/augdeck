@@ -4,7 +4,7 @@ Phase: 7 · Effort: L · Depends on: F17 (cage), F38 (expanded panel), F39 (typi
 Contracts: C3 4.3.0 (`ui_canvas_open`, "Design file", kind `canvas`) · C1 3.3.0 (`canvas.save`,
 `canvas.send`, "Canvas") · C2 2.1.0 (canvas refresh) · **No storage change**: the panel's content
 holds the file's text · **No new key** (C6 unchanged)
-Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
+Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `packages/daemon/src/review/**` (the shared paste), `packages/daemon/src/mcp/{tools,instructions,index}.ts`,
 `packages/daemon/src/hooks/**` (one observer), `packages/daemon/src/server.ts` (one line),
 `packages/daemon/src/feedback/origin.ts` (pins), `packages/shared/**`,
 `packages/ui/src/panels/kinds/canvas/**`, `packages/ui/src/panels/kinds/index.tsx` (one entry),
@@ -48,9 +48,9 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/mcp/{tools,inst
 | Export | Job |
 |---|---|
 | `readDesign(path, cwd)` | resolves, checks (regular file, `.html`/`.htm`, size, at least one board), returns `{ path, draft, html, boards }` or a problem; the only place that reads a design file |
-| `composeCanvasComments(path, cwd, comments)` | pure: the C1 message, control characters removed |
-| `attachCanvas(ctx, panels)` | registrar: `canvas.save`, `canvas.send` on the bus; the refresh on the hook |
-| `openCanvas(sid, input)` | what `ui_canvas_open` calls: read, upsert, result |
+| `composeCanvasComments(canvas, cwd, comments)` | pure: the C1 message from the panel's `path` and `html`, board lines found in the text, control characters removed |
+| `attachCanvas(ctx, panels, hooks)` | registrar: `canvas.save`, `canvas.send` on the bus; the refresh on the hook ingest |
+| `openCanvas(deps, sid, input)` | what `ui_canvas_open` calls: read, upsert, result |
 
 - Board count in the daemon is a count of opening tags (`<template` carrying `data-board`); the
   daemon has no DOM and validates nothing else of the file. The viewer reports what it cannot draw.
@@ -59,8 +59,8 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/mcp/{tools,inst
   upsert only when `html`, `problem` or `saved` changes.
 - `saved` is recomputed on every read of a draft: the sha256 of `html` against `savedHash`.
 - `canvas.save`: C1 "Canvas", checks in the order the errors are listed.
-- `canvas.send`: the same PTY write as `review.send` (bracketed paste, then `CR`). One helper
-  shared with `review/`, not a copy.
+- `canvas.send`: the same PTY write as `review.send` (bracketed paste, then `CR`), through
+  `packages/daemon/src/composer/` (`stripControl`, `submitToComposer`), which `review/` uses too.
 - MCP: `ui_canvas_open` in `tools.ts`; `ui_panel_upsert` refuses `kind: "canvas"` naming the tool;
   the instructions gain the C3 4.3.0 line, pinned by the existing test, within the 2 KB cap.
 
