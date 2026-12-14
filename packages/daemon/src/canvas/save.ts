@@ -10,20 +10,21 @@ export type SaveResult =
 
 /**
  * C1 `canvas.save`: the panel's text, not the file's, written beside the target and renamed over
- * it. Never throws.
+ * it. `cwd` has its symbolic links resolved. Never throws.
  */
 export function saveDraft(content: CanvasContent, cwd: string, force: boolean): SaveResult {
   const target = saveTarget(content.path, cwd);
   const shown = relative(cwd, target);
+  const hash = sha256(content.html);
   if (!force) {
-    let current: Buffer | null;
+    let found: string | null;
     try {
-      current = readFileSync(target);
+      found = sha256(readFileSync(target));
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') return failed(`cannot read ${shown}: ${reason(err)}`);
-      current = null;
+      found = null;
     }
-    if (current !== null && sha256(current) !== content.savedHash) {
+    if (found !== null && found !== content.savedHash && found !== hash) {
       return { ok: false, code: 'target_changed', msg: `${shown} was changed since the last save` };
     }
   }
@@ -45,7 +46,7 @@ export function saveDraft(content: CanvasContent, cwd: string, force: boolean): 
     }
     return failed(`cannot write ${shown}: ${reason(err)}`);
   }
-  return { ok: true, target, hash: sha256(content.html) };
+  return { ok: true, target, hash };
 }
 
 function failed(msg: string): SaveResult {

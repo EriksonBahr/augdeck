@@ -327,6 +327,8 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
       const session = resolveSession(extra, ctx.registry);
       if (!session.ok) return toolError(session.message);
       if (args.panel_id === GIT_DIFF_PANEL_ID) return toolError(DIFF_ID_RESERVED);
+      // Boards run in the cage `html` and `app` run in, so revoking one revokes all three.
+      if (!isHtmlEnabled()) return toolError(`panel kind "canvas" is ${NOT_YET_ENABLED}`);
       const opened = openCanvas(deps, session.sid, args);
       return opened.ok ? toolOk(opened) : toolError(opened.error);
     },

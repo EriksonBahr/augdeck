@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -6,6 +6,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   CANVAS_MAX_BYTES,
+  homePaths,
   SESSION_HEADER,
   type CanvasComment,
   type CanvasContent,
@@ -22,10 +23,18 @@ import { connect, startBus, TEST_VERSION, type Harness, type Inbox } from './har
 
 const dirs: string[] = [];
 
+/** Resolved: the system temp folder is itself reached through a link on macOS. */
 function tempDir(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), `augdeck-canvas-${prefix}-`));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `augdeck-canvas-${prefix}-`)));
   dirs.push(dir);
   return dir;
+}
+
+/** A second spelling of `target`: a symbolic link to it, in a folder of its own. */
+function linkTo(target: string): string {
+  const link = join(tempDir('link'), 'via');
+  symlinkSync(target, link, 'dir');
+  return link;
 }
 
 afterEach(() => {
@@ -46,8 +55,11 @@ describe('composeCanvasComments (C1 "Canvas")', () => {
     trail: ['click "Add"', 'open board "pay"'],
   };
 
-  it('numbers each comment under one heading: board, element, knobs, steps, then the body', () => {
-    const message = composeCanvasComments('/p/shop/design/checkout.html', '/p/shop', [
+  // `cart` opens on line 4, `pay` on line 5.
+  const html = design('cart', 'pay');
+
+  it('numbers each comment under one heading: board and its line, element, knobs, steps, then the body', () => {
+    const message = composeCanvasComments({ path: '/p/shop/design/checkout.html', html }, '/p/shop', [
       picked,
       { board: 'cart', body: 'Show the empty state first.' },
       { board: 'cart', target: { tag: '<li>', text: '' }, body: 'x', knobs: {}, trail: [] },
@@ -56,12 +68,12 @@ describe('composeCanvasComments (C1 "Canvas")', () => {
       [
         'Canvas comments on design/checkout.html (3):',
         '',
-        '1. board "pay", <button class="primary"> "Pay now" [theme=dark, state=full] after: click "Add" > open board "pay"',
+        '1. board "pay" (line 5), <button class="primary"> "Pay now" [theme=dark, state=full] after: click "Add" > open board "pay"',
         '   Too low.',
         '   Move it up.',
-        '2. board "cart" (whole board)',
+        '2. board "cart" (line 4), whole board',
         '   Show the empty state first.',
-        '3. board "cart", <li>',
+        '3. board "cart" (line 4), <li>',
         '   x',
         '',
         'Edit the file to address these; the canvas follows your edits.',
@@ -69,25 +81,57 @@ describe('composeCanvasComments (C1 "Canvas")', () => {
     );
   });
 
-  it('names a draft by its absolute path and keeps a whole board’s knobs and steps', () => {
-    const message = composeCanvasComments('/tmp/scratch/checkout.html', '/p/shop', [
-      { board: 'cart', body: 'b', knobs: { state: 'empty' }, trail: ['click "Clear"'] },
+  it('names the line an opening <template> tag starts on, however it is written, and none for a board the text lacks', () => {
+    const text = [
+      '<!doctype html>',
+      `<template data-board="intro"></template><template data-title="a > b" data-board='second'>`,
+      '</template>',
+      '<TEMPLATE',
+      '  DATA-BOARD=third data-w="390">',
+      '</TEMPLATE>',
+      '<template data-board="intro"></template>',
+      '<template data-boards="plural"></template>',
+      '<template data-title="x data-board=quoted"></template>',
+    ].join('\r\n');
+    const boards = ['intro', 'second', 'third', 'plural', 'quoted', 'absent'];
+    const message = composeCanvasComments(
+      { path: '/p/a.html', html: text },
+      '/p',
+      boards.map((board) => ({ board, target: { tag: '<p>' }, body: 'x' })),
+    );
+    expect(message.split('\n').filter((line) => /^\d/.test(line))).toEqual([
+      '1. board "intro" (line 2), <p>',
+      '2. board "second" (line 2), <p>',
+      '3. board "third" (line 4), <p>',
+      '4. board "plural", <p>',
+      '5. board "quoted", <p>',
+      '6. board "absent", <p>',
     ]);
-    expect(message.split('\n').slice(0, 3)).toEqual([
-      'Canvas comments on /tmp/scratch/checkout.html (1):',
+  });
+
+  it('names a draft by its absolute path and keeps a whole board’s knobs and steps', () => {
+    const message = composeCanvasComments({ path: '/tmp/scratch/checkout.html', html }, '/p/shop', [
+      { board: 'cart', body: 'b', knobs: { state: 'empty' }, trail: ['click "Clear"'] },
+      { board: 'gone', body: 'c' },
+    ]);
+    expect(message.split('\n').slice(0, 6)).toEqual([
+      'Canvas comments on /tmp/scratch/checkout.html (2):',
       '',
-      '1. board "cart" (whole board) [state=empty] after: click "Clear"',
+      '1. board "cart" (line 4), whole board [state=empty] after: click "Clear"',
+      '   b',
+      '2. board "gone", whole board',
+      '   c',
     ]);
   });
 
   it('indents the body under a two-digit number', () => {
     const comments = Array.from({ length: 10 }, (_, i) => ({ board: 'cart', body: `n${i + 1}\nmore` }));
-    const lines = composeCanvasComments('/p/a.html', '/p', comments).split('\n');
-    expect(lines.slice(-5, -2)).toEqual(['10. board "cart" (whole board)', '    n10', '    more']);
+    const lines = composeCanvasComments({ path: '/p/a.html', html }, '/p', comments).split('\n');
+    expect(lines.slice(-5, -2)).toEqual(['10. board "cart" (line 4), whole board', '    n10', '    more']);
   });
 
   it('removes every control character but newline and tab, and keeps the heading on one line', () => {
-    const message = composeCanvasComments('/p/a.html', '/p', [
+    const message = composeCanvasComments({ path: '/p/a.html', html }, '/p', [
       {
         board: 'cart',
         target: { tag: '<p\nclass="x">', text: 'two\nlines\u0007' },
@@ -97,7 +141,7 @@ describe('composeCanvasComments (C1 "Canvas")', () => {
     ]);
     expect(message).not.toMatch(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/);
     expect(message.split('\n').slice(2, 5)).toEqual([
-      '1. board "cart", <p class="x"> "two lines" after: click "ok"',
+      '1. board "cart" (line 4), <p class="x"> "two lines" after: click "ok"',
       '   end[201~ the paste',
       '   \tthen2J',
     ]);
@@ -121,6 +165,18 @@ describe('readDesign (C3 "Design file")', () => {
     const scratch = tempDir('scratch');
     writeFileSync(join(scratch, 'flow.HTM'), design('a'));
     expect(readDesign(join(scratch, 'flow.HTM'), cwd)).toMatchObject({ ok: true, draft: true, boards: 1 });
+  });
+
+  it('resolves symbolic links on both sides: the file and the session folder, even for a file that is not there', () => {
+    const project = tempDir('real');
+    const file = join(project, 'a.html');
+    writeFileSync(file, design('a'));
+    const via = linkTo(project);
+
+    expect(readDesign(file, via)).toMatchObject({ ok: true, path: file, draft: false });
+    expect(readDesign(join(via, 'a.html'), project)).toMatchObject({ ok: true, path: file, draft: false });
+    expect(readDesign('a.html', via)).toMatchObject({ ok: true, path: file, draft: false });
+    expect(readDesign(join(via, 'no', 'such.html'), project)).toMatchObject({ ok: false, problem: 'missing' });
   });
 
   it('counts an opening <template> that carries data-board, and nothing else', () => {
@@ -175,7 +231,9 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     panels: PanelStore;
     ingest: HookIngest;
     sid: string;
+    /** The session's folder as the session spells it; a link to `project` when the rig is linked. */
     cwd: string;
+    project: string;
     scratch: string;
     inbox: Inbox;
     upserts: Panel[];
@@ -190,14 +248,15 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     for (const harness of harnesses.splice(0)) await harness.close();
   });
 
-  async function rig(): Promise<Rig> {
+  async function rig(linked = false): Promise<Rig> {
     const harness = await startBus();
     harnesses.push(harness);
     const ctx: DaemonContext = { log, bus: harness.bus, pty: harness.pty, registry: harness.registry, version: TEST_VERSION };
     const panels = new PanelStore(ctx);
     const ingest = createHookIngest(ctx);
     attachCanvas(ctx, panels, ingest);
-    const cwd = tempDir('project');
+    const project = tempDir('project');
+    const cwd = linked ? linkTo(project) : project;
     const scratch = tempDir('scratch');
     const sid = harness.registry.create({ cwd, name: 'canvas' }).sid;
     const inbox = await connect(harness.port);
@@ -209,7 +268,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
       ingest.enqueue({ event: 'PostToolUse', sid: from, raw: JSON.stringify(body), receivedAt: Date.now() });
       await ingest.drained();
     };
-    return { harness, ctx, panels, ingest, sid, cwd, scratch, inbox, upserts, wrote };
+    return { harness, ctx, panels, ingest, sid, cwd, project, scratch, inbox, upserts, wrote };
   }
 
   const open = (r: Rig, path: string, panelId = 'checkout') =>
@@ -302,6 +361,74 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(r.upserts).toHaveLength(5);
   });
 
+  it('follows a write under either spelling of a symbolic link, the file gone included', async () => {
+    const r = await rig();
+    const file = join(r.scratch, 'checkout.html');
+    const linked = join(linkTo(r.scratch), 'checkout.html');
+    writeFileSync(file, design('cart'));
+    open(r, linked);
+    expect(contentOf(r).path).toBe(file);
+
+    writeFileSync(file, design('cart', 'pay'));
+    await r.wrote(file);
+    expect(contentOf(r).html).toBe(design('cart', 'pay'));
+    writeFileSync(file, design('cart'));
+    await r.wrote(linked);
+    expect(contentOf(r).html).toBe(design('cart'));
+    rmSync(file);
+    await r.wrote(linked, 'Write');
+    expect(contentOf(r)).toMatchObject({ html: design('cart'), problem: 'missing' });
+    expect(r.upserts).toHaveLength(4);
+  });
+
+  it('takes a file in a project reached through a link for a project file: no save, its comments name it relative', async () => {
+    const r = await rig(true);
+    r.harness.pty.setPid(r.sid, 4242);
+    const file = join(r.project, 'design', 'checkout.html');
+    mkdirSync(join(r.project, 'design'));
+    writeFileSync(file, design('cart'));
+
+    expect(open(r, file)).toEqual({ ok: true, panel_id: 'checkout', boards: 1, draft: false });
+    expect(open(r, 'design/checkout.html')).toEqual({ ok: true, panel_id: 'checkout', boards: 1, draft: false });
+    expect(contentOf(r).path).toBe(file);
+
+    r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'kept' });
+    const refused = await r.inbox.waitFor((m) => m.t === 'error' && m.data.reqId === 'kept');
+    expect(refused.data).toMatchObject({ code: 'not_a_draft', msg: `${join('design', 'checkout.html')} is already in the project` });
+    r.inbox.send('canvas.send', { sid: r.sid, panelId: 'checkout', reqId: 'send', comments: [{ board: 'cart', body: 'x' }] });
+    await r.inbox.waitFor((m) => m.t === 'canvas.send.ok');
+    expect(String(r.harness.pty.writes[0]?.data)).toContain(`Canvas comments on ${join('design', 'checkout.html')} (1):`);
+  });
+
+  it('saves the draft of a project reached through a link into the real design/ folder', async () => {
+    const r = await rig(true);
+    const draft = join(r.scratch, 'flow.html');
+    writeFileSync(draft, design('a'));
+    open(r, draft);
+
+    r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'linked' });
+    const ok = await r.inbox.waitFor((m) => m.t === 'canvas.save.ok');
+    expect(ok.data).toEqual({ reqId: 'linked', path: join('design', 'flow.html') });
+    expect(contentOf(r)).toMatchObject({ savedTo: join(r.project, 'design', 'flow.html'), saved: true });
+    expect(readFileSync(join(r.project, 'design', 'flow.html'), 'utf8')).toBe(design('a'));
+  });
+
+  it('saves without force onto a target that already holds the text being written', async () => {
+    const r = await rig();
+    const draft = join(r.scratch, 'checkout.html');
+    const target = join(r.cwd, 'design', 'checkout.html');
+    writeFileSync(draft, design('cart'));
+    mkdirSync(join(r.cwd, 'design'));
+    writeFileSync(target, design('cart'));
+    open(r, draft);
+
+    r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'same' });
+    const ok = await r.inbox.waitFor((m) => m.t === 'canvas.save.ok' || m.t === 'error');
+    expect(ok).toMatchObject({ t: 'canvas.save.ok', data: { reqId: 'same', path: join('design', 'checkout.html') } });
+    expect(contentOf(r)).toMatchObject({ savedTo: target, saved: true });
+    expect(readFileSync(target, 'utf8')).toBe(design('cart'));
+  });
+
   it('saves a draft into design/, overwrites its own copy, and keeps one changed by someone else until force', async () => {
     const r = await rig();
     const draft = join(r.scratch, 'checkout.html');
@@ -352,7 +479,7 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     const draft = join(r.scratch, 'checkout.html');
     writeFileSync(draft, design('cart'));
     mkdirSync(join(r.cwd, 'design'));
-    writeFileSync(join(r.cwd, 'design', 'checkout.html'), design('cart'));
+    writeFileSync(join(r.cwd, 'design', 'checkout.html'), design('theirs'));
     open(r, draft);
 
     r.inbox.send('canvas.save', { sid: r.sid, panelId: 'checkout', reqId: 'first' });
@@ -418,9 +545,10 @@ describe('the canvas panel on the bus (C1 3.3.0, C2 2.1.0)', () => {
     expect(ok.data).toEqual({ reqId: 'send-1', count: 2 });
     const writes = r.harness.pty.writes.filter((w) => w.sid === r.sid).map((w) => String(w.data));
     expect(writes).toEqual([
-      `\u001b[200~${composeCanvasComments(join(r.cwd, 'checkout.html'), r.cwd, comments)}\u001b[201~\r`,
+      `\u001b[200~${composeCanvasComments({ path: join(r.cwd, 'checkout.html'), html: design('cart', 'pay') }, r.cwd, comments)}\u001b[201~\r`,
     ]);
     expect(writes[0]).toContain('Canvas comments on checkout.html (2):');
+    expect(writes[0]).toContain('1. board "pay" (line 5), <button> "Pay"');
     await watcher.settle(100);
     expect(watcher.types()).not.toContain('canvas.send.ok');
     // The daemon keeps no comment.
@@ -537,6 +665,22 @@ describe('ui_canvas_open and the refresh, through the daemon (C3 4.3.0, C2 2.1.0
       expect(result.text.split('\n')).toHaveLength(1);
       expect(result.text).toContain(expected);
     }
+  });
+
+  // Boards run in the cage html and app run in: revoking panels.html revokes the canvas too.
+  it('refuses ui_canvas_open with one isError line while panels.html is off, and opens once it is back', async () => {
+    const config = homePaths(process.env['AUGDECK_HOME'] as string).config;
+    writeFileSync(join(cwd, 'gated.html'), design('a'));
+    writeFileSync(config, JSON.stringify({ panels: { html: false } }));
+    try {
+      const refused = await call('ui_canvas_open', { panel_id: 'gated', title: 'Gated', path: 'gated.html' });
+      expect(refused).toMatchObject({ isError: true, text: 'panel kind "canvas" is not yet enabled' });
+    } finally {
+      rmSync(config, { force: true });
+    }
+    expect(inbox.messages.some((m) => m.t === 'panel.upsert' && m.data.panel.panelId === 'gated')).toBe(false);
+    const opened = await call('ui_canvas_open', { panel_id: 'gated', title: 'Gated', path: 'gated.html' });
+    expect(opened).toMatchObject({ isError: false, structured: { ok: true, panel_id: 'gated', boards: 1 } });
   });
 
   it('sends ui_panel_upsert with kind "canvas" to ui_canvas_open, whatever the content', async () => {

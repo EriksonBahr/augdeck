@@ -12,7 +12,7 @@ import type { HookEvent, HookIngest } from '../hooks/index.js';
 import type { PanelStore } from '../mcp/panels.js';
 import type { DaemonContext } from '../seams.js';
 import { composeCanvasComments } from './compose.js';
-import { readDesign } from './design.js';
+import { readDesign, realPath } from './design.js';
 import { contentFromRead, contentWithProblem, designPath, isVisibleChange } from './rules.js';
 import { saveDraft } from './save.js';
 
@@ -82,18 +82,19 @@ export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick
       return;
     }
     const { panel, content } = found;
+    const cwd = realPath(session.cwd);
     if (!content.draft) {
-      fail('not_a_draft', `${relative(session.cwd, content.path)} is already in the project`);
+      fail('not_a_draft', `${relative(cwd, content.path)} is already in the project`);
       return;
     }
-    const saved = saveDraft(content, session.cwd, force === true);
+    const saved = saveDraft(content, cwd, force === true);
     if (!saved.ok) {
       fail(saved.code, saved.msg);
       return;
     }
     // Not an update of what the panel shows: its age stays the agent's.
     panels.upsert({ ...panel, content: { ...content, savedTo: saved.target, savedHash: saved.hash, saved: true } });
-    ctx.bus.sendTo(client, 'canvas.save.ok', { reqId, path: relative(session.cwd, saved.target) });
+    ctx.bus.sendTo(client, 'canvas.save.ok', { reqId, path: relative(cwd, saved.target) });
     ctx.log.info({ sid, panelId, target: saved.target }, 'canvas draft saved');
   });
 
@@ -106,7 +107,7 @@ export function attachCanvas(ctx: DaemonContext, panels: PanelStore, hooks: Pick
       fail('unknown_panel', `no canvas panel ${panelId} in ${sid}`);
       return;
     }
-    const message = composeCanvasComments(found.content.path, session.cwd, comments);
+    const message = composeCanvasComments(found.content, realPath(session.cwd), comments);
     if (!submitToComposer(ctx, sid, message)) {
       fail('session_not_running', 'the session is not running: start it and send again');
       return;
@@ -122,11 +123,13 @@ function refresh(ctx: DaemonContext, panels: PanelStore, event: HookEvent): void
   const input = writeInputSchema.safeParse((event.body as { tool_input?: unknown }).tool_input);
   const session = ctx.registry.get(event.sid);
   if (!input.success || session === undefined) return;
-  const written = designPath(input.data.file_path, event.body.cwd || session.cwd);
+  let written: string | undefined;
   for (const stored of panels.list()) {
     if (stored.sid !== event.sid) continue;
     const found = canvasOf(stored);
-    if (found === null || found.content.path !== written) continue;
+    if (found === null) continue;
+    written ??= realPath(designPath(input.data.file_path, event.body.cwd || session.cwd));
+    if (found.content.path !== written) continue;
     const { panel, content } = found;
     const read = readDesign(content.path, session.cwd);
     const next = read.ok ? contentFromRead(content, read) : contentWithProblem(content, read.problem);
