@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (6): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_panel_remove`,
   `ui_status`, `ui_feedback`.
-- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.1.0.
+- Contracts: C1 3.2.2 · C2 2.0.0 · C3 4.2.0 · C4 3.1.0 · C5 3.0.0 · C6 5.2.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -26,13 +26,14 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F42 | one module owns colour and type (`packages/ui/src/theme/`): tokens, Inter and JetBrains Mono bundled, 13/12/11 px scale, amber only for `needs_you` | implemented |
 | F43 | the app's icon and favicon, drawn from `packages/desktop/build/icon.svg` | implemented; Windows and Linux icons not looked at |
 | F44 | window chrome (C6 5.1.0): 40 px tab strip that is the title bar on macOS, icon rails, docks draw their own headers, status bar, empty window | implemented; the macOS title bar is a human check |
+| F45 | docks follow their content (C6 5.2.0): the context dock opens for a session with panels and closes for one without, the operator's toggle wins per session until a new panel arrives; collapsed rails count panels and sessions that need the operator | implemented; the terminal's re-fit on a session switch is a human check |
 
 - Tests hold the theme: no raw colour or font outside the module, no text under 11 px, 4.5:1 contrast.
 - Terminal at 1440 × 900 with both docks open: 100 × 48 before, 99 × 48 after, nothing over it.
 - Human checks open: dragging by the strip and by the zen bar, the window controls against the
   first tab, full screen and back, the terminal's face on the WebGL renderer, the Dock icon.
 - With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
-- Run on the combined tree: `pnpm e2e --tags "not @generative"` 63 passed in 14 minutes; `e2e:desktop` 2 passed.
+- Run on the combined tree: `pnpm e2e --tags "not @generative"` 64 passed in 14 minutes; `e2e:desktop` 2 passed.
 - A light theme is specified in F42 and not shipped.
 
 **Removed after `v0.8.0`**
@@ -58,7 +59,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 86 files, 1114 passed, 1 skipped.
+- Suite: 88 files, 1136 passed, 1 skipped.
 
 **End to end**
 
@@ -165,6 +166,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F42 | theme tokens, type scale, bundled fonts | 7 | **implemented** | — |
 | F43 | app icon and favicon | 7 | **implemented**; Windows and Linux icons not looked at | — |
 | F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
+| F45 | docks follow their content (C6 5.2.0) | 7 | **implemented**; the terminal's re-fit on a session switch is a human check | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 

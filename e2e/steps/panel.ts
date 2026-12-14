@@ -98,6 +98,11 @@ Then('the panel {string} is gone', async ({ app }, panelId: string) => {
   await expect(app.panelTab(panelId)).toHaveCount(0, { timeout: TURN_MS });
 });
 
+Then('the context dock is open on the panel {string}', async ({ app }, panelId: string) => {
+  await expect(app.rail('context')).toHaveAttribute('aria-expanded', 'true');
+  await expect(app.panelBody()).toHaveAttribute('data-panel-id', panelId);
+});
+
 Then('the context dock shows no panels', async ({ app }) => {
   await app.setDock('context', true);
   await expect(app.panelHost().getByTestId('panel-host-empty')).toBeVisible();

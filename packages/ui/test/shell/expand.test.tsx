@@ -78,7 +78,7 @@ describe('expanded panel (F38, C6 4.1.0)', () => {
   it('opens over the window and back with leader e, esc and Close, rebuilding nothing', () => {
     renderShell();
     setPanels([COUNTER, NOTES]);
-    leader('i');
+    expect(useShellStore.getState().ui.context).toBe(true);
     const kept = remember();
     expect(kept.xterm).not.toBeNull();
 
@@ -167,7 +167,7 @@ describe('expanded panel (F38, C6 4.1.0)', () => {
     try {
       const { sentOf } = renderShell();
       setPanels([NOTES]);
-      leader('i');
+      expect(useShellStore.getState().ui.context).toBe(true);
       await vi.advanceTimersByTimeAsync(1000);
       const before = sentOf('layout.save').at(-1);
       expect(before?.json['ui']).toMatchObject({ context: true });

@@ -1,4 +1,7 @@
+import { useMemo } from 'react';
 import type { Panel, PanelPlacement } from '@augdeck/shared';
+import { useAugDeckStore } from '../state/store';
+import { useVisibleSid } from './visible';
 
 /** `sidebar` has no host of its own (that pane belongs to the fleet), so it rides in `context`. */
 export function hostsPlacement(host: PanelPlacement, placement: PanelPlacement): boolean {
@@ -25,4 +28,12 @@ export function visiblePanels(
   // one the model chose to keep is the one it maintains.
   const curated = new Set(visible.filter((p) => p.panelId === 'tasks').map((p) => p.sid));
   return visible.filter((p) => !(p.panelId === 'todos' && curated.has(p.sid)));
+}
+
+/** What a dock shows for the visible session. */
+export function useDockPanels(placement: PanelPlacement): Panel[] {
+  const panels = useAugDeckStore((s) => s.panels);
+  const sessions = useAugDeckStore((s) => s.sessions);
+  const sid = useVisibleSid();
+  return useMemo(() => visiblePanels(panels, sid, placement, sessions), [panels, sid, placement, sessions]);
 }

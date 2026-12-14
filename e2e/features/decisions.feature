@@ -1,7 +1,8 @@
 @state @hooks @fleet
 Feature: The tab and the fleet say which sessions need me
-  F06, F07, C2, C4. Claude Code's hooks drive each session's state; the tab and the fleet row
-  show it, and a permission prompt marks the session until the operator answers it.
+  F06, F07, F45, C2, C4. Claude Code's hooks drive each session's state; the tab and the fleet row
+  show it, and a permission prompt marks the session until the operator answers it; the collapsed
+  fleet rail counts it.
 
   @smoke
   Scenario: A turn shows as working on the tab and in the fleet, then idle
@@ -38,6 +39,8 @@ Feature: The tab and the fleet say which sessions need me
     And the fleet lists "alpha" as "needs you"
     And the fleet counts 0 working, 1 needing me and 0 unread
     And the folder "alpha" does not hold the file "approved.txt"
+    When I close the "fleet"
+    Then the collapsed "fleet" counts 1
     When I switch to "alpha"
     And I allow it in the terminal
     Then "alpha" finishes its turn
