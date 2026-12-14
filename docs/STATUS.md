@@ -21,6 +21,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   release (pre-releases count) → one notification, and on macOS "Download AugDeck <version>…" in
   the app menu (F34). Chosen over `electron-updater`: its GitHub provider resolves
   `/releases/latest`, which skips pre-releases.
+- Builds that auto-update (Linux; signed macOS and Windows) accept pre-releases. Not verified on
+  a Linux machine.
 - Licence: MIT.
 
 **Interface refresh, `v0.9.0`**

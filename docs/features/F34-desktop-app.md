@@ -51,7 +51,8 @@ AugDeck (Electron app)            parent process
 - Nothing is recompiled: `node-pty` and `better-sqlite3` (≥13) are N-API. The stage refuses to proceed if one
   of the two does not load under Electron.
 - Auto-update: `electron-updater` with GitHub Releases. Checks at start, downloads in the background,
-  installs on quit. An update failure never prevents the app from opening.
+  installs on quit. An update failure never prevents the app from opening. Pre-releases count
+  (`allowPrerelease`): every release is published as one.
 - Signing via CI environment variables; without credentials the build comes out **unsigned** and warns.
 - Release check, packaged build without auto-update (unsigned macOS and Windows):
   - 30 s after start, then every 6 h: one anonymous GET of

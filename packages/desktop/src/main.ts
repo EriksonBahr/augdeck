@@ -69,6 +69,9 @@ function checkForUpdates(): void {
     const { autoUpdater } = updater;
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
+    // Every release is published as a pre-release; without this the updater asks GitHub for the
+    // latest stable one and finds none.
+    autoUpdater.allowPrerelease = true;
     autoUpdater.on('error', (err: Error) => say(`update failed: ${err.message}`));
     autoUpdater.on('update-downloaded', (info: { version: string }) =>
       say(`update ${info.version} downloaded; installs on quit`),
