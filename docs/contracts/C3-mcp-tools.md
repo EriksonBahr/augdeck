@@ -280,7 +280,8 @@ result: { ok: true, panel_id, boards: number, draft: boolean }
   forgets `savedTo`, `savedHash`, `saved`.
 - `isError`, one actionable line each: the path is not a readable regular file; its name does not
   end in `.html` or `.htm`; it is over 512 KB; it has no board (the message shows the opening tag
-  of one).
+  of one); `panel_id` is `augdeck-diff` (reserved, 4.1.0); `panels.html` is off in `config.json`
+  (boards run in the cage `html` and `app` run in, so revoking one revokes all three).
 - `draft: true` = the file is outside the `cwd`. The operator can copy a draft into the project
   with a button (C1 `canvas.save`); the tool never writes.
 - `ui_panel_remove` closes it like any panel. The file is left alone.

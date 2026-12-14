@@ -83,7 +83,7 @@ Version: 3.3.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 
 ```ts
 Panel = { panelId, sid, title,
-          kind: "markdown"|"mermaid"|"diff"|"table"|"tasklist"|"progress"|"stack"|"html"|"app"|"other",
+          kind: "markdown"|"mermaid"|"diff"|"table"|"tasklist"|"progress"|"stack"|"html"|"app"|"canvas"|"other",
           content: unknown, placement: "context"|"sidebar", pin: boolean,
           updatedAt }
 
@@ -197,6 +197,9 @@ Therefore the distinction is by **listener**, which is deterministic and does no
 - A read that fails keeps the last `html` and sets `problem`: `missing` (not a readable regular
   file), `too_large` (over 512 KB), `no_boards`. The next good read clears it.
 - `draft` = the file is outside the session's `cwd`. Only a draft can be saved.
+- Paths are compared with symbolic links resolved, on both sides: the panel's `path`, the
+  `cwd`, the save target and a hook's `file_path`. `/tmp/x.html` and `/private/tmp/x.html` are
+  one file.
 
 ```ts
 CanvasComment = { board: slug,
@@ -208,8 +211,8 @@ CanvasComment = { board: slug,
 
 - `canvas.save` copies the draft's text, as the panel holds it, to `<cwd>/design/<file name>`,
   creating `design/`, writing a temporary file beside the target and renaming it. A target that
-  exists and whose sha256 is not the panel's `savedHash` is not overwritten: `error
-  target_changed`, and the viewer asks before sending `force: true`. The draft stays the file the
+  exists and whose sha256 is neither the panel's `savedHash` nor that of the text being written
+  is not overwritten: `error target_changed`, and the viewer asks before sending `force: true`. The draft stays the file the
   panel shows; a later save writes the same target.
 - Errors, always with `reqId` and nothing written: `unknown_panel` (no such panel, or not a
   `canvas`), `not_a_draft`, `target_changed`, `write_failed` (`msg` carries the reason; a `cwd`
@@ -221,15 +224,18 @@ CanvasComment = { board: slug,
   ```
   Canvas comments on <path> (<n>):
 
-  1. board "<board>", <tag> "<text>" [<knob>=<value>, ...] after: <step> > <step>
+  1. board "<board>" (line <n>), <tag> "<text>" [<knob>=<value>, ...] after: <step> > <step>
      <body>
-  2. board "<board>" (whole board)
+  2. board "<board>" (line <n>), whole board
      <body>
 
   Edit the file to address these; the canvas follows your edits.
   ```
 
-  `<path>` is relative to the `cwd` for a file inside it, absolute for a draft. `"<text>"`, the
+  `<path>` is relative to the `cwd` for a file inside it, absolute for a draft. `<n>` is the
+  line, in the text the panel holds, of the board's opening `<template>` tag, so the session
+  reads that part of the file and not all of it; `(line <n>)` is left out for a board the text
+  does not have. `"<text>"`, the
   bracket and `after:` are left out when empty. A body's further lines keep the indent.
 - Errors, always with `reqId`: `unknown_panel`, `session_not_running`.
 
