@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import { parsePanelContent, type Panel, type PanelKind } from '@augdeck/shared';
 import { AppPanel } from './app';
+import { CanvasPanel } from './canvas';
 import { DiffPanel } from './diff';
 import { HtmlPanel } from './html';
 import { MarkdownPanel } from './MarkdownPanel';
@@ -23,6 +24,7 @@ const RENDERERS: Record<PanelKind, (props: PanelKindProps) => JSX.Element> = {
   other: OtherPanel,
   html: HtmlPanel,
   app: AppPanel,
+  canvas: CanvasPanel,
 };
 
 export function PanelBody({ panel, expanded = false }: { panel: Panel; expanded?: boolean }): JSX.Element {

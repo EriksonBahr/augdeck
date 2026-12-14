@@ -1,0 +1,214 @@
+/* F45 canvas. The chrome takes the theme's tokens; what a board draws is the model's. */
+.canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 240px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+.canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font: var(--text-sm) var(--font-ui);
+}
+
+.canvas-toolbar button {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.canvas-toolbar button:hover {
+  background: var(--bg-hover);
+}
+
+.canvas-zoom-level {
+  min-width: 5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvas-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.canvas-presence::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: canvas-presence 1.2s ease-in-out infinite;
+}
+
+@keyframes canvas-presence {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.canvas-knob {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvas-knob-name {
+  color: var(--text-subtle);
+}
+
+.canvas-knob select {
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.canvas-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas-viewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/* A frame under a dragging pointer would take the drag for itself. */
+.canvas-viewport[data-dragging='true'] .canvas-frame {
+  pointer-events: none;
+}
+
+.canvas-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.canvas-board {
+  position: absolute;
+}
+
+/* Kept at screen size whatever the zoom, and never wider than the board on screen. */
+.canvas-board-head {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(var(--board-w) * var(--canvas-zoom, 1) * 1px);
+  padding-bottom: 4px;
+  overflow: hidden;
+  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  transform-origin: 0 100%;
+  color: var(--text-muted);
+  font: var(--text-sm) var(--font-ui);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.canvas-board-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.canvas-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.canvas-mark {
+  position: absolute;
+  pointer-events: none;
+  outline: calc(2px / var(--canvas-zoom, 1)) solid var(--accent);
+  animation: canvas-mark 1s ease-out forwards;
+}
+
+.canvas-mark-tag {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0 4px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  transform-origin: 0 100%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--text-xs) var(--font-ui);
+}
+
+@keyframes canvas-mark {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-mark,
+  .canvas-presence::before {
+    animation: none;
+  }
+}
+
+.canvas-notice {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  max-height: 40%;
+  overflow: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--attention);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
+  font: var(--text-sm) var(--font-ui);
+  cursor: default;
+}
+
+.canvas-notice p,
+.canvas-notice ul {
+  margin: 0;
+}
+
+.canvas-notice ul {
+  padding-left: 16px;
+  color: var(--text-muted);
+}
