@@ -146,6 +146,14 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - The macOS build of `v0.10.0` was started on a temporary home: it answers as 0.10.0, serves the
   interface, and its daemon logs a clean exit at once on SIGTERM. No session was opened in it.
   The release notice, its menu item and a report opening from the desktop app were not seen.
+- `v0.11.0` is out as a pre-release, unsigned: the canvas panel (F46), its generative scenarios,
+  a theme that uses `color-scheme` inside the cage, a live panel that no longer widens past a
+  narrow dock. The release carries the installers and updater manifests for the three systems.
+- The macOS build of `v0.11.0` was started on a temporary home: it answers as 0.11.0, serves the
+  interface, starts a session's process, and `ui_canvas_open` on a folder of five pages answers
+  with five boards. Its window was not looked at; the session took no turn; quitting with a
+  session alive waits on the app's confirmation, so it was stopped by pid. Reopening on the same
+  home was not tried.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
