@@ -103,8 +103,12 @@ Ownership: `packages/daemon/src/canvas/**`, `packages/daemon/src/composer/**`, `
   | act | right | **Comment** (a toggle, pressed and reading **Commenting** while on); for a draft, **Save** as the one primary button, then **Saved** |
   | vary | a second row named **Variations**; in the first row when the panel is wide enough to hold all three zones | the file's knobs; the working presence at its end |
 
-  - The first row never wraps. At dock width the labels are the short ones (**Save**, **Saved**
-    with the path as its tooltip); wide, **Save to project** and **Saved · design/<file>**.
+  - The first row never wraps. Under 640 px of toolbar the labels are the short ones (**Save**,
+    **Saved** with `design/<file>` as its tooltip); wider, **Save to project** and
+    **Saved · design/<file>**. Under about 340 px **Fit** shows its icon alone; under about 285 px
+    the first row scrolls sideways, as the panel tabs do.
+  - Variations join the first row whenever the three zones fit, whatever the labels.
+  - A refused save (**Overwrite** / **Keep it**, or the error) is a row of its own under the first.
   - The **Variations** row is absent when the file has no knob and the session is not working.
   - While commenting, a strip under the first row reads `Click an element or a board title to
     comment · Esc cancels`.
