@@ -32,6 +32,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Terminal at 1440 × 900 with both docks open: 100 × 48 before, 99 × 48 after, nothing over it.
 - Human checks open: dragging by the strip and by the zen bar, the window controls against the
   first tab, full screen and back, the terminal's face on the WebGL renderer, the Dock icon.
+- A focused terminal re-fits once its attach is answered: the dock opening on a session switch resized
+  the host while the attach was in flight, and the terminal stayed cut under the dock.
 - With the inset title bar the strip's context menu opens only from `+`; its items are palette actions.
 - Run on the combined tree: `pnpm e2e --tags "not @generative"` 64 passed in 14 minutes; `e2e:desktop` 2 passed.
 - A light theme is specified in F42 and not shipped.
@@ -59,7 +61,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - A database that held a test panel shows it as a static panel after the upgrade; nothing cleans it.
 - A login unit an earlier install wrote keeps starting what it points at until removed by hand.
 - Release: `release.yml` runs the suite at the tag, then builds the desktop installers per OS.
-- Suite: 88 files, 1136 passed, 1 skipped.
+- Suite: 88 files, 1138 passed, 1 skipped. The mermaid fallback test in `kinds.test.tsx` failed once in a
+  full run on a loaded machine and passed alone three times.
 
 **End to end**
 

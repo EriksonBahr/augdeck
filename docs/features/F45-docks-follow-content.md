@@ -77,6 +77,10 @@ Phase: 7 (product polish) · Effort: S · Depends on: F44 · Contract: C6 5.2.0 
 - The fleet rail counts every live session in `needs_you`, scoped or not: a count of the scoped
   list would hide exactly the session outside it.
 
+- The dock opens in the same frame as the session switch, so the terminal's host is resized while
+  its attach is in flight and that resize cannot be sent. `terminal/session.ts` re-fits the focused
+  view when the attach is answered; without it the terminal keeps the old width under the dock.
+
 ## Ownership
 
 | Files |
