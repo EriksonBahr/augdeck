@@ -339,6 +339,10 @@ and submits the form on GitHub.
   a call to `ui_layout_suggest` is answered as an unknown tool. A `layoutSuggest` key left in
   `config.json` is read by nothing.
 
+- 4.3.0 — The frame of an `html` and of an `app` panel also answers to `cockpit`, the runtime's
+  name before the rename: the global, and the `cockpit:init` event of an `html` panel. Panels
+  stored before it failed with "cockpit is not defined". New panels use `augdeck`.
+
 - 4.3.0 — `ui_feedback` gains `open` and its result `opening`. Asked for an issue, a session
   filed the report and left it in the status line, and the operator had to ask a second time to
   reach GitHub. With `open` the prefilled issue opens in the browser at once (C1 3.3.0).
