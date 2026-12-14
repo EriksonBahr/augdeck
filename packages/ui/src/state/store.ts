@@ -134,7 +134,20 @@ function routeTerminal(message: ServerMessage): void {
   }
 }
 
-export const useAugDeckStore = create<AugDeckState>((set) => ({
+/** `pending`: the report is in this viewer's list as the command arrives. */
+export type FeedbackOpenListener = (item: FeedbackItem, pending: boolean) => void;
+
+const feedbackOpenListeners = new Set<FeedbackOpenListener>();
+
+/** C1 3.3.0 `feedback.open`: a command, delivered once as it arrives; nothing of it is kept. */
+export function onFeedbackOpen(fn: FeedbackOpenListener): () => void {
+  feedbackOpenListeners.add(fn);
+  return () => {
+    feedbackOpenListeners.delete(fn);
+  };
+}
+
+export const useAugDeckStore = create<AugDeckState>((set, get) => ({
   ...initialData(),
 
   setConnection: (status) => set({ connection: status }),
@@ -158,6 +171,10 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
 
   apply: (message) => {
     routeTerminal(message);
+    if (message.t === 'feedback.open') {
+      const pending = get().feedback.has(message.data.item.id);
+      for (const fn of [...feedbackOpenListeners]) fn(message.data.item, pending);
+    }
     set((state) => {
       const base = { lastSeq: Math.max(state.lastSeq, message.seq) };
       switch (message.t) {

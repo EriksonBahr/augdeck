@@ -85,14 +85,20 @@ export class FeedbackReporter implements FeedbackSink {
       }),
     );
 
+    const filed: PendingReport = { id: report.id, report, createdAt: ts };
+    const open = parsed.data.open === true;
     let inserted: boolean;
+    let row = filed;
     try {
       inserted = this.store.insert(report, ts);
+      // A repeat opens the report as stored, which is the one the viewers list.
+      if (!inserted && open) row = this.store.find(report.id) ?? filed;
     } catch (err) {
       this.ctx.log.error({ err, id: report.id }, 'feedback outbox write failed');
       return { ok: false, error: `feedback outbox write failed: ${text(err)}` };
     }
-    if (inserted) this.offer({ id: report.id, report, createdAt: ts });
+    if (inserted) this.offer('feedback.upsert', row);
+    if (open && this.offer('feedback.open', row)) return { ok: true, id: report.id, opening: true };
     return { ok: true, id: report.id };
   }
 
@@ -129,11 +135,14 @@ export class FeedbackReporter implements FeedbackSink {
     return items;
   }
 
-  private offer(row: PendingReport): void {
+  /** `false`: nothing published, because `feedback.issues` is `false` or the item is unusable. */
+  private offer(t: 'feedback.upsert' | 'feedback.open', row: PendingReport): boolean {
     const repo = readIssuesTarget(this.home, this.ctx.log);
-    if (repo === null) return;
+    if (repo === null) return false;
     const item = this.item(row, repo);
-    if (item !== null) this.ctx.bus.publish('feedback.upsert', { item });
+    if (item === null) return false;
+    this.ctx.bus.publish(t, { item });
+    return true;
   }
 
   /** Validated here: one unusable item must not cost the viewer the rest of its `hello`. */

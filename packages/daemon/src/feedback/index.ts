@@ -6,9 +6,12 @@ export interface FeedbackInput {
   summary: string;
   detailsMd?: string;
   wantedShape?: unknown;
+  /** C3 4.3.0: the operator asked for this report; the focused viewer opens its issue. */
+  open?: boolean;
 }
 
-export type FeedbackResult = { ok: true; id: string } | { ok: false; error: string };
+/** `opening`: `feedback.open` was sent, which says nothing about a browser. */
+export type FeedbackResult = { ok: true; id: string; opening?: true } | { ok: false; error: string };
 
 export interface FeedbackSink extends Disposable {
   file(sid: string, input: FeedbackInput): Promise<FeedbackResult>;

@@ -13,7 +13,7 @@ import {
   NewSessionModal,
 } from './dialogs';
 import { DockApiProvider } from './dock-context';
-import { FeedbackDialog } from './FeedbackDialog';
+import { FeedbackDialog, useFeedbackOpen } from './FeedbackDialog';
 import { HistoryDialog } from './HistoryDialog';
 import { useGroupActions } from './groupActions';
 import { ShellKeysProvider, type ShellKeys } from './keys-context';
@@ -49,6 +49,7 @@ export function Shell({ keybindingsOverrides }: ShellProps = {}): JSX.Element {
   useLayoutRestore();
   useLayoutPersistence(dockApi);
   useContextFollow();
+  useFeedbackOpen();
 
   const actions = useActions(registry);
   const { open: leaderOpen } = useLeader({ registry, keys });

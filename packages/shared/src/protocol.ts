@@ -220,6 +220,8 @@ export const serverDataSchemas = {
   'feedback.upsert': z.object({ item: feedbackItemSchema }),
   /** The report left `pending`, whichever viewer resolved it. */
   'feedback.removed': z.object({ id: feedbackIdSchema }),
+  /** C1 3.3.0: the focused viewer opens `item.issueUrl`. A command: see `SERVER_COMMANDS`. */
+  'feedback.open': z.object({ item: feedbackItemSchema }),
   'session.lookup.ok': z.object({
     reqId: z.string().min(1),
     /** null when the conversation is unknown to this machine. */
@@ -267,6 +269,7 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('review.send.ok', serverDataSchemas['review.send.ok']),
   envelope('feedback.upsert', serverDataSchemas['feedback.upsert']),
   envelope('feedback.removed', serverDataSchemas['feedback.removed']),
+  envelope('feedback.open', serverDataSchemas['feedback.open']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),
   envelope('cwd.recent.ok', serverDataSchemas['cwd.recent.ok']),
   envelope('panel.action', serverDataSchemas['panel.action']),
@@ -274,6 +277,9 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('pong', serverDataSchemas.pong),
 ]);
 export type ServerMessage = z.infer<typeof serverMessageSchema>;
+
+/** C1: commands, not state. Sent to the viewers connected now; never replayed after a reconnect. */
+export const SERVER_COMMANDS: ReadonlySet<ServerMessageType> = new Set<ServerMessageType>(['feedback.open']);
 
 /* ---------------------------------- codec ---------------------------------- */
 

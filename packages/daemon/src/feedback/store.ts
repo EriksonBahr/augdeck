@@ -36,6 +36,7 @@ interface FeedbackRow {
 export class FeedbackStore {
   private readonly insertStmt: Statement;
   private readonly pendingStmt: Statement;
+  private readonly findStmt: Statement;
   private readonly resolveStmt: Statement;
 
   constructor(db: Db) {
@@ -48,6 +49,7 @@ export class FeedbackStore {
       SELECT id, report_json, created_at FROM feedback
       WHERE status = 'pending' ORDER BY created_at DESC, id DESC LIMIT ?
     `);
+    this.findStmt = db.prepare('SELECT id, report_json, created_at FROM feedback WHERE id = ?');
     this.resolveStmt = db.prepare(
       "UPDATE feedback SET status = ?, synced_at = ? WHERE id = ? AND status = 'pending'",
     );
@@ -71,6 +73,12 @@ export class FeedbackStore {
       if (read !== null) reports.push(read);
     }
     return reports;
+  }
+
+  /** The stored report, whatever its status; `null` when unknown or unreadable. */
+  find(id: string): PendingReport | null {
+    const row = this.findStmt.get(id) as FeedbackRow | undefined;
+    return row === undefined ? null : readRow(row);
   }
 
   /** `false` = no pending row with this id: unknown, or already opened or dismissed. */

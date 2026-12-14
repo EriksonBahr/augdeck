@@ -38,6 +38,7 @@ const REQUIRED = [
   'session.history.ok',
   'feedback.upsert',
   'feedback.removed',
+  'feedback.open',
   'feedback.resolve',
   'git.diff',
   'git.diff.ok',

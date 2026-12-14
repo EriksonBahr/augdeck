@@ -8,7 +8,7 @@ import type {
   Session,
 } from '@augdeck/shared';
 import { selectGroups } from '../state/selectors';
-import { startClient, useAugDeckStore } from '../state/store';
+import { onFeedbackOpen, startClient, useAugDeckStore, type FeedbackOpenListener } from '../state/store';
 import type { ConnectionStatus } from '../state/ws-client';
 import { byLastActive } from './lastActive';
 
@@ -20,6 +20,8 @@ export interface ShellServices {
   useHistory: () => Session[] | null;
   /** Pending feedback reports, newest first (C1 2.7.0). */
   useFeedback: () => FeedbackItem[];
+  /** C1 3.3.0 `feedback.open`, once per arrival; returns the unsubscribe. */
+  onFeedbackOpen: (fn: FeedbackOpenListener) => () => void;
   /** The daemon's latest C1 `error`; each arrival is a new object, even when it repeats. */
   useLastError: () => ServerData['error'] | null;
   useConnection: () => ConnectionStatus;
@@ -53,6 +55,7 @@ export const daemonServices: ShellServices = {
   useGroups: () => useAugDeckStore(selectGroups),
   useHistory: useStoreHistory,
   useFeedback: useStoreFeedback,
+  onFeedbackOpen,
   useLastError: () => useAugDeckStore((s) => s.lastError),
   useConnection: () => useAugDeckStore((s) => s.connection),
   useServerVersion: () => useAugDeckStore((s) => s.serverVersion),

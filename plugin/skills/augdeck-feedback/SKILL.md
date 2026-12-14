@@ -1,6 +1,6 @@
 ---
 name: augdeck-feedback
-description: Use when the augdeck itself is the problem - no panel kind expresses what you need, the right kind cannot carry the case, a ui_ tool is awkward or returns something confusing, the augdeck renders something wrong or stale, or the operator says "report this" or complains that the augdeck is broken. Covers ui_feedback - which of the five kinds to file, how to write summary, details_md and wanted_shape, the one-report-per-issue-per-session rule, and when not to file at all.
+description: Use when the augdeck itself is the problem - no panel kind expresses what you need, the right kind cannot carry the case, a ui_ tool is awkward or returns something confusing, the augdeck renders something wrong or stale, or the operator says "report this", "open an issue", "file an issue", "create an issue about AugDeck" or complains that the augdeck is broken. Covers ui_feedback - which of the five kinds to file, how to write summary, details_md and wanted_shape, open for a report the operator asked for, the one-report-per-issue-per-session rule, and when not to file at all.
 ---
 
 # AugDeck feedback
@@ -42,6 +42,15 @@ still gets their panel; the vocabulary still learns.
 - Refining something you filed earlier, open `details_md` with
   `Supersedes <id>`. A reworded summary is a new `id`, and that line is all that
   keeps the lineage readable.
+
+## When the operator asks for it
+
+Asked in this turn to report something or to open an issue about the augdeck,
+call `ui_feedback` with `open: true`. A result with `opening: true` means the
+prefilled GitHub issue opens in their browser: tell them so, and that they
+review and submit it there. Without `opening`, nothing opens: say so. Never set
+`open` on a report you decided to file yourself, and never file the issue
+another way: no `gh issue create`, no file in the working folder.
 
 ## Do not file
 

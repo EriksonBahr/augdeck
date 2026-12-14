@@ -324,7 +324,10 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
         'Report a missing component, a limitation, tool friction, a suggestion or a bug in the ' +
         'augdeck itself. Describe, do not paste: no code and no secrets in details_md. ' +
         'The operator reviews the report and may publish it as a public GitHub issue, so it ' +
-        'names no project, path, person or customer.',
+        'names no project, path, person or customer. ' +
+        'Set open: true only when the operator asked in this turn for the report or an issue: ' +
+        'the prefilled issue then opens in their browser, and you tell them they submit it there. ' +
+        'Never file it another way (gh, a file in the working folder).',
       inputSchema: {
         kind: z.enum([
           'missing_component',
@@ -336,8 +339,9 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
         summary: z.string().min(1).max(200),
         details_md: z.string().max(2000).optional(),
         wanted_shape: z.record(z.string(), z.unknown()).optional(),
+        open: z.boolean().optional(),
       },
-      outputSchema: { ok: z.literal(true), id: z.string() },
+      outputSchema: { ok: z.literal(true), id: z.string(), opening: z.literal(true).optional() },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (args, extra) => {
@@ -350,9 +354,10 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
         summary: args.summary,
         ...(args.details_md === undefined ? {} : { detailsMd: args.details_md }),
         ...(args.wanted_shape === undefined ? {} : { wantedShape: args.wanted_shape }),
+        ...(args.open === undefined ? {} : { open: args.open }),
       });
       if (!filed.ok) return toolError(filed.error);
-      return toolOk({ ok: true as const, id: filed.id });
+      return toolOk({ ok: true as const, id: filed.id, ...(filed.opening ? { opening: true as const } : {}) });
     },
   );
 }

@@ -6,6 +6,7 @@ import {
   encodeServerMessage,
   parseClientMessage,
   ROUTES,
+  SERVER_COMMANDS,
   serverDataSchemas,
   type ClientData,
   type ClientMessageType,
@@ -167,7 +168,7 @@ export class Bus implements AttachableBus {
   publish<T extends ServerMessageType>(t: T, data: ServerData[T]): void {
     this.seq += 1;
     const frame = encodeServerMessage(t, data, this.seq, Date.now());
-    this.ring.push(this.seq, frame);
+    if (!SERVER_COMMANDS.has(t)) this.ring.push(this.seq, frame);
     for (const client of this.clients.values()) client.send(frame);
     for (const observer of this.observers.get(t) ?? []) {
       try {

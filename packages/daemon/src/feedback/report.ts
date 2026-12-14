@@ -20,6 +20,7 @@ export const feedbackInputSchema = z.object({
   summary: z.string().min(1).max(200),
   detailsMd: z.string().max(2000).optional(),
   wantedShape: z.unknown().optional(),
+  open: z.boolean().optional(),
 });
 
 export type ParsedFeedbackInput = z.infer<typeof feedbackInputSchema>;
