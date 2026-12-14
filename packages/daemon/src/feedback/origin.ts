@@ -8,9 +8,9 @@ const run = promisify(execFile);
 
 /** Mirrors `docs/contracts/*.md`; a unit test fails when a contract is bumped without this. */
 export const CONTRACT_VERSIONS = {
-  C1: '3.2.2',
-  C2: '2.0.0',
-  C3: '4.2.0',
+  C1: '3.3.0',
+  C2: '2.1.0',
+  C3: '4.3.0',
   C4: '3.1.0',
   C5: '3.0.0',
   C6: '5.1.0',

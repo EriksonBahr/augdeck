@@ -13,6 +13,9 @@ WHEN TO USE:
   creating new ones.
 - ui_app_upsert: a panel that must change while the operator watches, or that
   needs a button -> send the view once, then patch it with ui_app_state.
+- ui_canvas_open: a screen, flow or layout to look at before building it ->
+  write ONE HTML file of boards (the \`augdeck-canvas\` skill has the format),
+  open it once, then just edit the file - the canvas follows every edit.
 - ui_status: one-line current goal, update on milestones.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal

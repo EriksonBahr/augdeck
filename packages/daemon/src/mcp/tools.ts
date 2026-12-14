@@ -19,6 +19,7 @@ import {
   type Panel,
   type PanelContent,
 } from '@augdeck/shared';
+import { openCanvas } from '../canvas/index.js';
 import type { DaemonContext } from '../seams.js';
 import { currentFeedback } from '../feedback/index.js';
 import { stateBytes } from './app-state.js';
@@ -58,6 +59,10 @@ const diffContentInput = z.union([
 const APP_MOVED =
   'ui_panel_upsert no longer takes kind "app": create the live panel with ' +
   'ui_app_upsert(panel_id, title, view, state)';
+
+const CANVAS_ELSEWHERE =
+  'ui_panel_upsert does not take kind "canvas": write the boards to an .html file and show it ' +
+  'with ui_canvas_open(panel_id, title, path)';
 
 /**
  * A union arm the model must not read: it publishes the false schema, which adds nothing to the
@@ -113,13 +118,17 @@ const panelContentInput = z
         'from the markup to talk back.',
     ),
     unlisted<PanelContent['app']>((value) => panelContentSchemas.app.safeParse(value).success),
+    unlisted<{ path: string }>((value) => typeof value === 'object' && value !== null && 'path' in value),
   ])
   .describe('Shape is decided by `kind`; a mismatch comes back as an error you can correct.');
 
 const panelUpsertInput = {
   panel_id: slugSchema,
   title: z.string().min(1).max(60),
-  kind: z.union([toolPanelKindSchema, unlisted<'app'>((value) => value === 'app')]),
+  kind: z.union([
+    toolPanelKindSchema,
+    unlisted<'app' | 'canvas'>((value) => value === 'app' || value === 'canvas'),
+  ]),
   content: panelContentInput,
   // C3 2.1.0: an unknown hint (an older model still asking for `bottom`) falls back to `context`.
   placement_hint: panelPlacementSchema.catch('context').optional(),
@@ -153,6 +162,7 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
       if (!session.ok) return toolError(session.message);
       // Answered before the gate: this tool knows the door moved, not whether the room is open.
       if (args.kind === 'app') return toolError(APP_MOVED);
+      if (args.kind === 'canvas') return toolError(CANVAS_ELSEWHERE);
       if (args.panel_id === GIT_DIFF_PANEL_ID) return toolError(DIFF_ID_RESERVED);
       if (args.kind === 'diff' && typeof args.content === 'object' && 'source' in args.content) {
         return toolError(DIFF_SOURCE_REFUSED);
@@ -282,6 +292,43 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
       const patched = panels.patchState(session.sid, args.panel_id, args.patch, Date.now());
       if (!patched.ok) return toolError(patched.error);
       return toolOk({ ok: true as const, panel_id: args.panel_id });
+    },
+  );
+
+  server.registerTool(
+    'ui_canvas_open',
+    {
+      description:
+        'Show a design file as a canvas of boards the operator pans, uses and comments on: one HTML file, one <template data-board> per screen (the augdeck-canvas skill has the format). Open it once, then edit the file; the canvas follows every edit.',
+      inputSchema: {
+        panel_id: slugSchema,
+        title: z.string().min(1).max(60),
+        path: z
+          .string()
+          .min(1)
+          .max(4096)
+          .describe(
+            'The design file you wrote, absolute or relative to the session folder: .html or .htm, ' +
+              'at most 512 KB. A draft goes outside the project; the operator can save it into design/.',
+          ),
+        // C3 2.1.0: an unknown hint (an older model still asking for `bottom`) falls back to `context`.
+        placement_hint: panelPlacementSchema.catch('context').optional(),
+        pin: z.boolean().optional(),
+      },
+      outputSchema: {
+        ok: z.literal(true),
+        panel_id: slugSchema,
+        boards: z.number().int().positive(),
+        draft: z.boolean(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (args, extra) => {
+      const session = resolveSession(extra, ctx.registry);
+      if (!session.ok) return toolError(session.message);
+      if (args.panel_id === GIT_DIFF_PANEL_ID) return toolError(DIFF_ID_RESERVED);
+      const opened = openCanvas(deps, session.sid, args);
+      return opened.ok ? toolOk(opened) : toolError(opened.error);
     },
   );
 

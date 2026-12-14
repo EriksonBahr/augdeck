@@ -121,6 +121,7 @@ describe('mcp server', () => {
     expect(tools.map((t) => t.name).sort()).toEqual([
       'ui_app_state',
       'ui_app_upsert',
+      'ui_canvas_open',
       'ui_feedback',
       'ui_panel_remove',
       'ui_panel_upsert',
@@ -147,6 +148,7 @@ describe('mcp server', () => {
     };
     expect(JSON.stringify(upsert.properties['kind'])).toContain('tasklist');
     expect(JSON.stringify(upsert.properties['kind'])).not.toContain('app');
+    expect(JSON.stringify(upsert.properties['kind'])).not.toContain('canvas');
     expect(upsert.required).toContain('kind');
     expect(JSON.stringify(upsert)).not.toContain('augdeck.view');
     expect(tools.find((t) => t.name === 'ui_panel_upsert')?.description).toContain('ui_app_upsert');

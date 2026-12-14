@@ -9,6 +9,7 @@ import { attachGroups } from './groups/index.js';
 import { attachParking } from './parking/index.js';
 import { attachPersistence, readKeybindings } from './persist/index.js';
 import { createBus } from './bus/index.js';
+import { attachCanvas } from './canvas/index.js';
 import { registerHookRoutes } from './hooks/index.js';
 import { pinHome } from './home.js';
 import { resolveIdentity } from './identity.js';
@@ -71,6 +72,7 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
   const feedback = attachFeedback(context);
   attachGitDiff(context, panels);
   attachReview(context, panels);
+  attachCanvas(context, panels, ingest);
   const remote = attachRemoteListener(context, app);
   bus.keybindingsProvider(() => readKeybindings(augdeckHome()));
 
