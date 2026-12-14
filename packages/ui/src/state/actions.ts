@@ -1,12 +1,13 @@
 import {
   WORKSPACE_LAYOUT_ID,
+  type CanvasComment,
   type ClientData,
   type ClientMessageType,
   type DiffScope,
   type ReviewDraft,
 } from '@augdeck/shared';
 import { encodeBase64 } from './base64';
-import { getClient, panelKey, useAugDeckStore } from './store';
+import { canvasAskKey, getClient, panelKey, useAugDeckStore } from './store';
 
 function send<T extends ClientMessageType>(t: T, data: ClientData[T]): void {
   getClient()?.send(t, data);
@@ -14,6 +15,14 @@ function send<T extends ClientMessageType>(t: T, data: ClientData[T]): void {
 
 let gitDiffAsks = 0;
 let reviewSends = 0;
+let canvasAsks = 0;
+
+function noteCanvasAsk(sid: string, panelId: string, what: 'send' | 'save'): string {
+  canvasAsks += 1;
+  const reqId = `canvas-${what}-${canvasAsks}-${Date.now().toString(36)}`;
+  useAugDeckStore.getState().noteCanvasAsk(canvasAskKey(sid, panelId, what), { reqId, status: 'pending' });
+  return reqId;
+}
 
 export interface TerminalDims {
   cols: number;
@@ -104,6 +113,19 @@ export const actions = {
     const reqId = `review-${reviewSends}-${Date.now().toString(36)}`;
     useAugDeckStore.getState().noteReviewSend(panelKey(sid, panelId), { reqId, status: 'pending' });
     send('review.send', { sid, panelId, reqId });
+  },
+
+  /** C1 3.3.0: the comments stay the viewer's; the answer is `canvas.send.ok` or a refusal. Returns the `reqId`. */
+  sendCanvas(sid: string, panelId: string, comments: CanvasComment[]): string {
+    const reqId = noteCanvasAsk(sid, panelId, 'send');
+    send('canvas.send', { sid, panelId, reqId, comments });
+    return reqId;
+  },
+
+  /** C1 3.3.0: the answer is `canvas.save.ok` with the panel's `panel.upsert`, or a refusal. */
+  saveCanvas(sid: string, panelId: string, force: boolean): void {
+    const reqId = noteCanvasAsk(sid, panelId, 'save');
+    send('canvas.save', { sid, panelId, reqId, ...(force ? { force: true } : {}) });
   },
 
   saveLayout(json: Record<string, unknown>): void {

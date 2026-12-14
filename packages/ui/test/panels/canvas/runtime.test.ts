@@ -1,7 +1,15 @@
 import { JSDOM } from 'jsdom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { boardSrcdoc } from '../../../src/panels/kinds/canvas/frame/document';
-import { frameMessage, knobMessage, MARKS_MAX, patchMessage, stylesMessage, type HostMessage } from '../../../src/panels/kinds/canvas/frame/messages';
+import {
+  frameMessage,
+  knobMessage,
+  MARKS_MAX,
+  patchMessage,
+  pickMessage,
+  stylesMessage,
+  type HostMessage,
+} from '../../../src/panels/kinds/canvas/frame/messages';
 import { canvasRuntime } from '../../../src/panels/kinds/canvas/frame/runtime';
 import { patchBoard, type PatchOp } from '../../../src/panels/kinds/canvas/patch';
 import { HTML_CSP } from '../../../src/panels/kinds/html/wrapper';
@@ -100,7 +108,7 @@ describe('frame runtime · commands', () => {
     add.click();
     expect(board.doc.getElementById('n')?.textContent).toBe('3');
     const changed = board.sent.map((data) => frameMessage(new MessageEvent('message', { data, origin: 'null', source: window }), window));
-    expect(changed.at(-1)).toMatchObject({ type: 'canvas:changed' });
+    expect(changed).toContainEqual(expect.objectContaining({ type: 'canvas:changed' }));
     expect(board.sent).not.toContainEqual({ type: 'canvas:restart' });
   });
 
@@ -216,6 +224,34 @@ describe('frame runtime · reports', () => {
     expect(board.sent).toEqual([{ type: 'canvas:escape' }]);
   });
 
+  // A click on a label reaches its control as a second click: the control's is the step.
+  it('a click on a control is a step named by its label or text; a click elsewhere is none', () => {
+    const board = open(
+      `<button id="add"> Add
+        to cart </button><p id="plain">text</p><input id="go" type="submit" value="Go">
+       <span id="icon" role="button" aria-label="Close"><b>x</b></span><label id="opt"><input type="checkbox"> Gift wrap</label>`,
+    );
+    for (const id of ['add', 'plain', 'go', 'icon', 'opt']) {
+      board.doc.getElementById(id)?.dispatchEvent(new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+    board.doc.querySelector('#icon b')?.dispatchEvent(new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(board.sent).toEqual([
+      { type: 'canvas:click', text: 'Add to cart' },
+      { type: 'canvas:click', text: 'Go' },
+      { type: 'canvas:click', text: 'Close' },
+      { type: 'canvas:click', text: 'Gift wrap' },
+      { type: 'canvas:click', text: 'Close' },
+    ]);
+  });
+
+  it('a step is reported even when the board stops the click', () => {
+    const board = open(
+      '<button id="b">Buy</button><script>document.getElementById("b").addEventListener("click", (e) => e.stopPropagation())</script>',
+    );
+    (board.doc.getElementById('b') as HTMLButtonElement).click();
+    expect(board.sent).toEqual([{ type: 'canvas:click', text: 'Buy' }]);
+  });
+
   it('every report the runtime sends is a message the host accepts', () => {
     const reports = [
       { type: 'canvas:link', board: 'pay' },
@@ -223,11 +259,120 @@ describe('frame runtime · reports', () => {
       { type: 'canvas:changed', rects: [{ x: 1, y: 2, w: 3, h: 4 }] },
       { type: 'canvas:restart' },
       { type: 'canvas:escape' },
+      { type: 'canvas:hover', rect: { x: 1, y: 2, w: 3, h: 4 } },
+      { type: 'canvas:hover', rect: null },
+      { type: 'canvas:picked', tag: '<button id="add">', text: 'add', rect: { x: 1, y: 2, w: 3, h: 4 } },
+      { type: 'canvas:picked', rect: null },
+      { type: 'canvas:click', text: 'add' },
     ];
     for (const data of reports) {
       expect(frameMessage(new MessageEvent('message', { data, origin: 'null', source: window }), window)).toEqual(data);
     }
     expect(frameMessage(new MessageEvent('message', { data: reports[0], origin: 'null', source: window }), null)).toBeNull();
     expect(frameMessage(new MessageEvent('message', { data: { type: 'canvas:eval', code: '1' }, origin: 'null', source: window }), window)).toBeNull();
+  });
+
+  it("a pick or a step from the board's own script is text, folded and cut to the C1 bounds", () => {
+    const read = (data: unknown) => frameMessage(new MessageEvent('message', { data, origin: 'null', source: window }), window);
+    const picked = read({ type: 'canvas:picked', tag: `<img\nsrc="${'x'.repeat(400)}">`, text: 'y'.repeat(500), rect: null });
+    expect(picked).toMatchObject({ type: 'canvas:picked', rect: null });
+    if (picked?.type !== 'canvas:picked') throw new Error('expected a pick');
+    expect(picked.tag?.startsWith('<img src="xx')).toBe(true);
+    expect(picked.tag).toHaveLength(300);
+    expect(picked.text).toHaveLength(120);
+    const step = read({ type: 'canvas:click', text: `a\n${'b'.repeat(500)}` });
+    expect(step?.type === 'canvas:click' ? step.text : null).toHaveLength(120);
+    expect(read({ type: 'canvas:picked', tag: '   ', rect: null })).toBeNull();
+    expect(read({ type: 'canvas:picked', tag: 7, rect: null })).toBeNull();
+    expect(read({ type: 'canvas:click', text: { toString: () => 'x' } })).toBeNull();
+  });
+});
+
+describe('frame runtime · pick', () => {
+  /** A board whose script counts clicks and presses, and marks any focus. */
+  const COUNTING = `<main><button id="add" class="primary" data-x='a"b'>add
+    one</button><output id="n">0</output><a id="to" href="#pay">pay</a></main>
+<script>
+  let n = 0;
+  const add = document.getElementById('add');
+  add.addEventListener('click', () => { n += 1; document.getElementById('n').textContent = String(n); });
+  add.addEventListener('mousedown', () => { document.body.dataset.pressed = 'yes'; });
+  window.addEventListener('click', () => { document.body.dataset.window = 'yes'; }, true);
+</script>`;
+
+  const click = (board: Board, element: Element | null | undefined): MouseEvent => {
+    const event = new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+    element?.dispatchEvent(event);
+    return event;
+  };
+
+  it('a click picks the element: tag as rendered, text, rect; the board never sees it', () => {
+    const board = open(COUNTING);
+    const add = board.doc.getElementById('add') as HTMLButtonElement;
+    add.click();
+    expect(board.doc.getElementById('n')?.textContent).toBe('1');
+    delete board.doc.body.dataset.window;
+    board.sent.length = 0;
+    add.getBoundingClientRect = () => ({ left: 5, top: 6, width: 70, height: 20 }) as DOMRect;
+
+    board.command(pickMessage(true));
+    add.dispatchEvent(new board.dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    const event = click(board, add);
+    expect(event.defaultPrevented).toBe(true);
+    expect(board.sent).toEqual([
+      {
+        type: 'canvas:picked',
+        tag: '<button id="add" class="primary" data-x="a&quot;b">',
+        text: 'add one',
+        rect: { x: 5, y: 6, w: 70, h: 20 },
+      },
+    ]);
+    expect(board.doc.getElementById('n')?.textContent).toBe('1');
+    expect(board.doc.body.dataset.pressed).toBeUndefined();
+    expect(board.doc.body.dataset.window).toBeUndefined();
+  });
+
+  it('a link is picked, not followed; the page background picks the whole board', () => {
+    const board = open(COUNTING);
+    board.command(pickMessage(true));
+    click(board, board.doc.getElementById('to'));
+    click(board, board.doc.body);
+    expect(board.sent).toEqual([
+      { type: 'canvas:picked', tag: '<a id="to" href="#pay">', text: 'pay', rect: null },
+      { type: 'canvas:picked', rect: null },
+    ]);
+  });
+
+  it('the element under the pointer is reported for the host to outline, once per element', () => {
+    const board = open(COUNTING);
+    const add = board.doc.getElementById('add') as HTMLButtonElement;
+    add.getBoundingClientRect = () => ({ left: 1, top: 2, width: 3, height: 4 }) as DOMRect;
+    const over = (target: Element | null): void => {
+      target?.dispatchEvent(new board.dom.window.MouseEvent('mouseover', { bubbles: true }));
+    };
+    over(add);
+    expect(board.sent).toEqual([]);
+    board.command(pickMessage(true));
+    over(add);
+    over(add);
+    over(board.doc.body);
+    board.doc.dispatchEvent(new board.dom.window.MouseEvent('mouseout', { bubbles: true, relatedTarget: null }));
+    expect(board.sent).toEqual([
+      { type: 'canvas:hover', rect: { x: 1, y: 2, w: 3, h: 4 } },
+      { type: 'canvas:hover', rect: null },
+    ]);
+  });
+
+  it('pick off: clicks reach the board again and are steps; what its script holds survived', () => {
+    const board = open(COUNTING);
+    const add = board.doc.getElementById('add') as HTMLButtonElement;
+    add.click();
+    board.command(pickMessage(true));
+    click(board, add);
+    board.command(pickMessage(false));
+    board.sent.length = 0;
+    add.click();
+    expect(board.doc.getElementById('n')?.textContent).toBe('2');
+    expect(board.sent).toEqual([{ type: 'canvas:click', text: 'add one' }]);
   });
 });

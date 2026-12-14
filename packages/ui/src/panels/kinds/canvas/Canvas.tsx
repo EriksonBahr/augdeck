@@ -7,14 +7,19 @@ import {
   useState,
   type CSSProperties,
   type JSX,
+  type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import type { PanelContent } from '@augdeck/shared';
-import { panelKey, useAugDeckStore } from '../../../state/store';
-import { Board, type BoardReport } from './Board';
+import { CANVAS_COMMENTS_MAX, type PanelContent } from '@augdeck/shared';
+import { actions, canvasAskKey, panelKey, useAugDeckStore } from '../../../state';
+import { Board, type BoardReport, type Pin } from './Board';
 import { fit, pan, wheelPixels, wheelZoom, zoomAt, type Camera, type Size } from './camera';
-import { bounds, placeBoards, type Placed } from './layout';
+import { CommentBox } from './CommentBox';
+import { PendingList } from './PendingList';
+import { addStep, makeComment, type Pending, type Step, type Target } from './comments';
+import { bounds, placeBoards, type Placed, type Rect } from './layout';
 import { knobValues, parseDesign, type Design } from './parse';
+import { Save } from './Save';
 import { Toolbar } from './Toolbar';
 
 type CanvasContent = PanelContent['canvas'];
@@ -27,9 +32,27 @@ interface Memory {
   path: string;
   camera: Camera | null;
   chosen: Chosen;
+  comments: Pending[];
+  trail: string[];
+  /** The `canvas.send` waiting for its answer, and which comments it carries. */
+  sending: Sending | null;
+}
+
+interface Sending {
+  reqId: string;
+  ids: number[];
+}
+
+/** A pick waiting for its body. */
+interface Draft {
+  board: string;
+  target: Target | null;
+  rect: Rect | null;
 }
 
 const memory = new Map<string, Memory>();
+const NO_PINS: Pin[] = [];
+let nextComment = 0;
 
 const HOME: Camera = { x: 0, y: 0, zoom: 1 };
 
@@ -53,14 +76,20 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
   });
   const [camera, setCamera] = useState<Camera | null>(remembered?.camera ?? null);
   const [chosen, setChosen] = useState<Chosen>(remembered?.chosen ?? {});
+  const [comments, setComments] = useState<Pending[]>(remembered?.comments ?? []);
+  const [trail, setTrail] = useState<string[]>(remembered?.trail ?? []);
+  const [sending, setSending] = useState<Sending | null>(remembered?.sending ?? null);
+  const [picking, setPicking] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [size, setSize] = useState<Size>({ w: 0, h: 0 });
   const [dragging, setDragging] = useState(false);
   const working = useAugDeckStore((s) => s.sessions.get(sid)?.state === 'working');
+  const sendAsk = useAugDeckStore((s) => s.canvasAsks.get(canvasAskKey(sid, panelId, 'send')));
   const viewport = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    memory.set(key, { path: content.path, camera, chosen });
-  }, [key, content.path, camera, chosen]);
+    memory.set(key, { path: content.path, camera, chosen, comments, trail, sending });
+  }, [key, content.path, camera, chosen, comments, trail, sending]);
   useEffect(
     () => () => {
       if (!useAugDeckStore.getState().panels.has(key)) memory.delete(key);
@@ -82,8 +111,8 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
   );
 
   const view = camera ?? HOME;
-  const latest = useRef({ view, size, places });
-  latest.current = { view, size, places };
+  const latest = useRef({ view, size, places, picking });
+  latest.current = { view, size, places, picking };
 
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -117,19 +146,47 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     });
   }, []);
 
+  const step = useCallback((next: Step): void => setTrail((current) => addStep(current, next)), []);
+
   const onReport = useCallback(
     (id: string, report: BoardReport): void => {
-      const { view: at, size: room, places: all } = latest.current;
-      if (report.type === 'canvas:link') {
-        const target = all.get(report.board);
-        if (target !== undefined && room.w > 0 && room.h > 0) setCamera(fit(target, room));
-        return;
+      const { view: at, size: room, places: all, picking: picks } = latest.current;
+      switch (report.type) {
+        case 'canvas:link': {
+          const target = all.get(report.board);
+          if (target === undefined) return;
+          step({ kind: 'open', board: report.board });
+          if (room.w > 0 && room.h > 0) setCamera(fit(target, room));
+          return;
+        }
+        case 'canvas:click':
+          step({ kind: 'click', text: report.text });
+          return;
+        case 'restarted':
+          step({ kind: 'restart', board: id });
+          return;
+        case 'canvas:picked':
+        case 'title':
+          if (!picks) return;
+          setPicking(false);
+          setDraft(
+            report.type === 'canvas:picked' && report.tag !== undefined
+              ? {
+                  board: id,
+                  target: { tag: report.tag, ...(report.text === undefined ? {} : { text: report.text }) },
+                  rect: report.rect,
+                }
+              : { board: id, target: null, rect: null },
+          );
+          return;
+        case 'canvas:wheel': {
+          const place = all.get(id);
+          if (place === undefined) return;
+          wheel(report.dx, report.dy, report.mode, report.zoom, at.x + (place.x + report.x) * at.zoom, at.y + (place.y + report.y) * at.zoom);
+        }
       }
-      const place = all.get(id);
-      if (place === undefined) return;
-      wheel(report.dx, report.dy, report.mode, report.zoom, at.x + (place.x + report.x) * at.zoom, at.y + (place.y + report.y) * at.zoom);
     },
-    [wheel],
+    [wheel, step],
   );
 
   // React's wheel listener is passive: only a native one may keep the panel from scrolling.
@@ -191,10 +248,73 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     if (pointers.current.size === 0) setDragging(false);
   };
 
-  const choose = useCallback((scope: string, name: string, value: string): void => {
-    setChosen((current) => ({ ...current, [scope]: { ...current[scope], [name]: value } }));
-  }, []);
+  const choose = useCallback(
+    (scope: string, name: string, value: string): void => {
+      setChosen((current) => ({ ...current, [scope]: { ...current[scope], [name]: value } }));
+      step({ kind: 'knob', name, value });
+    },
+    [step],
+  );
   const chooseFile = useCallback((name: string, value: string): void => choose('', name, value), [choose]);
+
+  const stopCommenting = (): void => {
+    setPicking(false);
+    setDraft(null);
+  };
+
+  const addComment = (body: string): void => {
+    if (draft === null) return;
+    const comment = makeComment({
+      board: draft.board,
+      target: draft.target,
+      body,
+      knobs: boardValues.get(draft.board) ?? fileValues,
+      trail,
+    });
+    if (comment === null) return;
+    nextComment += 1;
+    setComments((current) => [...current, { id: nextComment, comment, rect: draft.rect }].slice(0, CANVAS_COMMENTS_MAX));
+    setDraft(null);
+  };
+
+  const sendComments = (): void => {
+    if (comments.length === 0) return;
+    const reqId = actions.sendCanvas(
+      sid,
+      panelId,
+      comments.map((pending) => pending.comment),
+    );
+    setSending({ reqId, ids: comments.map((pending) => pending.id) });
+  };
+
+  // `.ok` takes out what was sent, and the trail with it; a refusal keeps both.
+  const waiting = sending !== null && sendAsk?.reqId === sending.reqId && sendAsk.status === 'pending';
+  useEffect(() => {
+    if (sending === null || waiting) return;
+    if (sendAsk?.reqId === sending.reqId && sendAsk.status === 'ok') {
+      const sent = new Set(sending.ids);
+      setComments((current) => current.filter((pending) => !sent.has(pending.id)));
+      setTrail([]);
+    }
+    setSending(null);
+  }, [sendAsk, sending, waiting]);
+
+  const pins = useMemo(() => {
+    const byBoard = new Map<string, Pin[]>();
+    comments.forEach((pending, index) => {
+      const list = byBoard.get(pending.comment.board) ?? [];
+      list.push({ n: index + 1, rect: pending.rect });
+      byBoard.set(pending.comment.board, list);
+    });
+    return byBoard;
+  }, [comments]);
+  const titles = useMemo(() => new Map(shown.boards.map((b) => [b.id, b.title])), [shown]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || (!picking && draft === null)) return;
+    event.preventDefault();
+    stopCommenting();
+  };
 
   const problems =
     content.problem === undefined
@@ -207,7 +327,7 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
   } as CSSProperties;
 
   return (
-    <div className="canvas" data-testid="panel-canvas">
+    <div className="canvas" data-testid="panel-canvas" data-picking={picking} onKeyDown={onKeyDown}>
       <Toolbar
         zoom={view.zoom}
         onFit={fitAll}
@@ -216,7 +336,12 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
         values={fileValues}
         onKnob={chooseFile}
         working={working}
-      />
+        commenting={picking || draft !== null}
+        canComment={comments.length < CANVAS_COMMENTS_MAX}
+        onComment={() => (picking || draft !== null ? stopCommenting() : setPicking(true))}
+      >
+        <Save sid={sid} panelId={panelId} content={content} />
+      </Toolbar>
       <div
         ref={viewport}
         className="canvas-viewport"
@@ -240,6 +365,8 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
                 knobs={boardValues.get(board.id) ?? fileValues}
                 onKnob={choose}
                 onReport={onReport}
+                picking={picking}
+                pins={pins.get(board.id) ?? NO_PINS}
               />
             );
           })}
@@ -258,6 +385,24 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
           </div>
         ) : null}
       </div>
+      {draft === null ? null : (
+        <CommentBox
+          title={titles.get(draft.board) ?? draft.board}
+          target={draft.target}
+          onComment={addComment}
+          onCancel={stopCommenting}
+        />
+      )}
+      {comments.length === 0 ? null : (
+        <PendingList
+          comments={comments}
+          titles={titles}
+          pending={waiting}
+          refused={sendAsk?.status === 'refused' ? (sendAsk.msg ?? sendAsk.code ?? null) : null}
+          onDelete={(id) => setComments((current) => current.filter((pending) => pending.id !== id))}
+          onSend={sendComments}
+        />
+      )}
     </div>
   );
 }

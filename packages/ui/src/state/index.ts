@@ -10,6 +10,7 @@ export {
   type BadgeCounts,
 } from './selectors';
 export {
+  canvasAskKey,
   getClient,
   panelKey,
   startClient,
@@ -17,6 +18,7 @@ export {
   useAugDeckStore,
   type AugDeckData,
   type AugDeckState,
+  type CanvasAsk,
   type GitDiffAsk,
   type ReviewSend,
   type ServerError,

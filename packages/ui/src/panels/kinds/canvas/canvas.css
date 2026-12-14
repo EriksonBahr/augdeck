@@ -37,6 +37,29 @@
   background: var(--bg-hover);
 }
 
+.canvas button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.canvas-toolbar button[aria-pressed='true'],
+.canvas .canvas-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.canvas-saved {
+  color: var(--text-muted);
+}
+
+.canvas-refused {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+}
+
 .canvas-zoom-level {
   min-width: 5ch;
   text-align: right;
@@ -140,6 +163,20 @@
   color: var(--text);
 }
 
+button.canvas-board-title {
+  padding: 0 4px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Comment mode: the title picks the whole board. */
+.canvas[data-picking='true'] .canvas-board-head:hover + .canvas-frame {
+  outline: calc(2px / var(--canvas-zoom, 1)) solid var(--accent);
+}
+
 .canvas-frame {
   display: block;
   width: 100%;
@@ -154,6 +191,31 @@
   pointer-events: none;
   outline: calc(2px / var(--canvas-zoom, 1)) solid var(--accent);
   animation: canvas-mark 1s ease-out forwards;
+}
+
+.canvas-hover {
+  position: absolute;
+  pointer-events: none;
+  outline: calc(2px / var(--canvas-zoom, 1)) dashed var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Kept at screen size whatever the zoom; its corner sits on the element's. */
+.canvas-pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--canvas-zoom, 1)));
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: var(--shadow-overlay);
+  color: var(--on-accent);
+  font: var(--text-xs) var(--font-ui);
+  font-variant-numeric: tabular-nums;
 }
 
 .canvas-mark-tag {
@@ -211,4 +273,99 @@
 .canvas-notice ul {
   padding-left: 16px;
   color: var(--text-muted);
+}
+
+.canvas-comment-box,
+.canvas-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: var(--text-sm) var(--font-ui);
+}
+
+.canvas-comment-box textarea {
+  resize: vertical;
+  padding: 4px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.canvas-comment-where {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.canvas-comment-board {
+  color: var(--text);
+}
+
+.canvas-comment-tag {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--text-xs) var(--font-mono);
+}
+
+.canvas-comment-actions,
+.canvas-comments-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.canvas-comment-box button,
+.canvas-comments button,
+.canvas-refused button {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.canvas-comments ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.canvas-comments li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 14em) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvas-pin-number {
+  min-width: 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--text-xs) var(--font-ui);
+  text-align: center;
+}
+
+.canvas-comment-body {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

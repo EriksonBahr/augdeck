@@ -52,6 +52,7 @@ export function resetPanels(): void {
     focusedSid: null,
     gitDiffs: new Map(),
     reviewSends: new Map(),
+    canvasAsks: new Map(),
   });
   useShellStore.setState({ activeSid: null });
   usePanelExpand.setState({ active: null, expanded: null });

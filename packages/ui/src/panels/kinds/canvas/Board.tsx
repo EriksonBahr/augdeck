@@ -1,7 +1,15 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { HTML_SANDBOX } from '../html';
 import { boardSrcdoc } from './frame/document';
-import { frameMessage, knobMessage, patchMessage, send, stylesMessage, type FrameMessage } from './frame/messages';
+import {
+  frameMessage,
+  knobMessage,
+  patchMessage,
+  pickMessage,
+  send,
+  stylesMessage,
+  type FrameMessage,
+} from './frame/messages';
 import { KnobControl } from './KnobControl';
 import type { Placed, Rect } from './layout';
 import type { Board as BoardDesign } from './parse';
@@ -10,7 +18,17 @@ import { patchBoard } from './patch';
 /** How long a changed element keeps its outline and tag. */
 export const MARK_MS = 1000;
 
-export type BoardReport = Extract<FrameMessage, { type: 'canvas:link' | 'canvas:wheel' }>;
+/** What a board tells the canvas: a frame's report, a restart, or its title picked. */
+export type BoardReport =
+  | Extract<FrameMessage, { type: 'canvas:link' | 'canvas:wheel' | 'canvas:picked' | 'canvas:click' }>
+  | { type: 'restarted' }
+  | { type: 'title' };
+
+/** A pending comment's number where it was made; no rect = the whole board. */
+export interface Pin {
+  n: number;
+  rect: Rect | null;
+}
 
 interface Page {
   source: string;
@@ -26,6 +44,9 @@ interface BoardProps {
   knobs: Record<string, string>;
   onKnob: (scope: string, name: string, value: string) => void;
   onReport: (board: string, report: BoardReport) => void;
+  /** Comment mode: a click picks instead of using; the title picks the board. */
+  picking: boolean;
+  pins: readonly Pin[];
 }
 
 /**
@@ -33,10 +54,11 @@ interface BoardProps {
  * what the page reflects; a change is the difference from it, so whatever the page's own script
  * did since stays unless the new source rewrites that very node.
  */
-function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps): JSX.Element {
+function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pins }: BoardProps): JSX.Element {
   const frame = useRef<HTMLIFrameElement>(null);
   const [start, setStart] = useState(0);
   const [marks, setMarks] = useState<Rect[]>([]);
+  const [hover, setHover] = useState<Rect | null>(null);
   const wanted = useRef<Page>({ source: board.source, styles, knobs });
   wanted.current = { source: board.source, styles, knobs };
   const live = useRef<Page | null>(null);
@@ -48,7 +70,8 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
   const restart = useCallback((): void => {
     live.current = null;
     setStart((n) => n + 1);
-  }, []);
+    onReport(board.id, { type: 'restarted' });
+  }, [board.id, onReport]);
 
   const sync = useCallback((): void => {
     const current = live.current;
@@ -74,6 +97,11 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
   useEffect(sync, [board.source, styles, knobsKey, sync]);
 
   useEffect(() => {
+    if (live.current !== null) send(frame.current, pickMessage(picking));
+    if (!picking) setHover(null);
+  }, [picking]);
+
+  useEffect(() => {
     if (marks.length === 0) return undefined;
     const timer = setTimeout(() => setMarks([]), MARK_MS);
     return () => clearTimeout(timer);
@@ -90,6 +118,9 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
         case 'canvas:restart':
           restart();
           return;
+        case 'canvas:hover':
+          if (picking) setHover(message.rect);
+          return;
         case 'canvas:escape':
           // A key pressed in the frame never reaches this document: replayed so it bubbles here.
           frame.current?.dispatchEvent(
@@ -102,10 +133,11 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [board.id, onReport, restart]);
+  }, [board.id, onReport, restart, picking]);
 
   const onLoad = (): void => {
     live.current = baked;
+    if (picking) send(frame.current, pickMessage(true));
     sync();
   };
 
@@ -120,9 +152,20 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
   return (
     <div className="canvas-board" data-testid="canvas-board" data-board={board.id} style={style}>
       <div className="canvas-board-head">
-        <span className="canvas-board-title" title={board.title}>
-          {board.title}
-        </span>
+        {picking ? (
+          <button
+            type="button"
+            className="canvas-board-title"
+            title={`Comment on the whole board ${board.title}`}
+            onClick={() => onReport(board.id, { type: 'title' })}
+          >
+            {board.title}
+          </button>
+        ) : (
+          <span className="canvas-board-title" title={board.title}>
+            {board.title}
+          </span>
+        )}
         {board.knobs.map((knob) => (
           <KnobControl
             key={knob.name}
@@ -151,6 +194,23 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport }: BoardProps
         >
           <span className="canvas-mark-tag">Claude</span>
         </div>
+      ))}
+      {hover === null ? null : (
+        <div
+          className="canvas-hover"
+          data-testid="canvas-hover"
+          style={{ left: hover.x, top: hover.y, width: hover.w, height: hover.h }}
+        />
+      )}
+      {pins.map((pin) => (
+        <span
+          key={pin.n}
+          className="canvas-pin"
+          data-testid="canvas-pin"
+          style={{ left: pin.rect?.x ?? 0, top: pin.rect?.y ?? 0 }}
+        >
+          {pin.n}
+        </span>
       ))}
     </div>
   );

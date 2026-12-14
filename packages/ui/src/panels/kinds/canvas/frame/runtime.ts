@@ -17,6 +17,13 @@ export function canvasRuntime(win: Window, boot: Boot): void {
   const doc = win.document;
   const root = doc.documentElement;
   const marksMax = 5;
+  const tagMax = 300;
+  const textMax = 120;
+  const controls =
+    'button, input, select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], ' +
+    '[role="checkbox"], [role="radio"], [role="switch"], [role="option"]';
+  let picking = false;
+  let hovered: Element | null = null;
   const post = (message: object): void => {
     win.parent.postMessage(message, '*');
   };
@@ -91,6 +98,51 @@ export function canvasRuntime(win: Window, boot: Boot): void {
     return rects;
   };
 
+  const rectOf = (element: Element | null): { x: number; y: number; w: number; h: number } | null => {
+    if (element === null) return null;
+    const box = element.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 ? { x: box.left, y: box.top, w: box.width, h: box.height } : null;
+  };
+
+  const fold = (value: string | null | undefined, max: number): string =>
+    (value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+  /** The opening tag as the page has it now. */
+  const openingTag = (element: Element): string => {
+    let tag = `<${element.localName}`;
+    for (const attribute of Array.from(element.attributes)) {
+      if (tag.length > tagMax) break;
+      tag += ` ${attribute.name}="${attribute.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+    }
+    return fold(`${tag}>`, tagMax);
+  };
+
+  const nameOf = (control: Element): string => {
+    const field = control as HTMLInputElement;
+    const labels = field.labels === undefined || field.labels === null ? [] : Array.from(field.labels);
+    const pressable = control.localName === 'input' && /^(button|submit|reset)$/.test(field.type);
+    const names = [
+      control.getAttribute('aria-label'),
+      labels.map((label) => label.textContent ?? '').join(' '),
+      control.textContent,
+      pressable ? field.value : '',
+      control.getAttribute('title'),
+      control.getAttribute('placeholder'),
+      control.getAttribute('name'),
+    ];
+    for (const name of names) {
+      const folded = fold(name, textMax);
+      if (folded !== '') return folded;
+    }
+    return control.localName;
+  };
+
+  /** The page itself, not an element of it: picking it picks the board. */
+  const pickable = (target: EventTarget | null): Element | null => {
+    const element = elementOf(target as Node | null);
+    return element === null || element === doc.body || element === root ? null : element;
+  };
+
   const canMove = (position: number, size: number, view: number, delta: number): boolean =>
     size - view > 1 && (delta > 0 ? position + view < size - 1 : position > 0);
 
@@ -152,17 +204,74 @@ export function canvasRuntime(win: Window, boot: Boot): void {
         post({ type: 'canvas:changed', rects: rectsOf(changed) });
         return;
       }
+      case 'canvas:pick':
+        picking = data.on === true;
+        hovered = null;
+        return;
       default:
         return;
     }
   });
 
   // ── reports to the host ────────────────────────────────────────────────────
+  // Registered before the board's own scripts run, so while picking no listener of the board,
+  // on the window or below, sees a press or a click.
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'auxclick', 'contextmenu']) {
+    win.addEventListener(
+      type,
+      (event: Event) => {
+        if (!picking) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      true,
+    );
+  }
+
+  win.addEventListener(
+    'mouseover',
+    (event: MouseEvent) => {
+      if (!picking) return;
+      event.stopImmediatePropagation();
+      const element = pickable(event.target);
+      if (element === hovered) return;
+      hovered = element;
+      post({ type: 'canvas:hover', rect: rectOf(element) });
+    },
+    true,
+  );
+
+  win.addEventListener(
+    'mouseout',
+    (event: MouseEvent) => {
+      if (!picking || event.relatedTarget !== null || hovered === null) return;
+      hovered = null;
+      post({ type: 'canvas:hover', rect: null });
+    },
+    true,
+  );
+
   win.addEventListener(
     'click',
     (event: MouseEvent) => {
-      const link = elementOf(event.target as Node | null)?.closest('a[href], area[href]') ?? null;
-      if (link === null) return;
+      if (picking) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const element = pickable(event.target);
+        post(
+          element === null
+            ? { type: 'canvas:picked', rect: null }
+            : { type: 'canvas:picked', tag: openingTag(element), text: fold(element.textContent, textMax), rect: rectOf(element) },
+        );
+        return;
+      }
+      const target = elementOf(event.target as Node | null);
+      const link = target?.closest('a[href], area[href]') ?? null;
+      if (link === null) {
+        const control = target?.closest(controls) ?? null;
+        if (control !== null) post({ type: 'canvas:click', text: nameOf(control) });
+        return;
+      }
       event.preventDefault();
       const href = link.getAttribute('href') ?? '';
       if (href.length > 1 && href.charAt(0) === '#') post({ type: 'canvas:link', board: href.slice(1, 65) });

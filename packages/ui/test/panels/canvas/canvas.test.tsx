@@ -1,15 +1,23 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PanelContent } from '@augdeck/shared';
+import {
+  CANVAS_COMMENTS_MAX,
+  parseServerMessage,
+  type ClientData,
+  type ClientMessage,
+  type PanelContent,
+  type ServerMessageType,
+} from '@augdeck/shared';
 import { MARK_MS } from '../../../src/panels/kinds/canvas/Board';
 import { fit } from '../../../src/panels/kinds/canvas/camera';
 import { CanvasPanel } from '../../../src/panels/kinds/canvas';
 import { GAP } from '../../../src/panels/kinds/canvas/layout';
 import { makeSession } from '../../../src/shell/__fixtures__/fakeServices';
 import { useAugDeckStore } from '../../../src/state';
+import * as store from '../../../src/state/store';
 import { makePanel, renderHost, resetPanels, setPanels } from '../harness';
 
 const VIEW = { w: 1000, h: 700 };
@@ -75,8 +83,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // The store forgets the panel first, so its canvas forgets the viewer's state on unmount.
+  act(() => resetPanels());
   cleanup();
-  resetPanels();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -194,12 +203,16 @@ describe('canvas · knobs', () => {
     expect(frameOf('cart').getAttribute('srcdoc')).toContain('{"knobs":{"theme":"light","state":"full"}}');
   });
 
-  it('the module holds no way to the daemon', () => {
+  it('the module reaches the daemon only by canvas.send and canvas.save, through the store', () => {
     const dir = join(dirname(fileURLToPath(import.meta.url)), '../../../src/panels/kinds/canvas');
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f));
+    const used = new Set<string>();
     for (const name of files) {
-      expect(readFileSync(join(dir, name), 'utf8')).not.toMatch(/getClient|emitPanelAction|fetch\(/);
+      const text = readFileSync(join(dir, name), 'utf8');
+      expect(text).not.toMatch(/getClient|emitPanelAction|fetch\(|WebSocket/);
+      for (const match of text.matchAll(/\bactions\.(\w+)/g)) used.add(match[1] ?? '');
     }
+    expect([...used].sort()).toEqual(['saveCanvas', 'sendCanvas']);
   });
 });
 
@@ -307,5 +320,281 @@ describe('canvas · lifecycle', () => {
     expect(view.container.querySelectorAll('iframe')).toHaveLength(3);
     expect(transform()).toBe(camera);
     expect((screen.getByRole('toolbar').querySelector('select') as HTMLSelectElement).value).toBe('light');
+  });
+});
+
+let sentRaw: string[] = [];
+function sent(t: ClientMessage['t']): ClientMessage[] {
+  return sentRaw.map((raw) => JSON.parse(raw) as ClientMessage).filter((m) => m.t === t);
+}
+function lastData<T extends 'canvas.send' | 'canvas.save'>(t: T): ClientData[T] {
+  const message = sent(t).at(-1);
+  if (message === undefined) throw new Error(`no ${t} was sent`);
+  return message.data as ClientData[T];
+}
+function reply(t: ServerMessageType, data: Record<string, unknown>): void {
+  const parsed = parseServerMessage(JSON.stringify({ v: 1, seq: 1, ts: 1, t, data }));
+  if (!parsed.ok) throw new Error(parsed.error);
+  act(() => useAugDeckStore.getState().apply(parsed.value));
+}
+function mockClient(): void {
+  sentRaw = [];
+  vi.spyOn(store, 'getClient').mockReturnValue({
+    send: (t: string, data: unknown) => sentRaw.push(JSON.stringify({ t, data })),
+  } as unknown as ReturnType<typeof store.getClient>);
+}
+
+const toggle = (): HTMLElement => screen.getByTestId('canvas-comment');
+const boardOf = (id: string): HTMLElement => document.querySelector(`[data-testid="canvas-board"][data-board="${id}"]`) as HTMLElement;
+function pickIn(board: string, picked: { tag?: string; text?: string; rect: { x: number; y: number; w: number; h: number } | null }): void {
+  postFrom(frameOf(board).contentWindow, { type: 'canvas:picked', ...picked });
+}
+function writeComment(body: string): void {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Comment' }), { target: { value: body } });
+  fireEvent.click(screen.getByRole('button', { name: 'Add comment' }));
+}
+function commentOnBoard(board: string, body: string): void {
+  fireEvent.click(toggle());
+  pickIn(board, { rect: null });
+  writeComment(body);
+}
+
+describe('canvas · comments', () => {
+  beforeEach(mockClient);
+
+  it('a comment made mid-flow carries board, element, knobs and trail; Send sends it once and .ok empties it all', () => {
+    renderCanvas(file());
+    const spies = loadAll();
+    const [cart, pay] = [frameOf('cart'), frameOf('pay')];
+    fireEvent.change(boardOf('cart').querySelector('select[aria-label="state"]') as HTMLSelectElement, { target: { value: 'full' } });
+    postFrom(cart.contentWindow, { type: 'canvas:click', text: 'Add to cart' });
+    postFrom(cart.contentWindow, { type: 'canvas:link', board: 'pay' });
+    postFrom(cart.contentWindow, { type: 'canvas:link', board: 'nowhere' });
+    for (const spy of spies.values()) spy.mockClear();
+
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
+    for (const spy of spies.values()) expect(spy).toHaveBeenCalledWith({ type: 'canvas:pick', on: true }, '*');
+    const rect = { x: 10, y: 20, w: 100, h: 30 };
+    postFrom(pay.contentWindow, { type: 'canvas:hover', rect });
+    expect(within(boardOf('pay')).getByTestId('canvas-hover').style.left).toBe('10px');
+    pickIn('pay', { tag: '<button id="pay">', text: 'Pay now', rect });
+
+    for (const spy of spies.values()) {
+      expect(spy).toHaveBeenLastCalledWith({ type: 'canvas:pick', on: false }, '*');
+      expect(spy.mock.calls.every(([message]) => (message as { type: string }).type === 'canvas:pick')).toBe(true);
+    }
+    expect([frameOf('cart'), frameOf('pay')]).toEqual([cart, pay]);
+    expect(screen.queryByTestId('canvas-hover')).toBeNull();
+    const box = screen.getByTestId('canvas-comment-box');
+    expect(box.textContent).toContain('Payment');
+    expect(box.textContent).toContain('<button id="pay">');
+    expect(box.textContent).toContain('Pay now');
+
+    writeComment('  Make it green.  ');
+    expect(screen.queryByTestId('canvas-comment-box')).toBeNull();
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    const pin = within(boardOf('pay')).getByTestId('canvas-pin');
+    expect([pin.textContent, pin.style.left, pin.style.top]).toEqual(['1', '10px', '20px']);
+    expect(screen.getByTestId('canvas-comment-item').textContent).toContain('Make it green.');
+    expect(sent('canvas.send')).toEqual([]);
+
+    const send = screen.getByRole('button', { name: 'Send 1 comment' });
+    fireEvent.click(send);
+    expect(sent('canvas.send')).toHaveLength(1);
+    const data = lastData('canvas.send');
+    expect(data).toEqual({
+      sid: 's1',
+      panelId: 'design',
+      reqId: expect.any(String),
+      comments: [
+        {
+          board: 'pay',
+          target: { tag: '<button id="pay">', text: 'Pay now' },
+          body: 'Make it green.',
+          knobs: { theme: 'dark' },
+          trail: ['set state=full', 'click "Add to cart"', 'open board "pay"'],
+        },
+      ],
+    });
+    expect(send.hasAttribute('disabled')).toBe(true);
+
+    reply('canvas.send.ok', { reqId: data.reqId, count: 1 });
+    expect(screen.queryByTestId('canvas-comment-item')).toBeNull();
+    expect(screen.queryByTestId('canvas-pin')).toBeNull();
+
+    commentOnBoard('cart', 'Again.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send 1 comment' }));
+    expect(lastData('canvas.send').comments).toEqual([{ board: 'cart', body: 'Again.', knobs: { theme: 'dark', state: 'full' } }]);
+  });
+
+  it('a refusal of the send keeps every comment and says why; sending again works', () => {
+    renderCanvas(file());
+    loadAll();
+    commentOnBoard('cart', 'One.');
+    commentOnBoard('pay', 'Two.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send 2 comments' }));
+    const msg = 'the session is not running: start it and send again';
+    reply('error', { code: 'session_not_running', msg, reqId: lastData('canvas.send').reqId });
+    expect(screen.getByTestId('canvas-send-refused').textContent).toBe(msg);
+    expect(screen.getAllByTestId('canvas-comment-item')).toHaveLength(2);
+    expect(useAugDeckStore.getState().lastError).toBeNull();
+    const again = screen.getByRole('button', { name: 'Send 2 comments' });
+    expect(again.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(again);
+    expect(sent('canvas.send')).toHaveLength(2);
+  });
+
+  it("the board's title picks the whole board; Esc or Cancel adds nothing and turns the toggle off", () => {
+    renderCanvas(file());
+    const spies = loadAll();
+    expect(within(boardOf('cart')).queryByRole('button', { name: 'Cart' })).toBeNull();
+    fireEvent.click(toggle());
+    fireEvent.click(within(boardOf('cart')).getByRole('button', { name: 'Cart' }));
+    expect(spies.get('cart')).toHaveBeenLastCalledWith({ type: 'canvas:pick', on: false }, '*');
+    expect(screen.getByTestId('canvas-comment-box').textContent).toContain('whole board');
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Comment' }), { key: 'Escape' });
+    expect(screen.queryByTestId('canvas-comment-box')).toBeNull();
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(toggle());
+    pickIn('pay', { tag: '<h1>', text: 'Payment', rect: null });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByTestId('canvas-comment-item')).toBeNull();
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(toggle());
+    fireEvent.keyDown(screen.getByTestId('panel-canvas'), { key: 'Escape' });
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
+    expect(spies.get('pay')).toHaveBeenLastCalledWith({ type: 'canvas:pick', on: false }, '*');
+  });
+
+  it('a pick from any other window is ignored; what a board names is shown as text', () => {
+    renderCanvas(file());
+    loadAll();
+    fireEvent.click(toggle());
+    postFrom(window, { type: 'canvas:picked', tag: '<p>', rect: null });
+    expect(screen.queryByTestId('canvas-comment-box')).toBeNull();
+    pickIn('cart', { tag: '<img src=x onerror="alert(1)">', text: '<b>bold</b>', rect: null });
+    const box = screen.getByTestId('canvas-comment-box');
+    expect(box.textContent).toContain('<img src=x onerror="alert(1)">');
+    expect(box.querySelector('img, b')).toBeNull();
+  });
+
+  it('delete takes one comment out and the numbers follow the list', () => {
+    renderCanvas(file());
+    loadAll();
+    commentOnBoard('cart', 'First.');
+    commentOnBoard('pay', 'Second.');
+    expect(screen.getAllByTestId('canvas-pin').map((p) => p.textContent)).toEqual(['1', '2']);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete comment 1' }));
+    const items = screen.getAllByTestId('canvas-comment-item');
+    expect(items.map((item) => item.textContent?.includes('Second.'))).toEqual([true]);
+    expect(within(boardOf('pay')).getByTestId('canvas-pin').textContent).toBe('1');
+    expect(screen.getByRole('button', { name: 'Send 1 comment' })).toBeTruthy();
+  });
+
+  it('a restart is a step, and a board restarted while picking picks again', () => {
+    renderCanvas(file());
+    loadAll();
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:restart' });
+    fireEvent.click(toggle());
+    const fresh = frameOf('cart');
+    const spy = vi.fn();
+    (fresh.contentWindow as Window).postMessage = spy as unknown as Window['postMessage'];
+    fireEvent.load(fresh);
+    expect(spy).toHaveBeenCalledWith({ type: 'canvas:pick', on: true }, '*');
+    pickIn('cart', { rect: null });
+    writeComment('After a restart.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send 1 comment' }));
+    expect(lastData('canvas.send').comments[0]?.trail).toEqual(['board "cart" restarted']);
+  });
+
+  it(`holds up to ${CANVAS_COMMENTS_MAX} comments`, () => {
+    renderCanvas(file());
+    loadAll();
+    for (let i = 0; i < CANVAS_COMMENTS_MAX; i += 1) commentOnBoard('done', `c${i}`);
+    expect(screen.getAllByTestId('canvas-comment-item')).toHaveLength(CANVAS_COMMENTS_MAX);
+    expect(toggle().hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: `Send ${CANVAS_COMMENTS_MAX} comments` })).toBeTruthy();
+  });
+
+  it('comments and the trail stay while the panel is hidden', () => {
+    setPanels(
+      [
+        makePanel({ panelId: 'design', sid: 's1', kind: 'canvas', content: content(file()) }),
+        makePanel({ panelId: 'md', sid: 's1', kind: 'markdown', content: '# hi' }),
+      ],
+      's1',
+    );
+    renderHost();
+    loadAll();
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:click', text: 'Add' });
+    commentOnBoard('cart', 'Kept.');
+    fireEvent.click(screen.getByText('md'));
+    fireEvent.click(screen.getByText('design'));
+    expect(screen.getByTestId('canvas-comment-item').textContent).toContain('Kept.');
+    fireEvent.click(screen.getByRole('button', { name: 'Send 1 comment' }));
+    expect(lastData('canvas.send').comments[0]?.trail).toEqual(['click "Add"']);
+  });
+});
+
+describe('canvas · save', () => {
+  beforeEach(() => {
+    mockClient();
+    act(() => useAugDeckStore.setState({ sessions: new Map([['s1', makeSession({ sid: 's1', cwd: '/work/app' })]]) }));
+  });
+
+  const SAVED = { savedTo: '/work/app/design/checkout.html', savedHash: 'a'.repeat(64), saved: true };
+
+  it('a file in the project shows no save', () => {
+    renderCanvas(file(), { draft: false, path: '/work/app/design/checkout.html' });
+    expect(screen.queryByTestId('canvas-save')).toBeNull();
+    expect(screen.queryByTestId('canvas-saved')).toBeNull();
+  });
+
+  it('Save to project sends canvas.save; once saved the project path shows, relative; a later change offers it again', () => {
+    const view = renderCanvas(file());
+    const button = screen.getByRole('button', { name: 'Save to project' });
+    fireEvent.click(button);
+    const data = lastData('canvas.save');
+    expect(data).toEqual({ sid: 's1', panelId: 'design', reqId: expect.any(String) });
+    expect(button.hasAttribute('disabled')).toBe(true);
+
+    view.rerender(<CanvasPanel panelId="design" sid="s1" content={content(file(), SAVED)} />);
+    reply('canvas.save.ok', { reqId: data.reqId, path: 'design/checkout.html' });
+    expect(screen.getByTestId('canvas-saved').textContent).toBe('Saved to design/checkout.html');
+    expect(screen.queryByRole('button', { name: 'Save to project' })).toBeNull();
+
+    view.rerender(<CanvasPanel panelId="design" sid="s1" content={content(file(PAY, CART), { ...SAVED, saved: false })} />);
+    expect(screen.getByRole('button', { name: 'Save to project' }).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('target_changed asks before force: Keep sends nothing, Overwrite sends force', () => {
+    renderCanvas(file());
+    fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
+    const msg = 'design/checkout.html was changed since the last save';
+    reply('error', { code: 'target_changed', msg, reqId: lastData('canvas.save').reqId });
+    expect(screen.getByTestId('canvas-save-refused').textContent).toContain(msg);
+    expect(useAugDeckStore.getState().lastError).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    expect(screen.queryByTestId('canvas-save-refused')).toBeNull();
+    expect(sent('canvas.save')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
+    reply('error', { code: 'target_changed', msg, reqId: lastData('canvas.save').reqId });
+    fireEvent.click(screen.getByRole('button', { name: 'Overwrite' }));
+    expect(sent('canvas.save')).toHaveLength(3);
+    expect(lastData('canvas.save')).toEqual({ sid: 's1', panelId: 'design', reqId: expect.any(String), force: true });
+  });
+
+  it('another refusal shows, and Save stays', () => {
+    renderCanvas(file());
+    fireEvent.click(screen.getByRole('button', { name: 'Save to project' }));
+    const msg = 'the session folder /work/app is gone';
+    reply('error', { code: 'write_failed', msg, reqId: lastData('canvas.save').reqId });
+    expect(screen.getByTestId('canvas-save-refused').textContent).toBe(msg);
+    expect(screen.queryByRole('button', { name: 'Overwrite' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save to project' }).hasAttribute('disabled')).toBe(false);
   });
 });

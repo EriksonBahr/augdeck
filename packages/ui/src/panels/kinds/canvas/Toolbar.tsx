@@ -1,4 +1,5 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
+import { CANVAS_COMMENTS_MAX } from '@augdeck/shared';
 import { KnobControl } from './KnobControl';
 import type { Knob } from './parse';
 
@@ -10,6 +11,10 @@ export function Toolbar({
   values,
   onKnob,
   working,
+  commenting,
+  canComment,
+  onComment,
+  children,
 }: {
   zoom: number;
   onFit: () => void;
@@ -20,6 +25,13 @@ export function Toolbar({
   onKnob: (name: string, value: string) => void;
   /** C4 `working`. */
   working: boolean;
+  /** Picking, or the box of a pick open. */
+  commenting: boolean;
+  /** False once the viewer holds as many comments as one send takes. */
+  canComment: boolean;
+  onComment: () => void;
+  /** Save, for a draft. */
+  children?: ReactNode;
 }): JSX.Element {
   return (
     <div className="canvas-toolbar" role="toolbar" aria-label="Canvas">
@@ -32,6 +44,16 @@ export function Toolbar({
       <span className="canvas-zoom-level" data-testid="canvas-zoom">
         {Math.round(zoom * 100)} %
       </span>
+      <button
+        type="button"
+        data-testid="canvas-comment"
+        aria-pressed={commenting}
+        disabled={!commenting && !canComment}
+        title={canComment ? 'Click an element, or a board title, to comment on it' : `${CANVAS_COMMENTS_MAX} comments: send them first`}
+        onClick={onComment}
+      >
+        Comment
+      </button>
       {knobs.map((knob) => (
         <KnobControl
           key={knob.name}
@@ -40,6 +62,7 @@ export function Toolbar({
           onChange={(value) => onKnob(knob.name, value)}
         />
       ))}
+      {children}
       {working ? (
         <span className="canvas-presence" data-testid="canvas-presence" role="status">
           Claude is working

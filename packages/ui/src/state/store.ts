@@ -33,6 +33,9 @@ export interface ReviewSend {
   msg?: string;
 }
 
+/** F45: the last `canvas.send` or `canvas.save` of a panel, until it is answered (C1 3.3.0). */
+export type CanvasAsk = ReviewSend;
+
 export interface AugDeckState {
   connection: ConnectionStatus;
   serverVersion: string | null;
@@ -61,20 +64,26 @@ export interface AugDeckState {
   gitDiffs: Map<string, GitDiffAsk>;
   /** By `panelKey`. A refusal answering one of these is said beside its Send, not as `lastError`. */
   reviewSends: Map<string, ReviewSend>;
+  /** By `canvasAskKey`. A refusal answering one of these is said in the canvas, not as `lastError`. */
+  canvasAsks: Map<string, CanvasAsk>;
   apply: (message: ServerMessage) => void;
   setConnection: (status: ConnectionStatus) => void;
   setFocused: (sid: string | null) => void;
   noteGitDiff: (sid: string, ask: GitDiffAsk | null) => void;
   noteReviewSend: (key: string, send: ReviewSend) => void;
+  noteCanvasAsk: (key: string, ask: CanvasAsk) => void;
   reset: () => void;
 }
 
 export type AugDeckData = Omit<
   AugDeckState,
-  'apply' | 'setConnection' | 'setFocused' | 'noteGitDiff' | 'noteReviewSend' | 'reset'
+  'apply' | 'setConnection' | 'setFocused' | 'noteGitDiff' | 'noteReviewSend' | 'noteCanvasAsk' | 'reset'
 >;
 
 export const panelKey = (sid: string, panelId: string): string => `${sid}/${panelId}`;
+
+export const canvasAskKey = (sid: string, panelId: string, what: 'send' | 'save'): string =>
+  `${panelKey(sid, panelId)}#${what}`;
 
 function initialData(): AugDeckData {
   return {
@@ -94,6 +103,7 @@ function initialData(): AugDeckData {
     lastError: null,
     gitDiffs: new Map(),
     reviewSends: new Map(),
+    canvasAsks: new Map(),
   };
 }
 
@@ -150,6 +160,8 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
     }),
 
   noteReviewSend: (key, send) => set((state) => ({ reviewSends: new Map(state.reviewSends).set(key, send) })),
+
+  noteCanvasAsk: (key, ask) => set((state) => ({ canvasAsks: new Map(state.canvasAsks).set(key, ask) })),
 
   reset: () => {
     ptyStreams.clearStreams();
@@ -277,13 +289,20 @@ export const useAugDeckStore = create<AugDeckState>((set) => ({
           const reviewSends = answer(state.reviewSends, message.data.reqId, { status: 'ok' });
           return reviewSends === null ? base : { ...base, reviewSends };
         }
+        case 'canvas.send.ok':
+        case 'canvas.save.ok': {
+          const canvasAsks = answer(state.canvasAsks, message.data.reqId, { status: 'ok' });
+          return canvasAsks === null ? base : { ...base, canvasAsks };
+        }
         case 'error': {
           const { reqId, code, msg } = message.data;
           if (reqId === undefined) return { ...base, lastError: message.data };
           const gitDiffs = answer(state.gitDiffs, reqId, { status: 'refused', code, msg });
           if (gitDiffs !== null) return { ...base, gitDiffs };
           const reviewSends = answer(state.reviewSends, reqId, { status: 'refused', code, msg });
-          return reviewSends === null ? { ...base, lastError: message.data } : { ...base, reviewSends };
+          if (reviewSends !== null) return { ...base, reviewSends };
+          const canvasAsks = answer(state.canvasAsks, reqId, { status: 'refused', code, msg });
+          return canvasAsks === null ? { ...base, lastError: message.data } : { ...base, canvasAsks };
         }
         default:
           return base;

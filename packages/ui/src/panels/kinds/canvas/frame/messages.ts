@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { fromFrame } from '../../html/bridge';
+import { clip, STEP_MAX, TAG_MAX, TEXT_MAX } from '../comments';
 import type { PatchOp } from '../patch';
 
 /**
@@ -9,11 +10,14 @@ import type { PatchOp } from '../patch';
 export type HostMessage =
   | { type: 'canvas:knob'; name: string; value: string | null }
   | { type: 'canvas:patch'; ops: PatchOp[] }
-  | { type: 'canvas:styles'; css: string };
+  | { type: 'canvas:styles'; css: string }
+  /** While on, a click picks the element under it and the board never sees the click. */
+  | { type: 'canvas:pick'; on: boolean };
 
 export const knobMessage = (name: string, value: string | null): HostMessage => ({ type: 'canvas:knob', name, value });
 export const patchMessage = (ops: PatchOp[]): HostMessage => ({ type: 'canvas:patch', ops });
 export const stylesMessage = (css: string): HostMessage => ({ type: 'canvas:styles', css });
+export const pickMessage = (on: boolean): HostMessage => ({ type: 'canvas:pick', on });
 
 /** Up to this many changed elements are outlined per update. */
 export const MARKS_MAX = 5;
@@ -21,7 +25,28 @@ export const MARKS_MAX = 5;
 const finite = z.number().finite();
 const rectSchema = z.object({ x: finite, y: finite, w: finite, h: finite });
 
+/** A board's own script can post these too: text, folded and cut, never markup. */
+const line = (max: number) =>
+  z
+    .string()
+    .transform((value) => clip(value, max))
+    .pipe(z.string().min(1));
+
 const frameMessageSchema = z.discriminatedUnion('type', [
+  /** Pick on: the element under the pointer, frame px; null = none, or the page itself. */
+  z.object({ type: z.literal('canvas:hover'), rect: rectSchema.nullable() }),
+  /** Pick on: what a click picked; no `tag` = the whole board. */
+  z.object({
+    type: z.literal('canvas:picked'),
+    tag: line(TAG_MAX).optional(),
+    text: z
+      .string()
+      .transform((value) => clip(value, TEXT_MAX))
+      .optional(),
+    rect: rectSchema.nullable(),
+  }),
+  /** Pick off: a click on a control, named by its label or text. */
+  z.object({ type: z.literal('canvas:click'), text: z.string().transform((value) => clip(value, STEP_MAX)) }),
   /** `<a href="#<board>">` clicked; every other navigation is dropped in the frame. */
   z.object({ type: z.literal('canvas:link'), board: z.string().max(64) }),
   /** A wheel nothing in the board could scroll by, or a zoom gesture; frame px. */
