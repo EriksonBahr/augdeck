@@ -23,8 +23,8 @@ export function Save({ sid, panelId, content, wide }: SaveProps & { wide: boolea
   if (!content.draft) return null;
 
   if (!unsaved(content)) {
-    // The target is always `<cwd>/design/<file name>`; the cwd as the session spells it may be a link.
-    const path = `design/${content.savedTo?.split(/[\\/]/).pop() ?? ''}`;
+    // The target is always `<cwd>/design/<file or folder name>`; the cwd as the session spells it may be a link.
+    const path = `design/${content.savedTo?.replace(/[\\/]+$/, '').split(/[\\/]/).pop() ?? ''}`;
     return (
       <span className="canvas-saved" data-testid="canvas-saved" title={path}>
         <Icon name="check" />
@@ -39,7 +39,7 @@ export function Save({ sid, panelId, content, wide }: SaveProps & { wide: boolea
       className="canvas-primary"
       data-testid="canvas-save"
       aria-label={wide ? undefined : 'Save to project'}
-      title="Copy the file to design/ in the session's folder"
+      title={`Copy the ${content.pages === undefined ? 'file' : 'folder'} to design/ in the session's folder`}
       disabled={ask?.status === 'pending'}
       onClick={() => actions.saveCanvas(sid, panelId, false)}
     >

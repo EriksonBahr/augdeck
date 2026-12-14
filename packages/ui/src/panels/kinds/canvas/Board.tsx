@@ -33,8 +33,12 @@ export interface Pin {
 interface Page {
   source: string;
   styles: string;
+  sheets: Record<string, string>;
   knobs: Record<string, string>;
 }
+
+const sameRecord = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean =>
+  Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((key) => a[key] === b[key]);
 
 interface BoardProps {
   board: BoardDesign;
@@ -59,13 +63,13 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
   const [start, setStart] = useState(0);
   const [marks, setMarks] = useState<Rect[]>([]);
   const [hover, setHover] = useState<Rect | null>(null);
-  const wanted = useRef<Page>({ source: board.source, styles, knobs });
-  wanted.current = { source: board.source, styles, knobs };
+  const wanted = useRef<Page>({ source: board.source, styles, sheets: board.sheets, knobs });
+  wanted.current = { source: board.source, styles, sheets: board.sheets, knobs };
   const live = useRef<Page | null>(null);
 
   // A start reads what is wanted at that moment; later changes reach it as data.
   const baked = useMemo<Page>(() => wanted.current, [start]);
-  const srcDoc = useMemo(() => boardSrcdoc(baked.source, baked.styles, { knobs: baked.knobs }), [baked]);
+  const srcDoc = useMemo(() => boardSrcdoc(baked.source, baked.styles, { knobs: baked.knobs }, baked.sheets), [baked]);
 
   const restart = useCallback((): void => {
     live.current = null;
@@ -77,7 +81,8 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
     const current = live.current;
     if (current === null) return;
     const next = wanted.current;
-    if (next.source !== current.source) {
+    const patched = next.source !== current.source;
+    if (patched) {
       const ops = patchBoard(current.source, next.source);
       if (ops === 'reload') {
         restart();
@@ -85,7 +90,11 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
       }
       send(frame.current, patchMessage(ops));
     }
-    if (next.styles !== current.styles) send(frame.current, stylesMessage(next.styles));
+    // A patch may have put back a placeholder empty: the stylesheets follow every patch.
+    const sheets = Object.keys(next.sheets).length > 0;
+    if (next.styles !== current.styles || !sameRecord(next.sheets, current.sheets) || (patched && sheets)) {
+      send(frame.current, stylesMessage(next.styles, next.sheets));
+    }
     for (const name of new Set([...Object.keys(current.knobs), ...Object.keys(next.knobs)])) {
       const value = next.knobs[name] ?? null;
       if ((current.knobs[name] ?? null) !== value) send(frame.current, knobMessage(name, value));
@@ -94,7 +103,7 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
   }, [restart]);
 
   const knobsKey = JSON.stringify(knobs);
-  useEffect(sync, [board.source, styles, knobsKey, sync]);
+  useEffect(sync, [board.source, board.sheets, styles, knobsKey, sync]);
 
   useEffect(() => {
     if (live.current !== null) send(frame.current, pickMessage(picking));
@@ -152,6 +161,11 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
   return (
     <div className="canvas-board" data-testid="canvas-board" data-board={board.id} style={style}>
       <div className="canvas-board-head">
+        {place.heading === undefined ? null : (
+          <span className="canvas-section" data-testid="canvas-section" title={place.heading}>
+            {place.heading}
+          </span>
+        )}
         {picking ? (
           <button
             type="button"
@@ -216,4 +230,20 @@ function BoardView({ board, place, styles, knobs, onKnob, onReport, picking, pin
   );
 }
 
-export const Board = memo(BoardView);
+/** A page whose text did not change keeps its props by value: it neither renders nor hears anything. */
+export const Board = memo(
+  BoardView,
+  (a, b) =>
+    a.board === b.board &&
+    a.styles === b.styles &&
+    a.onKnob === b.onKnob &&
+    a.onReport === b.onReport &&
+    a.picking === b.picking &&
+    a.pins === b.pins &&
+    a.place.x === b.place.x &&
+    a.place.y === b.place.y &&
+    a.place.w === b.place.w &&
+    a.place.h === b.place.h &&
+    a.place.heading === b.place.heading &&
+    sameRecord(a.knobs, b.knobs),
+);

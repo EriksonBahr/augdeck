@@ -17,8 +17,8 @@ import { fit, nextStop, pan, wheelPixels, wheelZoom, zoomAt, type Camera, type S
 import { CommentBox } from './CommentBox';
 import { PendingList } from './PendingList';
 import { addStep, makeComment, type Pending, type Step, type Target } from './comments';
-import { bounds, placeBoards, type Placed, type Rect } from './layout';
-import { knobValues, parseDesign, type Design } from './parse';
+import { bounds, placeBoards, placeRows, type Placed, type Rect } from './layout';
+import { knobValues, linkTarget, parseDesign, type Design } from './parse';
 import { Toolbar } from './Toolbar';
 
 type CanvasContent = PanelContent['canvas'];
@@ -55,10 +55,17 @@ let nextComment = 0;
 
 const HOME: Camera = { x: 0, y: 0, zoom: 1 };
 
-const PROBLEM: Record<NonNullable<CanvasContent['problem']>, string> = {
-  missing: 'The file is gone: showing the last render. Writing it again brings it back.',
-  too_large: 'The file is over 512 KB: showing the last render.',
-  no_boards: 'The file has no board (<template data-board="id">): showing the last render.',
+const PROBLEM: Record<'file' | 'folder', Record<NonNullable<CanvasContent['problem']>, string>> = {
+  file: {
+    missing: 'The file is gone: showing the last render. Writing it again brings it back.',
+    too_large: 'The file is over 512 KB: showing the last render.',
+    no_boards: 'The file has no board (<template data-board="id">): showing the last render.',
+  },
+  folder: {
+    missing: 'The folder is gone: showing the last render. Writing a page again brings it back.',
+    too_large: 'The pages and stylesheets are over 1 MB: showing the last render.',
+    no_boards: 'The folder has no page (.html): showing the last render.',
+  },
 };
 
 export function Canvas({ content, panelId, sid }: { content: CanvasContent; panelId: string; sid: string }): JSX.Element {
@@ -90,22 +97,32 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     [key],
   );
 
-  const design = useMemo(() => parseDesign(content.html), [content.html]);
+  // A page whose text did not change is not parsed again and keeps its board.
   const lastGood = useRef<Design | null>(null);
+  const design = useMemo(
+    () => parseDesign({ html: content.html, pages: content.pages, styles: content.styles }, lastGood.current),
+    [content.html, content.pages, content.styles],
+  );
   if (design.boards.length > 0) lastGood.current = design;
   const shown = design.boards.length > 0 ? design : (lastGood.current ?? design);
 
-  const placed = useMemo(() => placeBoards(shown.boards), [shown]);
+  const placed = useMemo(() => (shown.folder ? placeRows(shown.boards) : placeBoards(shown.boards)), [shown]);
   const places = useMemo(() => new Map<string, Placed>(placed.map((p) => [p.id, p])), [placed]);
   const fileValues = useMemo(() => knobValues(shown.knobs, chosen['']), [shown, chosen]);
   const boardValues = useMemo(
-    () => new Map(shown.boards.map((b) => [b.id, { ...fileValues, ...knobValues(b.knobs, chosen[b.id]) }])),
+    () =>
+      new Map(
+        shown.boards.map((b) => [
+          b.id,
+          { ...Object.fromEntries(b.fileKnobs.map((name) => [name, fileValues[name] ?? ''])), ...knobValues(b.knobs, chosen[b.id]) },
+        ]),
+      ),
     [shown, chosen, fileValues],
   );
 
   const view = camera ?? HOME;
-  const latest = useRef({ view, size, places, picking });
-  latest.current = { view, size, places, picking };
+  const latest = useRef({ view, size, places, picking, folder: shown.folder });
+  latest.current = { view, size, places, picking, folder: shown.folder };
 
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -143,12 +160,13 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
 
   const onReport = useCallback(
     (id: string, report: BoardReport): void => {
-      const { view: at, size: room, places: all, picking: picks } = latest.current;
+      const { view: at, size: room, places: all, picking: picks, folder } = latest.current;
       switch (report.type) {
         case 'canvas:link': {
-          const target = all.get(report.board);
-          if (target === undefined) return;
-          step({ kind: 'open', board: report.board });
+          const board = linkTarget(report.href, id, folder);
+          const target = board === null ? undefined : all.get(board);
+          if (board === null || target === undefined) return;
+          step({ kind: 'open', board });
           if (room.w > 0 && room.h > 0) setCamera(fit(target, room));
           return;
         }
@@ -298,10 +316,15 @@ export function Canvas({ content, panelId, sid }: { content: CanvasContent; pane
     stopCommenting();
   };
 
+  const notes = content.notes ?? [];
   const problems =
     content.problem === undefined
-      ? design.problems
-      : [PROBLEM[content.problem], ...(design.boards.length > 0 ? design.problems : [])];
+      ? [...notes, ...design.problems]
+      : [
+          PROBLEM[shown.folder ? 'folder' : 'file'][content.problem],
+          ...notes,
+          ...(design.boards.length > 0 ? design.problems : []),
+        ];
 
   const layer = {
     transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,

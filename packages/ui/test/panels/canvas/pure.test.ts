@@ -30,7 +30,7 @@ const FILE = `<!doctype html>
 
 describe('parse · design file → boards', () => {
   it('reads boards, titles, sizes, knobs, shared styles and each board source', () => {
-    const design = parseDesign(FILE);
+    const design = parseDesign({ html: FILE });
     expect(design.problems).toEqual([]);
     expect(design.knobs).toEqual([{ name: 'theme', options: ['dark', 'light'] }]);
     expect(design.styles).toContain('body { margin: 0 }');
@@ -48,10 +48,12 @@ describe('parse · design file → boards', () => {
   });
 
   it('falls back to defaults and lists every value it could not use', () => {
-    const design = parseDesign(`<html data-knob-mode="only" data-zoom="2">
+    const design = parseDesign({
+      html: `<html data-knob-mode="only" data-zoom="2">
       <template data-board="a" data-w="50" data-h="big" data-x="10" data-colour="red"></template>
       <template data-board="a" data-knob-v="x|y|z|w|v|u|t|s|r"></template>
-      <template data-board="not a slug!"></template>`);
+      <template data-board="not a slug!"></template>`,
+    });
     expect(design.boards.map((b) => b.id)).toEqual(['a', 'a-2', 'board-3']);
     expect(design.boards[0]).toMatchObject({ w: DEFAULT_W, h: DEFAULT_H, x: null, y: null });
     expect(design.knobs).toEqual([]);
@@ -65,7 +67,7 @@ describe('parse · design file → boards', () => {
   it('caps knobs per scope at 6 and boards at 24', () => {
     const knobs = Array.from({ length: 7 }, (_, i) => `data-knob-k${i}="a|b"`).join(' ');
     const boards = Array.from({ length: BOARDS_MAX + 2 }, (_, i) => `<template data-board="b${i}"></template>`).join('');
-    const design = parseDesign(`<html ${knobs}>${boards}`);
+    const design = parseDesign({ html: `<html ${knobs}>${boards}` });
     expect(design.knobs).toHaveLength(6);
     expect(design.boards).toHaveLength(BOARDS_MAX);
     expect(design.problems.some((p) => p.includes('over 6 knobs'))).toBe(true);
@@ -74,10 +76,10 @@ describe('parse · design file → boards', () => {
 
   it('never throws, whatever the text', () => {
     for (const text of ['', '<<<>>>', '<template data-board>', '\u0000￿', '<html data-knob-="|">', 'x'.repeat(10_000)]) {
-      const design = parseDesign(text);
+      const design = parseDesign({ html: text });
       expect(Array.isArray(design.problems)).toBe(true);
     }
-    expect(parseDesign('').problems[0]).toContain('no board');
+    expect(parseDesign({ html: '' }).problems[0]).toContain('no board');
   });
 
   it('a chosen knob value holds while it is an option; otherwise the first option', () => {

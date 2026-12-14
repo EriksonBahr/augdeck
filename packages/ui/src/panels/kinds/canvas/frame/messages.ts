@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { slugSchema } from '@augdeck/shared';
 import { fromFrame } from '../../html/bridge';
 import { clip, STEP_MAX, TAG_MAX, TEXT_MAX } from '../comments';
 import type { PatchOp } from '../patch';
@@ -11,17 +10,24 @@ import type { PatchOp } from '../patch';
 export type HostMessage =
   | { type: 'canvas:knob'; name: string; value: string | null }
   | { type: 'canvas:patch'; ops: PatchOp[] }
-  | { type: 'canvas:styles'; css: string }
+  /** The shared styles, and the CSS of each stylesheet placeholder by its key. */
+  | { type: 'canvas:styles'; css: string; sheets: Record<string, string> }
   /** While on, a click picks the element under it and the board never sees the click. */
   | { type: 'canvas:pick'; on: boolean };
 
 export const knobMessage = (name: string, value: string | null): HostMessage => ({ type: 'canvas:knob', name, value });
 export const patchMessage = (ops: PatchOp[]): HostMessage => ({ type: 'canvas:patch', ops });
-export const stylesMessage = (css: string): HostMessage => ({ type: 'canvas:styles', css });
+export const stylesMessage = (css: string, sheets: Record<string, string> = {}): HostMessage => ({
+  type: 'canvas:styles',
+  css,
+  sheets,
+});
 export const pickMessage = (on: boolean): HostMessage => ({ type: 'canvas:pick', on });
 
 /** Up to this many changed elements are outlined per update. */
 export const MARKS_MAX = 5;
+/** A followed link's `href`, as long as the frame reports it. */
+export const HREF_MAX = 2000;
 
 const finite = z.number().finite();
 const rectSchema = z.object({ x: finite, y: finite, w: finite, h: finite });
@@ -48,8 +54,8 @@ const frameMessageSchema = z.discriminatedUnion('type', [
   }),
   /** Pick off: a click on a control, named by its label or text. */
   z.object({ type: z.literal('canvas:click'), text: z.string().transform((value) => clip(value, STEP_MAX)) }),
-  /** `<a href="#<board>">` clicked; every other navigation is dropped in the frame. */
-  z.object({ type: z.literal('canvas:link'), board: slugSchema }),
+  /** A relative link followed, `href` as written; the host resolves it. All navigation is dropped in the frame. */
+  z.object({ type: z.literal('canvas:link'), href: z.string().min(1).max(HREF_MAX) }),
   /** A wheel nothing in the board could scroll by, or a zoom gesture; frame px. */
   z.object({
     type: z.literal('canvas:wheel'),

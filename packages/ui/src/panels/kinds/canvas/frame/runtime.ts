@@ -19,6 +19,7 @@ export function canvasRuntime(win: Window, boot: Boot): void {
   const marksMax = 5;
   const tagMax = 300;
   const textMax = 120;
+  const hrefMax = 2000;
   const controls =
     'button, input, select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], ' +
     '[role="checkbox"], [role="radio"], [role="switch"], [role="option"]';
@@ -191,6 +192,11 @@ export function canvasRuntime(win: Window, boot: Boot): void {
       case 'canvas:styles': {
         const style = doc.querySelector('style[data-augdeck-shared]');
         if (style !== null) style.textContent = data.css;
+        for (const sheet of Array.from(doc.querySelectorAll('style[data-augdeck-link]'))) {
+          const css = data.sheets[sheet.getAttribute('data-augdeck-link') ?? ''];
+          const text = typeof css === 'string' ? css : '';
+          if (sheet.textContent !== text) sheet.textContent = text;
+        }
         return;
       }
       case 'canvas:patch': {
@@ -274,7 +280,7 @@ export function canvasRuntime(win: Window, boot: Boot): void {
       }
       event.preventDefault();
       const href = link.getAttribute('href') ?? '';
-      if (href.length > 1 && href.charAt(0) === '#') post({ type: 'canvas:link', board: href.slice(1, 65) });
+      if (href !== '' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) post({ type: 'canvas:link', href: href.slice(0, hrefMax) });
     },
     true,
   );

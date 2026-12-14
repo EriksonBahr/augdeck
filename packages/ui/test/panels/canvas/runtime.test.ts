@@ -11,6 +11,7 @@ import {
   type HostMessage,
 } from '../../../src/panels/kinds/canvas/frame/messages';
 import { canvasRuntime } from '../../../src/panels/kinds/canvas/frame/runtime';
+import { parseDesign } from '../../../src/panels/kinds/canvas/parse';
 import { patchBoard, type PatchOp } from '../../../src/panels/kinds/canvas/patch';
 import { HTML_CSP } from '../../../src/panels/kinds/html/wrapper';
 
@@ -35,8 +36,8 @@ interface Board {
 const opened: JSDOM[] = [];
 
 /** The whole srcdoc, scripts on: the runtime and the board's own script run as they would in the frame. */
-function open(source: string, knobs: Record<string, string> = {}, styles = ''): Board {
-  const dom = new JSDOM(boardSrcdoc(source, styles, { knobs }), { runScripts: 'dangerously' });
+function open(source: string, knobs: Record<string, string> = {}, styles = '', sheets: Record<string, string> = {}): Board {
+  const dom = new JSDOM(boardSrcdoc(source, styles, { knobs }, sheets), { runScripts: 'dangerously' });
   opened.push(dom);
   const win = dom.window as unknown as Window;
   const sent: unknown[] = [];
@@ -156,6 +157,39 @@ describe('frame runtime · commands', () => {
     expect(board.doc.querySelector('style[data-augdeck-shared]')?.textContent).toBe('p{color:blue}');
   });
 
+  it('styles: each stylesheet placeholder takes its CSS by key, from the start and on every update', () => {
+    const page = parseDesign({
+      html: '',
+      pages: [{ file: 'a.html', html: '<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="gone.css"><p>a</p>' }],
+      styles: [{ file: 'kit.css', css: 'p{color:red}</style><script>bad()</script>' }],
+    }).boards[0];
+    if (page === undefined) throw new Error('no page');
+    const board = open(page.source, {}, '', page.sheets);
+    const sheet = (key: string): string | null | undefined => board.doc.querySelector(`style[data-augdeck-link="${key}"]`)?.textContent;
+    expect(sheet('kit.css')).toBe('p{color:red}<\\/style><script>bad()</script>');
+    expect([...board.doc.querySelectorAll('script')].some((script) => script.textContent?.includes('bad()'))).toBe(false);
+    board.command(stylesMessage('', { 'kit.css': 'p{color:blue}', 'gone.css': 'p{margin:0}' }));
+    expect([sheet('kit.css'), sheet('gone.css')]).toEqual(['p{color:blue}', 'p{margin:0}']);
+    board.command(stylesMessage('', { constructor: 'x' }));
+    expect([sheet('kit.css'), sheet('gone.css')]).toEqual(['', '']);
+  });
+
+  it('a page: its <html> and <body> attributes join the root and the body after the runtime set the knobs; it patches as a board does', () => {
+    const page = (text: string): string =>
+      `<!doctype html><html data-w="390" data-knob-theme="light|dark"><head><title>Cart</title></head><body class="shop"><h1>${text}</h1>${COUNTER.replace('<main><h1>Cart</h1>', '<main>')}</body></html>`;
+    const first = parseDesign({ html: '', pages: [{ file: 'cart.html', html: page('Cart') }] }).boards[0]?.source ?? '';
+    const board = open(first, { theme: 'dark' });
+    expect(board.doc.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(board.doc.documentElement.getAttribute('data-w')).toBe('390');
+    expect(board.doc.body.className).toBe('shop');
+    board.doc.getElementById('add')?.dispatchEvent(new board.dom.window.MouseEvent('click', { bubbles: true }));
+    const next = parseDesign({ html: '', pages: [{ file: 'cart.html', html: page('Your cart').replace('"shop"', '"shop open"') }] }).boards[0]?.source ?? '';
+    patch(board, first, next);
+    expect(board.doc.querySelector('h1')?.textContent).toBe('Your cart');
+    expect(board.doc.body.className).toBe('shop open');
+    expect(board.doc.getElementById('n')?.textContent).toBe('1');
+  });
+
   it('ignores commands from any window but its parent', () => {
     const board = open('<p>a</p>');
     const other = new JSDOM('').window;
@@ -168,16 +202,23 @@ describe('frame runtime · commands', () => {
 });
 
 describe('frame runtime · reports', () => {
-  it('a link to a board is reported; every link is kept from navigating', () => {
-    const board = open('<a id="to" href="#pay">pay</a><a id="out" href="https://example.com"><b>out</b></a>');
+  it('a relative link is reported as written; every link is kept from navigating', () => {
+    const board = open(
+      '<a id="to" href="#pay">pay</a><a id="out" href="https://example.com"><b>out</b></a>' +
+        '<a id="page" href="../02-pay.html?x=1#top">page</a><a id="far" href="//cdn.example.com/x">far</a>',
+    );
     const to = new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
     board.doc.getElementById('to')?.dispatchEvent(to);
     expect(to.defaultPrevented).toBe(true);
-    expect(board.sent).toContainEqual({ type: 'canvas:link', board: 'pay' });
-    const out = new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
-    board.doc.querySelector('#out b')?.dispatchEvent(out);
-    expect(out.defaultPrevented).toBe(true);
+    expect(board.sent).toContainEqual({ type: 'canvas:link', href: '#pay' });
+    for (const selector of ['#out b', '#far']) {
+      const out = new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+      board.doc.querySelector(selector)?.dispatchEvent(out);
+      expect(out.defaultPrevented).toBe(true);
+    }
     expect(board.sent).toHaveLength(1);
+    board.doc.getElementById('page')?.dispatchEvent(new board.dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(board.sent.at(-1)).toEqual({ type: 'canvas:link', href: '../02-pay.html?x=1#top' });
   });
 
   it('a zoom gesture always goes to the canvas, even over a scroller', () => {
@@ -263,7 +304,8 @@ describe('frame runtime · reports', () => {
 
   it('every report the runtime sends is a message the host accepts', () => {
     const reports = [
-      { type: 'canvas:link', board: 'pay' },
+      { type: 'canvas:link', href: '#pay' },
+      { type: 'canvas:link', href: 'errors/01-declined.html' },
       { type: 'canvas:wheel', dx: 0, dy: 5, mode: 0, zoom: false, x: 0, y: 0 },
       { type: 'canvas:changed', rects: [{ x: 1, y: 2, w: 3, h: 4 }] },
       { type: 'canvas:restart' },

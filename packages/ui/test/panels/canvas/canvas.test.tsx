@@ -220,11 +220,12 @@ describe('canvas · camera', () => {
     renderCanvas(file());
     loadAll();
     const before = transform();
-    postFrom(frameOf('cart').contentWindow, { type: 'canvas:link', board: 'nowhere' });
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:link', href: '#nowhere' });
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:link', href: 'pay' });
     expect(transform()).toBe(before);
-    postFrom(window, { type: 'canvas:link', board: 'pay' });
+    postFrom(window, { type: 'canvas:link', href: '#pay' });
     expect(transform()).toBe(before);
-    postFrom(frameOf('cart').contentWindow, { type: 'canvas:link', board: 'pay' });
+    postFrom(frameOf('cart').contentWindow, { type: 'canvas:link', href: '#pay' });
     const camera = fit({ x: 390 + GAP, y: 0, w: 390, h: 844 }, VIEW);
     expect(transform()).toBe(`translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`);
   });
@@ -541,8 +542,8 @@ describe('canvas · comments', () => {
     const [cart, pay] = [frameOf('cart'), frameOf('pay')];
     fireEvent.click(within(boardOf('cart')).getByRole('radio', { name: 'full' }));
     postFrom(cart.contentWindow, { type: 'canvas:click', text: 'Add to cart' });
-    postFrom(cart.contentWindow, { type: 'canvas:link', board: 'pay' });
-    postFrom(cart.contentWindow, { type: 'canvas:link', board: 'nowhere' });
+    postFrom(cart.contentWindow, { type: 'canvas:link', href: '#pay' });
+    postFrom(cart.contentWindow, { type: 'canvas:link', href: '#nowhere' });
     for (const spy of spies.values()) spy.mockClear();
 
     fireEvent.click(toggle());

@@ -109,8 +109,10 @@ function bodyOf(source: string): HTMLElement {
 export function patchBoard(previous: string, next: string): Patch {
   if (previous === next) return [];
   const ops: PatchOp[] = [];
+  const [before, after] = [bodyOf(previous), bodyOf(next)];
   try {
-    diffChildren(bodyOf(previous), bodyOf(next), [], ops);
+    diffAttributes(before, after, [], ops);
+    diffChildren(before, after, [], ops);
   } catch (error) {
     if (error instanceof Reload) return 'reload';
     throw error;
