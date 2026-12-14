@@ -36,13 +36,21 @@ Two tiers. Each proves what the other cannot, and neither stands in for the othe
 
 ## Generated panels (`@generative`)
 
-The agent designs a live panel from a request in plain operator language. Three layers decide.
+The agent designs a live panel (`generated-panels.feature`) or a canvas (`generated-canvas.feature`) from a request in plain operator language. Three layers decide.
 
 | Layer | Checks | Decided by | Fails the run |
 |---|---|---|---|
 | 1 health | an `app` panel of the session appears; frame renders with no error box and no CSP violation; real content of non-zero height; the reported height settles; no horizontal overflow at the default, a narrower and a wider dock; the view survives both resizes; view and state within the C3 limits | code | yes |
 | 2 behaviour | each requested capability is a control (role and name, or visible text, matched loosely); using it changes what the panel shows; no error box; looking around costs no turn; where the request asks for a report back, the click reaches the agent as a panel action and the session reacts | code | yes |
 | 3 rubric | screenshots of the main states and the frame text, with the request, answered by `claude -p` (`E2E_JUDGE_MODEL`, default `sonnet`) as yes/no JSON per fixed question; questions are critical or advisory | model | a critical "no" does; an advisory "no" is reported; an answer that is not the JSON asked for fails the judge step, once retried |
+
+A canvas, decided by the same rules:
+
+| Layer | Checks |
+|---|---|
+| 1 health | a `canvas` panel of the session appears (an `app` or `html` one instead fails); at least two boards; no `problem`, no `notes`, no notice; every board has real content of non-zero height and no horizontal overflow at its own size; the boards log no error and no CSP violation; the design within the C3 limits; a design the request keeps is a folder inside the session folder, with a `README.md` |
+| 2 behaviour | each screen the request names is a board (title matched loosely); where the request implies a flow, a link on one named board fits the view to the next; every option of every knob changes what a board shows; each variation the request names is a knob option or a board, or a named knob shared by the boards; pan, zoom, a knob and a link cost no turn |
+| 3 rubric | as above, from each board drawn at its own size, the whole canvas fitted, up to two fitted after a knob switch, and the boards' text |
 
 - Every run attaches the request, screenshots, frame text, the view the agent sent and the judge's answers.
 - `pnpm e2e:generative:rate --runs N` repeats the set (default 3) as separate runs and prints the pass rate per request and per layer; nothing is retried inside a run. A single `pnpm e2e` fails on any failed layer.
@@ -59,7 +67,7 @@ The agent designs a live panel from a request in plain operator language. Three 
 | `packages/daemon/src/state/**`, C4 | `@state @fleet @parking @history @groups` |
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
 | `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @feedback @generative` |
-| `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @generative` |
+| `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @canvas @generative` |
 | `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
 | `packages/ui/src/panels/kinds/html/**` | `@panels-html @panels-app` |

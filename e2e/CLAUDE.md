@@ -54,6 +54,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | canvas | `steps/canvas.ts` | a design file "f" of two boards in "folder" · a design folder "f" of two pages and a section in "folder" · I ask "x" to open the design file / folder "f" as the canvas "id" titled "t" · I ask "x" to replace "a" with "b" in the design file / stylesheet "f" with its Edit tool · the canvas shows the boards "a" and "b" · the canvas shows the boards "a" and "b" in a row, and "c" in a row below headed "s" · I click the link "l" on the board "t" · the canvas view is on the board "t" · the headings of the board "t" are drawn in "color" · I open the design "d" from the Designs menu · the panel titled "t" is in front · I click "B" on the board "t" N times · the board "t" shows "text" · I remember the board "t" · the board "t" is the same one · I click inside the board "t" · I drag the canvas background · I turn comments on in the canvas · I press esc in the canvas · comments are off in the canvas · I comment "c" on the button "B" of the board "t" / on the whole board "t" · the canvas holds N comments / no comment · I tell "x" to answer my canvas comments with their capital words / the heading of the first as its goal · I send the canvas comments · "x" took the comments as one turn · I save the canvas to the project · the canvas says it was saved to "p" · the file "p" in "folder" holds the design file "f" · the folder "p" in "folder" holds the design folder "f" |
 | groups, history, feedback | `steps/group.ts`, `steps/history.ts`, `steps/feedback.ts` | create / rename / remove / select a group · the group "g" names "x" · "x" sits inside the group "g" / is a loose session · I move "x" to the group "g" / take "x" out of its group from its fleet row menu · the fleet is scoped to · archive · history · palette · report / open an issue about a missing circular gauge · review on GitHub (stubbed) · dismiss |
 | generated panels | `steps/generated-panel.ts` | I ask "x" in plain words for "…", judged by the "<rubric>" rubric · builds a live panel · is healthy · offers "<capabilities>" · costs no turn · the judge finds … meets its rubric |
+| generated canvas | `steps/generated-canvas.ts` | "x" opens a canvas for it · the generated canvas is kept as "a folder in the project" · is healthy · has a board for each of "a, b" · a link … leads "a > b" · varies "a, b" / "name: a, b", and each knob changes what a board shows · I pan and zoom the generated canvas; then the generated-panel phrases for no turn and the judge |
 | desktop | `steps/desktop.ts` | I start the desktop app [on the same home and port] · its window shows … · on macOS its tab strip is the window's title bar · I quit the desktop app · nothing the app started is left running |
 
 ## Privacy
@@ -80,7 +81,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@layout` | area | docks, rails, zen |
 | `@expand` | area | a context dock panel opened over the window and back |
 | `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes; review comments sent to the session |
-| `@canvas` | area | `canvas` panels: boards from a design file, live edits, comments sent to the session, save |
+| `@canvas` | area | `canvas` panels: boards from a design file, live edits, comments sent to the session, save; a design drawn from a plain request (`@generative`) |
 | `@persistence` | area | restart, crash, resume |
 | `@groups` | area | groups, fleet scope, context menu |
 | `@parking` | area | park and resume |
@@ -90,7 +91,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@desktop` | area | the Electron app; opt-in (`pnpm e2e:desktop`) |
 | `@smoke` | slice | a few minutes touching every area |
 | `@journey` | slice | an operator's sitting, many areas chained |
-| `@generative` | slice | the agent designs a panel from a plain request; judged |
+| `@generative` | slice | the agent designs a live panel or a canvas from a plain request; judged |
 | `@no-agent` | mode | opens no session; no `claude` needed |
 | `@fixme` | status | pins a reported product bug; skipped until the fix lands; a `Known bug:` line under the scenario says which |
 
@@ -105,7 +106,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/daemon/src/state/**`, C4 | `@state @fleet @parking @history @groups` |
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
 | `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @feedback @generative` |
-| `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @generative` |
+| `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @canvas @generative` |
 | `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
 | `packages/ui/src/panels/kinds/html/**` | `@panels-html @panels-app` |
