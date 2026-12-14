@@ -23,6 +23,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `/releases/latest`, which skips pre-releases.
 - Builds that auto-update (Linux; signed macOS and Windows) accept pre-releases. Not verified on
   a Linux machine.
+- Permission prompts: on, as Claude Code ships. `AUGDECK_SKIP_PERMISSIONS=1` or the app's
+  `--skip-permissions` starts sessions with `--dangerously-skip-permissions` (the default until
+  `v0.9.0`).
 - Licence: MIT.
 
 **Interface refresh, `v0.9.0`**
@@ -119,7 +122,6 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Never exercised: an automatic update end to end, and the installers on Windows and Linux.
 - Validated on macOS and Windows. The Linux installers have never been opened.
 - Remote access through a proxy is refused by the origin guard; an allowlist is undecided.
-- `--dangerously-skip-permissions` as the default.
 - Code comparator (`proposals/P04-code-comparator.md`): F37 and F39 (review comments sent to the
   session) are done; the rest of the proposal is undecided.
 - F22 was designed on the runner pool and needs a redesign before any work.

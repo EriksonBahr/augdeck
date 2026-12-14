@@ -69,8 +69,6 @@ counter in the window title.
 
 **Not there yet:** git worktree isolation per session; answering permission prompts outside the terminal; any remote or mobile access (the daemon refuses non-loopback origins); support for agents other than Claude
 Code; signed and notarized installers and end-to-end auto-update; validation on Windows and Linux.
-Sessions currently start with Claude Code's permission prompts bypassed by default (configurable). That default is
-under review.
 
 ## Where the alternatives are stronger
 

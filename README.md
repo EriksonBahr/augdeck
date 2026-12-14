@@ -93,8 +93,8 @@ its own, the daemon logs to its terminal.
 
 - The daemon listens on `127.0.0.1` only and refuses any request whose origin or host is not
   local, so a web page cannot reach it. There is no remote access yet.
-- **Sessions start Claude Code with `--dangerously-skip-permissions` by default**: Claude does not
-  ask before running a tool. Set `AUGDECK_SKIP_PERMISSIONS=0` to get the prompts back.
+- Claude Code asks before it runs a tool, as it does in any terminal. AugDeck changes none of
+  its permission settings.
 - More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## Configuration
@@ -103,7 +103,7 @@ its own, the daemon logs to its terminal.
 |---|---|---|
 | `AUGDECK_HOME` | `~/.augdeck` | Where state, config and logs live |
 | `AUGDECK_PORT` | `7777` | The daemon's port on `127.0.0.1` |
-| `AUGDECK_SKIP_PERMISSIONS` | on | `0` makes Claude Code ask before running tools |
+| `AUGDECK_SKIP_PERMISSIONS` | off | `1` starts every session with `--dangerously-skip-permissions`; the desktop app takes `--skip-permissions` for the same |
 | `AUGDECK_CMD` | `claude` | The command each tab runs |
 
 Per-user settings live in `config.json` and `keybindings.json` in that home.

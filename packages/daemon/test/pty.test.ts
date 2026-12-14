@@ -218,11 +218,16 @@ describe('PtyManager', () => {
     expect(exits[0]).toBe('s_bad');
   });
 
-  it('passes --plugin-dir and --resume to claude', async () => {
+  it('passes --plugin-dir, --resume and the opted-in skip flag to claude', async () => {
     const home = makeHome();
     const pluginDir = join(home, 'plugin');
     mkdirSync(pluginDir);
-    const manager = new PtyManager({ home, command: fakeBinary(home, 'claude'), pluginDir });
+    const manager = new PtyManager({
+      home,
+      command: fakeBinary(home, 'claude'),
+      pluginDir,
+      env: { ...process.env, AUGDECK_SKIP_PERMISSIONS: '1' },
+    });
     managers.push(manager);
 
     manager.spawn({ sid: 's_claude', cwd: tmpdir(), resume: 'sess-42' });
@@ -239,13 +244,13 @@ describe('PtyManager', () => {
     );
   });
 
-  it('drops --dangerously-skip-permissions when AUGDECK_SKIP_PERMISSIONS is off', async () => {
+  it.each([undefined, '0'])('leaves --dangerously-skip-permissions out with AUGDECK_SKIP_PERMISSIONS=%s', async (value) => {
     const home = makeHome();
     const manager = new PtyManager({
       home,
       command: fakeBinary(home, 'claude'),
       pluginDir: null,
-      env: { ...process.env, AUGDECK_SKIP_PERMISSIONS: '0' },
+      env: { ...process.env, AUGDECK_SKIP_PERMISSIONS: value },
     });
     managers.push(manager);
 

@@ -10,7 +10,7 @@ Given('AugDeck is running', async ({ deck, app }) => {
 });
 
 /**
- * AugDeck stops passing the skip flag. Claude Code runs without the operator's user settings and
+ * AugDeck runs as it ships, without the skip flag. Claude Code runs without the operator's user settings and
  * the project folders ask before tools: their hooks or auto mode would answer first.
  */
 Given('AugDeck asks before the agent uses a tool', async ({ deck, world }) => {

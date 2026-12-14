@@ -12,6 +12,7 @@ import {
   daemonPath,
   dockIcon,
   lastLines,
+  launchEnv,
   menuTemplate,
   navigationVerdict,
   userDataDir,
@@ -216,6 +217,7 @@ async function boot(): Promise<void> {
         cwd: root,
         env: {
           ...process.env,
+          ...launchEnv(process.argv),
           AUGDECK_PORT: String(port),
           AUGDECK_HOME: home,
           PATH: daemonPath(process.env['PATH'], homedir(), process.platform),

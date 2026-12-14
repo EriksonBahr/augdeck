@@ -143,6 +143,13 @@ export function menuTemplate(
   ];
 }
 
+export const SKIP_PERMISSIONS_FLAG = '--skip-permissions';
+
+/** What the app's own arguments add to the daemon's environment. */
+export function launchEnv(argv: readonly string[]): NodeJS.ProcessEnv {
+  return argv.includes(SKIP_PERMISSIONS_FLAG) ? { AUGDECK_SKIP_PERMISSIONS: '1' } : {};
+}
+
 /** Signing is decided by electron-builder's own variables and nothing else. */
 export function signingConfigured(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): boolean {
   if (platform === 'darwin') return Boolean(env['CSC_LINK'] || env['CSC_NAME']);

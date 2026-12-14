@@ -7,6 +7,7 @@ import {
   daemonPath,
   isHealthy,
   lastLines,
+  launchEnv,
   menuTemplate,
   navigationVerdict,
   signingConfigured,
@@ -45,6 +46,13 @@ describe('userDataDir', () => {
   it('keeps the platform default otherwise', () => {
     expect(userDataDir({})).toBeNull();
     expect(userDataDir({ AUGDECK_HOME: '' })).toBeNull();
+  });
+});
+
+describe('launchEnv', () => {
+  it('turns --skip-permissions into the daemon variable and adds nothing otherwise', () => {
+    expect(launchEnv(['/App/AugDeck', '--skip-permissions'])).toEqual({ AUGDECK_SKIP_PERMISSIONS: '1' });
+    expect(launchEnv(['/App/AugDeck'])).toEqual({});
   });
 });
 

@@ -26,7 +26,7 @@ import {
 } from './processes.js';
 
 export interface DeckSettings {
-  /** `false` brings Claude Code's permission prompts back (AUGDECK_SKIP_PERMISSIONS=0). */
+  /** `true` starts sessions with the skip flag (AUGDECK_SKIP_PERMISSIONS=1); `false` is the product's default. */
   skipPermissions: boolean;
   /** Sessions run `false` instead of Claude Code: for scenarios that never open one. */
   noAgent: boolean;
@@ -134,7 +134,7 @@ export class Deck {
         : claudeWithoutUserSettings();
     // Claude Code reads it before its settings file, and the daemon hands its env to every session.
     env['ANTHROPIC_MODEL'] = MODEL;
-    if (!settings.skipPermissions) env['AUGDECK_SKIP_PERMISSIONS'] = '0';
+    if (settings.skipPermissions) env['AUGDECK_SKIP_PERMISSIONS'] = '1';
 
     this.starts += 1;
     const logFile = join(ensureDir(join(runRoot(), 'logs')), `${this.slug}-${this.port}-${this.starts}.log`);
