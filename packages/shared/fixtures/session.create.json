@@ -40,6 +40,13 @@
       "ts": 1754150400000,
       "t": "session.create",
       "data": { "cwd": "/Users/dev/api", "groupName": "release" }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "resume": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f", "asleep": true }
     }
   ],
   "invalid": [
@@ -56,6 +63,13 @@
       "ts": 1754150400000,
       "t": "session.create",
       "data": { "cwd": "/Users/dev/api", "groupName": "  " }
+    },
+    {
+      "v": 1,
+      "seq": 0,
+      "ts": 1754150400000,
+      "t": "session.create",
+      "data": { "cwd": "/Users/dev/api", "asleep": true }
     }
   ]
 }

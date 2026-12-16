@@ -86,6 +86,8 @@ export interface CreateSessionInput {
   name?: string;
   /** Existing Claude Code session id: the tab continues that conversation (`--resume`). */
   resume?: string;
+  /** C4 3.2.0: born `parked`, without a process. */
+  asleep?: boolean;
   /** F29: the session is born inside this group, in the same upsert that creates it. */
   gid?: string;
 }

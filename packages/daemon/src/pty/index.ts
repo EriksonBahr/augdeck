@@ -1,6 +1,7 @@
 import { PtyManager } from './manager.js';
 import type { PtyLike } from '../seams.js';
 
+export { claudeExecutable, withoutParentSession } from './manager.js';
 export { PtyManager };
 export type { PtyManagerEvents, PtyManagerOptions } from './manager.js';
 

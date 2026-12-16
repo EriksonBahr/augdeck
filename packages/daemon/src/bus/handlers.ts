@@ -81,7 +81,7 @@ export function registerRuntimeHandlers(host: HandlerHost, ctx: RuntimeContext):
     ctx.pty()?.resize(sid, cols, rows);
   });
 
-  on(host, 'session.create', ({ cwd, name, resume, gid, groupName }, client) => {
+  on(host, 'session.create', ({ cwd, name, resume, asleep, gid, groupName }, client) => {
     const registry = ctx.registry();
     if (!registry) {
       ctx.sendTo(client, 'error', { code: 'no_registry', msg: 'session registry unavailable' });
@@ -114,6 +114,7 @@ export function registerRuntimeHandlers(host: HandlerHost, ctx: RuntimeContext):
       cwd: resolved,
       ...(name === undefined ? {} : { name }),
       ...(resume === undefined ? {} : { resume }),
+      ...(asleep === undefined ? {} : { asleep }),
       ...(group.gid === undefined ? {} : { gid: group.gid }),
     });
     log.info({ sid: session.sid, cwd: resolved, resumed: resume ?? null }, 'session created');

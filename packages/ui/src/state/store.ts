@@ -5,6 +5,7 @@ import {
   type DiffScope,
   type FeedbackItem,
   type Group,
+  type LiveSession,
   type Panel,
   type ServerData,
   type ServerMessage,
@@ -66,6 +67,8 @@ export interface AugDeckState {
   lookups: Map<string, string | null>;
   /** Directories this daemon has seen work in, ranked by use; asked for when a dialog needs them. */
   recentCwds: ServerData['cwd.recent.ok']['items'];
+  /** F47: open outside this daemon, newest first; `null` until `session.live` is first answered. */
+  liveSessions: LiveSession[] | null;
   focusedSid: string | null;
   lastError: ServerError | null;
   /** By sid. A refusal answering one of these is said in the dock, not as `lastError`. */
@@ -107,6 +110,7 @@ function initialData(): AugDeckData {
     feedback: new Map(),
     lookups: new Map(),
     recentCwds: [],
+    liveSessions: null,
     focusedSid: null,
     lastError: null,
     gitDiffs: new Map(),
@@ -310,6 +314,8 @@ export const useAugDeckStore = create<AugDeckState>((set, get) => ({
         }
         case 'cwd.recent.ok':
           return { ...base, recentCwds: message.data.items };
+        case 'session.live.ok':
+          return { ...base, liveSessions: message.data.items };
         case 'git.diff.ok': {
           const gitDiffs = answer(state.gitDiffs, message.data.reqId, { status: 'ok' });
           return gitDiffs === null ? base : { ...base, gitDiffs };

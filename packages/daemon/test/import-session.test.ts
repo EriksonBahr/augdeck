@@ -37,6 +37,17 @@ describe('importing an existing conversation', () => {
     expect(session.claudeSessionId).toBe('abc-123');
   });
 
+  it('is born parked, without a process, when asked to stay asleep', () => {
+    const pty = new RecordingPty();
+    const registry = new SessionRegistry();
+    registry.bindPty(pty);
+
+    const session = registry.create({ cwd: '/tmp/x', resume: 'abc-123', asleep: true });
+
+    expect(pty.spawned).toEqual([]);
+    expect(session).toMatchObject({ state: 'parked', claudeSessionId: 'abc-123', parkedAt: session.createdAt });
+  });
+
   it('leaves a plain session untouched', () => {
     const pty = new RecordingPty();
     const registry = new SessionRegistry();
@@ -88,6 +99,37 @@ describe('session.create over the wire', () => {
       await new Promise((r) => setTimeout(r, 50));
     }
     expect(seen[0]).toBe('conv-9');
+    socket.close();
+  });
+
+  it('keeps an asleep import without a process until its first attach', async () => {
+    const { registry, pty } = daemon.context;
+    const states: string[] = [];
+    registry.onUpsert((s) => {
+      if (s.name === 'sleeper') states.push(s.state);
+    });
+    const { WebSocket } = await import('ws');
+    const socket = new WebSocket(`ws://127.0.0.1:${daemon.port}/ws`);
+    await new Promise<void>((res, rej) => {
+      socket.once('open', () => res());
+      socket.once('error', rej);
+    });
+    const send = (t: string, data: unknown): void =>
+      socket.send(JSON.stringify({ v: 1, seq: 0, ts: Date.now(), t, data }));
+    const until = async (done: () => boolean): Promise<void> => {
+      const deadline = Date.now() + 5000;
+      while (Date.now() < deadline && !done()) await new Promise((r) => setTimeout(r, 20));
+    };
+
+    send('session.create', { cwd: tmpdir(), name: 'sleeper', resume: 'conv-10', asleep: true, groupName: 'tmp' });
+    await until(() => states.length > 0);
+    const session = registry.list().find((s) => s.name === 'sleeper');
+    expect(session).toMatchObject({ state: 'parked', claudeSessionId: 'conv-10', gid: expect.any(String) });
+    expect(pty.has(session?.sid ?? '')).toBe(false);
+
+    send('attach', { sid: session?.sid, cols: 80, rows: 24 });
+    await until(() => states.includes('starting'));
+    expect(states.slice(0, 2)).toEqual(['parked', 'starting']);
     socket.close();
   });
 });

@@ -111,8 +111,8 @@ describe('App', () => {
     act(() => socket.onopen?.());
     expect(screen.getByTestId('status').textContent).toBe('connected · 0 sessions');
 
-    expect(socket.sent).toHaveLength(1);
-    expect(JSON.parse(socket.sent[0] as string).t).toBe('hello.client');
+    // The empty window asks what is open elsewhere (F47), after the handshake.
+    expect(socket.sent.map((raw) => (JSON.parse(raw) as { t: string }).t)).toEqual(['hello.client', 'session.live']);
 
     act(() =>
       socket.onmessage?.({

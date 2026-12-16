@@ -36,6 +36,8 @@ const REQUIRED = [
   'session.restore',
   'session.history',
   'session.history.ok',
+  'session.live',
+  'session.live.ok',
   'feedback.upsert',
   'feedback.removed',
   'feedback.open',

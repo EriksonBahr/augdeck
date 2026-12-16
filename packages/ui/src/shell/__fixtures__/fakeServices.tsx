@@ -4,6 +4,7 @@ import type {
   ClientMessageType,
   FeedbackItem,
   Group,
+  LiveSession,
   ServerData,
   Session,
 } from '@augdeck/shared';
@@ -54,6 +55,8 @@ export interface FakeShellServices {
   setGroups: (groups: Group[]) => void;
   /** What `session.history.ok` would have delivered; `null` = not answered yet. */
   setHistory: (history: Session[] | null) => void;
+  /** What `session.live.ok` would have delivered; `null` = not answered yet. */
+  setLiveSessions: (live: LiveSession[] | null) => void;
   /** What `hello.feedback` and the `feedback.*` broadcasts would have left pending. */
   setFeedback: (feedback: FeedbackItem[]) => void;
   /** A C1 `feedback.open` arriving; `pending` is read from what `setFeedback` left. */
@@ -73,6 +76,7 @@ export function createFakeServices(
   let sessions = [...initial].sort((a, b) => a.createdAt - b.createdAt);
   let groups = [...initialGroups].sort((a, b) => a.createdAt - b.createdAt);
   let history: Session[] | null = null;
+  let live: LiveSession[] | null = null;
   let feedback: FeedbackItem[] = [];
   let lastError: ServerData['error'] | null = null;
   let connection: ConnectionStatus = 'open';
@@ -91,6 +95,7 @@ export function createFakeServices(
   const snapshot = (): Session[] => sessions;
   const groupSnapshot = (): Group[] => groups;
   const historySnapshot = (): Session[] | null => history;
+  const liveSnapshot = (): LiveSession[] | null => live;
   const feedbackSnapshot = (): FeedbackItem[] => feedback;
   const errorSnapshot = (): ServerData['error'] | null => lastError;
   const connectionSnapshot = (): ConnectionStatus => connection;
@@ -101,6 +106,7 @@ export function createFakeServices(
       useSessions: () => useSyncExternalStore(subscribe, snapshot, snapshot),
       useGroups: () => useSyncExternalStore(subscribe, groupSnapshot, groupSnapshot),
       useHistory: () => useSyncExternalStore(subscribe, historySnapshot, historySnapshot),
+      useLiveSessions: () => useSyncExternalStore(subscribe, liveSnapshot, liveSnapshot),
       useFeedback: () => useSyncExternalStore(subscribe, feedbackSnapshot, feedbackSnapshot),
       onFeedbackOpen: (fn) => {
         openListeners.add(fn);
@@ -124,6 +130,10 @@ export function createFakeServices(
     },
     setHistory: (next) => {
       history = next === null ? null : [...next].sort(byLastActive);
+      notify();
+    },
+    setLiveSessions: (next) => {
+      live = next;
       notify();
     },
     setFeedback: (next) => {

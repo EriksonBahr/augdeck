@@ -12,7 +12,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (7): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_canvas_open`,
   `ui_panel_remove`, `ui_status`, `ui_feedback`.
-- Contracts: C1 3.5.0 · C2 2.2.0 · C3 4.5.0 · C4 3.1.0 · C5 3.0.0 · C6 5.4.0.
+- Contracts: C1 3.6.0 · C2 2.2.0 · C3 4.5.0 · C4 3.2.0 · C5 3.0.0 · C6 5.5.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -27,6 +27,15 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `--skip-permissions` starts sessions with `--dangerously-skip-permissions` (the default until
   `v0.9.0`).
 - Licence: MIT.
+
+**Import of open sessions, unreleased** (F47)
+
+- The empty window lists the Claude Code sessions open in other terminals beside **New session**, with
+  a sash between; importing is `session.create { resume }`, the other process keeps running.
+- Imported sessions are born parked, so twenty do not start twenty processes; two or more of one
+  folder go into a group named after it.
+- Human checks open: the sash and the first paint in the desktop app.
+- No end-to-end scenario: it would list the developer's own sessions.
 
 **Canvas panel, `v0.11.0`** (F46)
 

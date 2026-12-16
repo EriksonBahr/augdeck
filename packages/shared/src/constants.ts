@@ -51,6 +51,7 @@ export const LEADER_WINDOW_MS = 1500;
 
 export const CWD_RECENT_LIMIT = 20;
 export const CWD_RECENT_MAX = 50;
+export const LIVE_SESSIONS_MAX = 50;
 
 export const RECONNECT_BACKOFF_MIN_MS = 1000;
 export const RECONNECT_BACKOFF_MAX_MS = 10_000;

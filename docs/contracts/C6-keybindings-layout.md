@@ -1,6 +1,6 @@
 # C6 — Keybindings and Layout
 
-Version: 5.4.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45, F46 · Edited only by the orchestrator.
+Version: 5.5.0 · Consumers: F04, F05, F29, F30, F33, F35, F36, F37, F38, F39, F40, F41, F44, F45, F46, F47 · Edited only by the orchestrator.
 
 ## Leader key (all augdeck commands live behind it)
 
@@ -158,6 +158,15 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   key. It takes its own height and covers nothing.
 - **Empty window** (5.1.0): with no session, the terminal's place shows how to open one: the action
   and its key, the leader key, the palette. The TerminalHost stays mounted under it.
+  - With Claude Code sessions open outside AugDeck (5.5.0, F47) it splits in two: on the left those
+    sessions, each with a checkbox, and one action that imports the checked ones; on the right
+    what it shows without them. A session in the middle of a turn starts unchecked.
+  - Sessions of one folder are listed under it, with a checkbox for the folder and one for all. Two or
+    more checked in a folder are imported into a group named after it (F29); one alone stays loose.
+  - Imported sessions are asleep (C4 3.2.0) and the first takes the focus, which starts it. With a
+    group among them a collapsed fleet expands: that is where its sessions are listed.
+  - The line between the halves is a sash: drag, arrow keys, double click to centre. Its place is
+    not stored. In a narrow pane the halves stack and the sash goes.
 - **In the desktop app on macOS the tab strip is the window's title bar** (5.1.0): it drags the
   window, its controls do not. In zen a bare bar of the title bar's height stays.
 - Persistence: on every change (debounce 1s) → `layout.save { id: "workspace", json }` (C1). `json = { dockview: <serialized>, ui: { sidebar: bool, context: bool, zen: bool } }`.
@@ -246,6 +255,9 @@ calls** (`group.rename`, `group.remove`) — it is not decoration, it is the mis
   one opened with **Review on GitHub** does.
 
 ## Changelog
+
+- 5.5.0 — the empty window offers the sessions open outside AugDeck beside **New session** (F47).
+  No key and no action changes.
 
 - 5.4.0 — a `canvas` panel (F46) has no panel zoom control: its canvas zooms by itself, and the
   two together scaled it twice. No key and no action changes.

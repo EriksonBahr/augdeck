@@ -1,11 +1,38 @@
-import type { JSX } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import { ACTION_IDS } from '../keys/actions';
 import { chordFor } from '../keys/bindings';
 import { AppMark } from './icons';
+import { ImportSessions, useLiveSessions } from './ImportSessions';
 import { useShellKeys } from './keys-context';
+import { Sash, SASH_CENTRE } from './Sash';
 
-/** C6 5.1.0: with no session the terminal's place says how to open one. */
+/** C6 5.5.0: with no session, what is open elsewhere beside how to open one here. */
 export function EmptyWindow(): JSX.Element {
+  const live = useLiveSessions();
+  const [ratio, setRatio] = useState(SASH_CENTRE);
+  const split = live !== null && live.length > 0;
+
+  return (
+    <div className="empty-window" data-testid="empty-window" data-pending={live === null ? '' : undefined}>
+      <div
+        className="empty-window-halves"
+        data-split={split ? '' : undefined}
+        style={{ '--split': `${ratio * 100}%` } as CSSProperties}
+      >
+        {split ? (
+          <>
+            <ImportSessions live={live} />
+            <Sash label="resize the import list" ratio={ratio} onChange={setRatio} />
+          </>
+        ) : null}
+        <NewSession />
+      </div>
+    </div>
+  );
+}
+
+function NewSession(): JSX.Element {
   const { keys, run } = useShellKeys();
   const newSession = chordFor(keys, ACTION_IDS.sessionNew);
   const hints: Array<[string | undefined, string]> = [
@@ -15,7 +42,7 @@ export function EmptyWindow(): JSX.Element {
   ];
 
   return (
-    <div className="empty-window" data-testid="empty-window">
+    <section className="empty-window-half" aria-label="open a session">
       <AppMark size={64} />
       <h1 className="empty-window-title">No sessions yet</h1>
       <p className="empty-window-lede">
@@ -39,6 +66,6 @@ export function EmptyWindow(): JSX.Element {
               ],
         )}
       </dl>
-    </div>
+    </section>
   );
 }

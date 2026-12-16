@@ -34,20 +34,21 @@ export class SessionRegistry implements SessionRegistryLike {
       sid: `s_${nanoid(10)}`,
       name: input.name ?? basename(input.cwd) ?? 'session',
       cwd: input.cwd,
-      state: 'starting',
+      state: input.asleep === true ? 'parked' : 'starting',
       needsYou: [],
       flags: { unread: false, compacting: false, bgTasks: 0, keepHot: false },
       createdAt: now,
       lastEventAt: now,
       // Opening a tab is the operator's intent; an untouched one still ages from here.
       lastActiveAt: now,
+      ...(input.asleep === true ? { parkedAt: now } : {}),
       // Imported tab: the conversation is the durable asset, so it is known before SessionStart
       // rebinds it. Lets a restart resume the same conversation even if the tab never started.
       ...(input.resume === undefined ? {} : { claudeSessionId: input.resume }),
       ...(input.gid === undefined ? {} : { gid: input.gid }),
     };
     this.upsert(session);
-    this.spawn(session, input.resume);
+    if (input.asleep !== true) this.spawn(session, input.resume);
     return session;
   }
 

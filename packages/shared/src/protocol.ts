@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   CWD_RECENT_MAX,
+  LIVE_SESSIONS_MAX,
   PROTOCOL_VERSION,
   PTY_FRAME_HEADER_BYTES,
   PTY_FRAME_OUT,
@@ -18,6 +19,7 @@ import {
   gidSchema,
   groupSchema,
   GROUP_NAME_MAX,
+  liveSessionSchema,
   panelSchema,
   reviewDismissedSchema,
   reviewDraftsSchema,
@@ -74,6 +76,8 @@ export const clientDataSchemas = {
       name: z.string().min(1).optional(),
       /** Claude Code session id to continue: the tab spawns with `--resume <id>`. */
       resume: z.string().min(1).max(64).optional(),
+      /** C1 3.6.0: born `parked`; the process starts at the first `attach`. */
+      asleep: z.boolean().optional(),
       /** F29: picked from the list. Wins over `groupName` when both arrive. */
       gid: gidSchema.optional(),
       /** F29: typed by the operator; resolved through the same idempotent create as `group.create`. */
@@ -81,6 +85,9 @@ export const clientDataSchemas = {
     })
     .refine((v) => v.cwd !== undefined || v.resume !== undefined, {
       message: 'cwd is required unless resume is given',
+    })
+    .refine((v) => v.asleep !== true || v.resume !== undefined, {
+      message: 'asleep needs a conversation to resume',
     }),
   'session.lookup': z.object({ resume: z.string().min(1).max(64), reqId: z.string().min(1) }),
   'group.create': z.object({ name: groupNameSchema }),
@@ -91,6 +98,8 @@ export const clientDataSchemas = {
     reqId: z.string().min(1),
     limit: z.number().int().min(1).max(CWD_RECENT_MAX).optional(),
   }),
+  /** C1 3.6.0: the list ages, so a viewer asks when it shows it. */
+  'session.live': z.object({ reqId: z.string().min(1) }),
   'session.close': z.object({ sid: sidSchema }),
   'session.rename': z.object({ sid: sidSchema, name: z.string().min(1) }),
   'session.focus': z.object({ sid: sidSchema.nullable() }),
@@ -159,6 +168,7 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
   envelope('session.create', clientDataSchemas['session.create']),
   envelope('session.lookup', clientDataSchemas['session.lookup']),
   envelope('cwd.recent', clientDataSchemas['cwd.recent']),
+  envelope('session.live', clientDataSchemas['session.live']),
   envelope('group.create', clientDataSchemas['group.create']),
   envelope('group.rename', clientDataSchemas['group.rename']),
   envelope('group.remove', clientDataSchemas['group.remove']),
@@ -277,6 +287,11 @@ export const serverDataSchemas = {
       )
       .max(CWD_RECENT_MAX),
   }),
+  /** C1 3.6.0: open on this machine, outside this daemon; newest first. */
+  'session.live.ok': z.object({
+    reqId: z.string().min(1),
+    items: z.array(liveSessionSchema).max(LIVE_SESSIONS_MAX),
+  }),
   'panel.action': panelActionSchema,
   error: z.object({
     code: z.string().min(1),
@@ -313,6 +328,7 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('feedback.open', serverDataSchemas['feedback.open']),
   envelope('session.lookup.ok', serverDataSchemas['session.lookup.ok']),
   envelope('cwd.recent.ok', serverDataSchemas['cwd.recent.ok']),
+  envelope('session.live.ok', serverDataSchemas['session.live.ok']),
   envelope('panel.action', serverDataSchemas['panel.action']),
   envelope('error', serverDataSchemas.error),
   envelope('pong', serverDataSchemas.pong),

@@ -4,6 +4,7 @@ import type {
   ClientMessageType,
   FeedbackItem,
   Group,
+  LiveSession,
   ServerData,
   Session,
 } from '@augdeck/shared';
@@ -18,6 +19,8 @@ export interface ShellServices {
   useGroups: () => Group[];
   /** Archived sessions, most recent activity first; `null` until `session.history` answers (F33). */
   useHistory: () => Session[] | null;
+  /** Claude Code sessions open outside AugDeck; `null` until `session.live` answers (F47). */
+  useLiveSessions: () => LiveSession[] | null;
   /** Pending feedback reports, newest first (C1 2.7.0). */
   useFeedback: () => FeedbackItem[];
   /** C1 3.3.0 `feedback.open`, once per arrival; returns the unsubscribe. */
@@ -54,6 +57,7 @@ export const daemonServices: ShellServices = {
   useSessions: useStoreSessions,
   useGroups: () => useAugDeckStore(selectGroups),
   useHistory: useStoreHistory,
+  useLiveSessions: () => useAugDeckStore((s) => s.liveSessions),
   useFeedback: useStoreFeedback,
   onFeedbackOpen,
   useLastError: () => useAugDeckStore((s) => s.lastError),

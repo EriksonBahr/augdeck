@@ -1,6 +1,6 @@
 # C4 — Session state machine
 
-Version: 3.1.0 · Consumers: F02, F03, F07, F12, F13, F14, F29, F33 · Edited only by the orchestrator.
+Version: 3.2.0 · Consumers: F02, F03, F07, F12, F13, F14, F29, F33, F47 · Edited only by the orchestrator.
 
 ## Shape (single source: `@augdeck/shared/types.ts`)
 
@@ -55,6 +55,7 @@ Group = { gid: string,          // nanoid, stable identity forever
 | `working` → `needs_you` | `PermissionRequest` · `Elicitation` · `Notification`(idle/permission matcher). The idle notification counts only from `working`; in any other state it changes nothing: not `state`, not `needsYou`, not `lastEventAt` |
 | `needs_you` → `working` | source resolved AND turn still active (`PostToolUse` after permission, `ElicitationResult`) |
 | `working` → `idle` | `Stop` / `StopFailure` (if the tab is unfocused → `flags.unread = true`) |
+| (new) → `parked` | `session.create` with `asleep` (C1 3.6.0): an imported conversation, without a process until it is opened |
 | `idle` → `parked` | parking policy (F13) or manual `session.park` |
 | `parked` → `starting` | `session.resume` or first `attach` (spawn `claude --resume <claudeSessionId>`; a conversation that never took a turn has no transcript and starts fresh in its folder) |
 | any → `dead` | unexpected `SessionEnd` or PTY exit (except a deliberate park) |
@@ -116,6 +117,9 @@ parked or resumed does not vanish from under the cursor).
 3. Message preview (`MessageDisplay`) is best-effort: its absence cannot break anything.
 
 ## Changelog
+
+- 3.2.0 — a session can be born `parked` (F47): imported asleep, it starts at its first `attach` like
+  any parked one. No new state.
 
 - 3.1.0 — The decision taskbar leaves (F09, C6 5.0.0): `needs_you` no longer maps to a chip,
   and the stalled-tool chip goes with it. States, transitions and the shape do not change;

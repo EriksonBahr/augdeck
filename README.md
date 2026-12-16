@@ -21,6 +21,8 @@ diagram, and its panel opens with it. The waits for the model are cut.
 - **Many sessions, one window.** Eight or ten sessions in tabs and groups, each a real PTY. Idle
   sessions can be parked to free memory and resumed later; old ones move to a history you can
   restore from.
+- **Start from what is open.** The first window lists the Claude Code sessions running in your other
+  terminals and imports the ones you pick, grouped by folder.
 - **Panels the agent declares.** Through an MCP server that every session gets automatically,
   Claude can put a Mermaid diagram, a table, a diff, a progress bar, a task list or a small
   sandboxed HTML app next to its terminal — and update it as it works.

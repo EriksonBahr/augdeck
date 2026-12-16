@@ -1,0 +1,87 @@
+{
+  "dir": "s2c",
+  "t": "session.live.ok",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.live.ok",
+      "data": {
+        "reqId": "live-1",
+        "items": [
+          {
+            "id": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f",
+            "name": "Fix the login",
+            "cwd": "/Users/dev/app",
+            "startedAt": 1754150000000,
+            "status": "idle"
+          },
+          {
+            "id": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f",
+            "cwd": "/Users/dev/app",
+            "startedAt": 1754150000000,
+            "status": "busy"
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 13,
+      "ts": 1754150400000,
+      "t": "session.live.ok",
+      "data": {
+        "reqId": "live-2",
+        "items": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.live.ok",
+      "data": {
+        "items": []
+      }
+    },
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.live.ok",
+      "data": {
+        "reqId": "live-1",
+        "items": [
+          {
+            "id": "8f1c0f6e-2a1b-4c3d-9e5f-6a7b8c9d0e1f",
+            "name": "Fix the login",
+            "cwd": "/Users/dev/app",
+            "startedAt": 1754150000000,
+            "status": "gone"
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 12,
+      "ts": 1754150400000,
+      "t": "session.live.ok",
+      "data": {
+        "reqId": "live-1",
+        "items": [
+          {
+            "id": "",
+            "name": "Fix the login",
+            "cwd": "/Users/dev/app",
+            "startedAt": 1754150000000,
+            "status": "idle"
+          }
+        ]
+      }
+    }
+  ]
+}

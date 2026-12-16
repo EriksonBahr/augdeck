@@ -360,6 +360,17 @@ export const canvasDesignSchema = z.object({
 });
 export type CanvasDesign = z.infer<typeof canvasDesignSchema>;
 
+/** C1 3.6.0: a Claude Code session open on this machine outside this daemon. */
+export const liveSessionSchema = z.object({
+  /** What `session.create.resume` takes. */
+  id: z.string().min(1).max(64),
+  name: z.string().min(1).optional(),
+  cwd: z.string().min(1),
+  startedAt: z.number().int().nonnegative(),
+  status: z.enum(['idle', 'busy', 'waiting']),
+});
+export type LiveSession = z.infer<typeof liveSessionSchema>;
+
 export const panelContentSchemas = {
   markdown: z.string(),
   mermaid: z.string(),

@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.5.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46 · Edited only by the orchestrator.
+Version: 3.6.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46, F47 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -27,9 +27,10 @@ Version: 3.5.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `detach` | `{ sid }` | — |
 | `pty.input` | `{ sid, dataB64 }` | — |
 | `pty.resize` | `{ sid, cols, rows }` | — (only the focused view sends; last-focus-wins) |
-| `session.create` | `{ cwd?, name?, resume?, gid?, groupName? }` | `session.upsert` (or `error`); `cwd` is only required without `resume`; `error bad_cwd` for a `cwd` that is not an existing directory, and nothing is created. Group: `gid` when the operator picked one from the list, `groupName` when they typed one; `gid` wins if both come, and `groupName` goes through the same idempotent create as `group.create` — the session is born inside, with no round trip (F29) |
+| `session.create` | `{ cwd?, name?, resume?, asleep?, gid?, groupName? }` | `session.upsert` (or `error`); `cwd` is only required without `resume`; `error bad_cwd` for a `cwd` that is not an existing directory, and nothing is created. Group: `gid` when the operator picked one from the list, `groupName` when they typed one; `gid` wins if both come, and `groupName` goes through the same idempotent create as `group.create` — the session is born inside, with no round trip (F29). `asleep: true`, only with `resume` (3.6.0): the session is born `parked` and no process starts until its first `attach` (C4) |
 | `session.lookup` | `{ resume, reqId }` | `session.lookup.ok { reqId, cwd \| null }` |
 | `cwd.recent` | `{ reqId, limit? }` (default 20, cap 50) | `cwd.recent.ok { reqId, items: { cwd, uses, lastUsedAt }[] }` (F27). Requested when the modal opens, **not** in `hello`: the data gets stale and `hello` comes back on every reconnection. Answers per daemon and never crosses machines (same note as `session.lookup` under F25) |
+| `session.live` | `{ reqId }` | `session.live.ok { reqId, items }` (3.6.0, F47): the Claude Code sessions open on this machine outside this daemon. Asked for when the empty window shows and when its window regains the focus, **not** in `hello`: the list ages. Answers per daemon, like `cwd.recent` |
 | `session.close` | `{ sid }` | `session.removed` (kills the process, archives the tab) |
 | `session.rename` | `{ sid, name }` | `session.upsert` |
 | `session.focus` | `{ sid: string \| null }` | clears unread; sets the resize owner |
@@ -64,6 +65,7 @@ Version: 3.5.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `session.history.ok` | `{ sessions: Session[] }` — every archived session of this daemon, most recent activity first (F33). Per daemon, like `cwd.recent` |
 | `session.removed` | `{ sid }` |
 | `cwd.recent.ok` | `{ reqId, items: { cwd, uses, lastUsedAt }[] }` (F27; every item still exists on this machine) |
+| `session.live.ok` | `{ reqId, items: LiveSession[] }` (3.6.0, F47; newest first, at most 50; sent to the asking client only). Empty when nothing can be imported or the `claude` cannot say: never an `error` |
 | `group.upsert` | `{ group: Group }` (shape in C4; F29) |
 | `group.removed` | `{ gid }` (the sessions that were inside arrive loose in their own `session.upsert`) |
 | `attach.ok` | see above; `snapshotB64` = addon-serialize output (written straight into xterm) |
@@ -95,6 +97,10 @@ Panel = { panelId, sid, title,
 FeedbackItem = { id, kind, summary, createdAt,   // a C3 `ui_feedback` report still pending
                  issueUrl,    // https://github.com/<repo>/issues/new?title=…&body=… — the daemon builds it
                  searchUrl }  // the same repository's issues, searched for `id`
+
+LiveSession = { id,          // Claude Code session id: what `session.create.resume` takes
+                name?, cwd,  // `cwd` is the conversation's own directory, as `session.lookup` reads it
+                startedAt, status: "idle"|"busy"|"waiting" }
 ```
 
 ## Daemon identity and federation (1.13.0)
@@ -287,6 +293,11 @@ CanvasDesign = { name: string(1..120),      // the file or folder name
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.6.0 — `session.live` and `session.live.ok` (F47): the empty window offers the Claude Code
+  sessions already open on the machine. Importing one is `session.create { resume }` (1.4.0), so
+  the process that had it keeps running. `session.create.asleep`: importing twenty does not start
+  twenty processes. MINOR: an earlier viewer does neither.
 
 - 3.5.0 — a canvas shows a folder of pages too (F46, C3 4.5.0): `canvas.save` copies a draft
   folder, a comment names its page, and `canvas.list` / `canvas.open` let the operator switch

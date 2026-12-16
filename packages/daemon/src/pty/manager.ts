@@ -243,12 +243,11 @@ export class PtyManager extends EventEmitter<PtyManagerEvents> implements PtyLik
 
   private childEnv(sid: string): NodeJS.ProcessEnv {
     const env: NodeJS.ProcessEnv = {
-      ...this.env,
+      ...withoutParentSession(this.env),
       TERM: 'xterm-256color',
       [ENV_KEYS.session]: sid,
       [ENV_KEYS.port]: String(augdeckPort(this.env)),
     };
-    for (const key of PARENT_SESSION_ENV) delete env[key];
     // A augdeckd started from inside a Claude Code session inherits NO_COLOR=1, which would
     // run every TUI in the fleet monochrome.
     delete env['NO_COLOR'];
@@ -276,6 +275,19 @@ function teardown(entry: Entry, platform: NodeJS.Platform): void {
  */
 function toBytes(chunk: Buffer | string): Buffer {
   return typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : chunk;
+}
+
+/** `env` for a `claude` that is nobody's child. */
+export function withoutParentSession(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const own = { ...env };
+  for (const key of PARENT_SESSION_ENV) delete own[key];
+  return own;
+}
+
+/** The `claude` sessions run; null when AUGDECK_CMD is something else. */
+export function claudeExecutable(env: NodeJS.ProcessEnv = process.env): string | null {
+  const command = augdeckCmd(env);
+  return stem(command) === 'claude' ? resolveExecutable(command, env) : null;
 }
 
 /** Command name without a Windows executable extension, so `claude.exe` still reads as claude. */
