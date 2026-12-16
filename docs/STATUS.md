@@ -36,6 +36,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   folder go into a group named after it.
 - Human checks open: the sash and the first paint in the desktop app.
 - No end-to-end scenario: it would list the developer's own sessions.
+- Full run before `v0.12.0`: 100 files, 1430 unit tests passed, 1 skipped; `pnpm e2e` 78 passed, 1
+  failed in 20 minutes; `e2e:desktop` 2 passed. The failure was the `@generative` dashboard, drawn as
+  an `html` panel instead of a live one, a miss seen before; the panel set then passed 3 runs of 3.
 
 **Canvas panel, `v0.11.0`** (F46)
 
