@@ -81,7 +81,8 @@ describe('mermaid panel', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     render(<MermaidPanel panelId="arch" sid="s1" content={BROKEN_MERMAID} />);
 
-    const fallback = await screen.findByTestId('mermaid-fallback');
+    // The real library loads cold here: the default second is not enough on a busy machine.
+    const fallback = await screen.findByTestId('mermaid-fallback', undefined, { timeout: 25_000 });
     expect(fallback.querySelector('code')?.textContent).toBe(BROKEN_MERMAID);
     expect(fallback.textContent).toContain('diagram failed');
   }, 30_000);
