@@ -28,7 +28,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `v0.9.0`).
 - Licence: MIT.
 
-**Import of open sessions, unreleased** (F47)
+**Import of open sessions, `v0.12.0`** (F47)
 
 - The empty window lists the Claude Code sessions open in other terminals beside **New session**, with
   a sash between; importing is `session.create { resume }`, the other process keeps running.

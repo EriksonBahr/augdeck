@@ -23,7 +23,7 @@ import { createPtyManager } from './pty/index.js';
 import { attachHookIngest, createSessionRegistry } from './state/index.js';
 import type { DaemonContext } from './seams.js';
 
-export const VERSION = '0.11.0';
+export const VERSION = '0.12.0';
 
 export interface StartOptions {
   port?: number;
