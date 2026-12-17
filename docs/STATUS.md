@@ -3,7 +3,7 @@
 Updated on every merge/gate. Source of truth about what is done, what was decided and
 which contract deviations were approved.
 
-## Now (2026-12-14)
+## Now (2026-12-17)
 
 Work happens on `main`. Sections further down that describe a removed feature are history.
 
@@ -166,6 +166,12 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   with five boards. Its window was not looked at; the session took no turn; quitting with a
   session alive waits on the app's confirmation, so it was stopped by pid. Reopening on the same
   home was not tried.
+- `v0.12.0` is out as a pre-release, unsigned: the import of open sessions (F47). The release
+  carries the installers and updater manifests for the three systems.
+- The macOS build of `v0.12.0` was started on a temporary home: it answers as 0.12.0, and a session
+  created over the bus attaches with a live terminal (Claude's folder trust prompt). Stopped by pid
+  and reopened on the same home, the session is back and its terminal starts again. Its window was
+  not looked at; the session took no turn, so no conversation was carried across the reopen.
 - Local commits need `-c user.email=<the noreply address>`; the machine's global email is private.
 
 **Open**
