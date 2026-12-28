@@ -17,9 +17,10 @@ WHEN TO USE:
   write it as HTML boards, one file or a folder of pages (the \`augdeck-canvas\`
   skill has the format), open it once, then just edit - the canvas follows.
 - ui_status: one-line current goal, update on milestones.
-- ui_glossary: your answer uses a label this conversation coined ("option 2",
-  "phase 1", "the first level", a task or ticket id) -> declare what each
-  stands for; the operator reads it by hovering the label in the terminal.
+- ui_glossary: your answer numbers or names things and then cites them by that
+  label ("item 2", "option B", "phase 1", "the first level"), or cites a task
+  or ticket id -> right before writing it, declare what each label stands
+  for; the operator hovers the label wherever it comes up again.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.

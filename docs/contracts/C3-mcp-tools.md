@@ -34,9 +34,10 @@ WHEN TO USE:
   write it as HTML boards, one file or a folder of pages (the `augdeck-canvas`
   skill has the format), open it once, then just edit - the canvas follows.
 - ui_status: one-line current goal, update on milestones.
-- ui_glossary: your answer uses a label this conversation coined ("option 2",
-  "phase 1", "the first level", a task or ticket id) -> declare what each
-  stands for; the operator reads it by hovering the label in the terminal.
+- ui_glossary: your answer numbers or names things and then cites them by that
+  label ("item 2", "option B", "phase 1", "the first level"), or cites a task
+  or ticket id -> right before writing it, declare what each label stands
+  for; the operator hovers the label wherever it comes up again.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
@@ -437,14 +438,19 @@ terminal shows it and shows the meaning while the pointer rests on it. No panel 
 
 The description tells the model:
 
-- what to declare: a label this conversation coined and the answer uses without restating it —
-  a numbered finding, option or phase, a shorthand, the id of a task, ticket or pull request;
+- what to declare: a label when the answer coins it, and one a later answer uses that is not
+  declared yet — the items of a numbered list the text cites by number, an option or phase, a
+  shorthand, the id of a task, ticket or pull request;
+- that the list being in the same answer is no reason to skip: the next answer cites the label
+  with the list out of sight;
 - what not to: a word a dictionary or the code explains (a file, a function, a library), and a
   label the same sentence already explains;
 - `term` exactly as the answer writes it; one entry per label, so "P2 to P4" is three entries;
+- that the terminal matches the text literally, so a label is cited the way it was declared
+  ("item 3 and item 4", not "items 3 and 4");
 - `meaning` in the language of the conversation, readable by someone who forgot the conversation;
-- to call it in the same message as the turn's other tool calls when there are any, and to
-  declare a label once: again only when its meaning changed.
+- to call it as the last tool call before the answer that first uses the labels, and to declare
+  a label once: again only when its meaning changed.
 
 ### `ui_feedback` — report a gap in augdeck itself (F24)
 

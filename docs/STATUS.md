@@ -46,7 +46,16 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Human checks open: the underline and the tooltip on the WebGL renderer in the desktop app (the
   end-to-end run uses the DOM renderer); selecting text across a mark; whether a 1 px dotted line
   in `--text-muted` is visible enough.
-- Not measured: how often a session declares a label without being told to.
+- Declaring without being told to, measured 2026-12-28 on two ordinary prompts about this repo
+  (neither names a label or the tool), counting only sessions whose answers cited a label:
+  - First wording ("a label the answer uses without restating it"): 0 of 5 declared (Fable 5.2
+    0 of 1, Sonnet 5.6 0 of 2, Opus 5.6 0 of 2). Opus cited "item 1" across both turns.
+  - Current wording (declare when coined, last tool call before the answer): 3 of 4 declared
+    (Fable 2 of 2, Sonnet 1 of 1, Opus 0 of 1). Three more sessions cited no label and declared
+    nothing.
+  - Small samples. Not shown either way: whether the wording makes a session coin more labels.
+    Opus cited as many under the first wording as any session under the current one.
+  - A declared "perda 1" is not marked where the answer writes "perdas 1 e 2".
 - F48 (`f48/panel-side-chat`, not merged) bumps the same contracts to the same versions: the
   second of the two to merge renumbers.
 

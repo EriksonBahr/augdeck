@@ -192,7 +192,10 @@ describe('ui_glossary (C3 4.6.0)', () => {
       'the same sentence already explains',
       '"P2 to P4" is three entries',
       'in the language of the conversation',
-      "in the same message as the turn's other tool calls",
+      'the items of a numbered list the text cites by number',
+      'The list being in the same answer is no reason to skip',
+      'cite a label the way it was declared',
+      'as the last tool call before the answer that first uses the labels',
       'again only when its meaning changed',
     ]) {
       expect(tool?.description).toContain(point);
