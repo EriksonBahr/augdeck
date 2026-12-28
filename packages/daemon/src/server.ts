@@ -5,6 +5,7 @@ import { BIND_HOST, augdeckHome, augdeckPort } from '@augdeck/shared';
 import { attachRemoteListener } from './auth/index.js';
 import { attachFeedback } from './feedback/index.js';
 import { attachGitDiff } from './git-diff/index.js';
+import { attachGlossary } from './glossary/index.js';
 import { attachGroups } from './groups/index.js';
 import { attachParking } from './parking/index.js';
 import { attachPersistence, readKeybindings } from './persist/index.js';
@@ -71,6 +72,8 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
   const groups = attachGroups(context);
   const persistence = attachPersistence(context);
   const feedback = attachFeedback(context);
+  // After persistence: it reads the files of the sessions the registry holds.
+  const glossary = attachGlossary(context);
   attachGitDiff(context, panels);
   attachReview(context, panels);
   attachCanvas(context, panels, ingest);
@@ -96,6 +99,7 @@ export async function startDaemon(options: StartOptions = {}): Promise<Daemon> {
     await feedback.close();
     remote.close();
     groups.close();
+    glossary.close();
     // `close` ends only idle connections, so a socket a browser opened and never used, or a stream
     // still open, would hold it forever. In the db close's tick: no request lands after it.
     server.closeAllConnections();

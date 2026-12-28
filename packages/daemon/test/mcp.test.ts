@@ -123,6 +123,7 @@ describe('mcp server', () => {
       'ui_app_upsert',
       'ui_canvas_open',
       'ui_feedback',
+      'ui_glossary',
       'ui_panel_remove',
       'ui_panel_upsert',
       'ui_status',
@@ -160,6 +161,84 @@ describe('mcp server', () => {
     expect(app.required.sort()).toEqual(['panel_id', 'state', 'title', 'view']);
     expect(app.properties['view']?.description).toContain('augdeck.view');
     expect(app.properties['state']?.description).toContain('ui_app_state');
+  });
+});
+
+describe('ui_glossary (C3 4.6.0)', () => {
+  it('publishes its limits, and a description that says what to declare', async () => {
+    const client = await mcpClient();
+    const { tools } = await client.listTools();
+    const tool = tools.find((t) => t.name === 'ui_glossary');
+    expect(tool?.inputSchema).toMatchObject({
+      required: ['terms'],
+      properties: {
+        terms: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 12,
+          items: {
+            required: ['term', 'meaning'],
+            properties: {
+              term: { type: 'string', minLength: 2, maxLength: 60 },
+              meaning: { type: 'string', minLength: 1, maxLength: 240 },
+            },
+          },
+        },
+      },
+    });
+    for (const point of [
+      'the id of a task, ticket or pull request',
+      'a file, a function, a library',
+      'the same sentence already explains',
+      '"P2 to P4" is three entries',
+      'in the language of the conversation',
+      "in the same message as the turn's other tool calls",
+      'again only when its meaning changed',
+    ]) {
+      expect(tool?.description).toContain(point);
+    }
+  });
+
+  it('declares, broadcasts the whole list and answers how many terms are known', async () => {
+    const bus = await inbox();
+    const client = await mcpClient();
+    const declare = (terms: Array<{ term: string; meaning: string }>) =>
+      client.callTool({ name: 'ui_glossary', arguments: { terms } });
+
+    const first = await declare([{ term: 'gap 1', meaning: 'The retry has no limit.' }]);
+    expect(first.structuredContent).toEqual({ ok: true, known: 1 });
+    await bus.next('glossary.set');
+
+    // Over the limit as sent, within it once normalized.
+    const second = await declare([{ term: `phase${' '.repeat(80)}2`, meaning: 'The migration.' }]);
+    expect(second.structuredContent).toEqual({ ok: true, known: 2 });
+    expect((await bus.next('glossary.set')).data).toEqual({
+      sid,
+      terms: [
+        { term: 'gap 1', meaning: 'The retry has no limit.' },
+        { term: 'phase 2', meaning: 'The migration.' },
+      ],
+    });
+
+    const refused = await declare([{ term: ' g ', meaning: 'One letter.' }]);
+    expect(refused.isError).toBe(true);
+    expect(text(refused)).toBe('term "g" is under 2 characters');
+
+    const many = Array.from({ length: 13 }, (_, i) => ({ term: `term ${i}`, meaning: 'x' }));
+    for (const terms of [[], many]) expect((await declare(terms)).isError).toBe(true);
+    expect((await helloSnapshot(bus)).glossaries).toEqual([
+      { sid, terms: [expect.objectContaining({ term: 'gap 1' }), expect.objectContaining({ term: 'phase 2' })] },
+    ]);
+  });
+
+  it('refuses a call without a session header', async () => {
+    const client = await mcpClient(null);
+    const result = await client.callTool({
+      name: 'ui_glossary',
+      arguments: { terms: [{ term: 'gap 1', meaning: 'x' }] },
+    });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toContain(`missing ${SESSION_HEADER} header`);
   });
 });
 

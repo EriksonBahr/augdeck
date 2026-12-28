@@ -5,6 +5,10 @@ import {
   APP_VIEW_MAX_BYTES,
   DIFF_COMMENTS_MAX,
   GIT_DIFF_PANEL_ID,
+  GLOSSARY_CALL_MAX,
+  GLOSSARY_MEANING_MAX,
+  GLOSSARY_TERM_MAX,
+  GLOSSARY_TERM_MIN,
   appOnActionSchema,
   appStateSchema,
   appViewSchema,
@@ -22,6 +26,7 @@ import {
 import { openCanvas } from '../canvas/index.js';
 import type { DaemonContext } from '../seams.js';
 import { currentFeedback } from '../feedback/index.js';
+import { currentGlossary } from '../glossary/index.js';
 import { stateBytes } from './app-state.js';
 import { HTML_MAX_BYTES, isHtmlEnabled } from './html-gate.js';
 import { resolveSession } from './identity.js';
@@ -134,6 +139,12 @@ const panelUpsertInput = {
   placement_hint: panelPlacementSchema.catch('context').optional(),
   pin: z.boolean().optional(),
 };
+
+/** Limits published, not enforced: they hold for the normalized string, which the glossary checks. */
+const glossaryTermInput = z.object({
+  term: z.string().meta({ minLength: GLOSSARY_TERM_MIN, maxLength: GLOSSARY_TERM_MAX }),
+  meaning: z.string().meta({ minLength: 1, maxLength: GLOSSARY_MEANING_MAX }),
+});
 
 /**
  * Every `other` panel is a kind the augdeck does not have yet. The shape is the whole signal —
@@ -364,6 +375,34 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
       if (!session.ok) return toolError(session.message);
       ctx.registry.patch(session.sid, { goal: args.goal });
       return toolOk({ ok: true as const });
+    },
+  );
+
+  server.registerTool(
+    'ui_glossary',
+    {
+      description:
+        'Declare what the labels this conversation coined stand for: the terminal underlines each ' +
+        'one, and the operator, coming back cold, reads its meaning on hover. ' +
+        'Declare a label the answer uses without restating it: a numbered finding, option or ' +
+        'phase, a shorthand, the id of a task, ticket or pull request. ' +
+        'Not a word a dictionary or the code explains (a file, a function, a library), nor a ' +
+        'label the same sentence already explains. ' +
+        'term: exactly as the answer writes it, one entry per label ("P2 to P4" is three entries). ' +
+        'meaning: in the language of the conversation, readable by someone who forgot it. ' +
+        "Call it in the same message as the turn's other tool calls when there are any, once per " +
+        'label: again only when its meaning changed.',
+      inputSchema: { terms: z.array(glossaryTermInput).min(1).max(GLOSSARY_CALL_MAX) },
+      outputSchema: { ok: z.literal(true), known: z.number().int() },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (args, extra) => {
+      const session = resolveSession(extra, ctx.registry);
+      if (!session.ok) return toolError(session.message);
+      const glossary = currentGlossary();
+      if (glossary === null) return toolError('the glossary is not available');
+      const declared = glossary.declare(session.sid, args.terms);
+      return declared.ok ? toolOk(declared) : toolError(declared.error);
     },
   );
 
