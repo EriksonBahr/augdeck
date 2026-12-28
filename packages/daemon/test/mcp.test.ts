@@ -187,19 +187,18 @@ describe('ui_glossary (C3 4.6.0)', () => {
       },
     });
     for (const point of [
+      'numbered items it cites by number',
       'the id of a task, ticket or pull request',
-      'a file, a function, a library',
-      'the same sentence already explains',
-      '"P2 to P4" is three entries',
+      'even with the list in the same answer',
+      'Not a word the code or a dictionary explains',
+      'cited the same way afterwards',
       'in the language of the conversation',
-      'the items of a numbered list the text cites by number',
-      'The list being in the same answer is no reason to skip',
-      'cite a label the way it was declared',
-      'as the last tool call before the answer that first uses the labels',
-      'again only when its meaning changed',
+      'Call it last before the answer',
+      'again only when a meaning changed',
     ]) {
       expect(tool?.description).toContain(point);
     }
+    expect(tool?.description?.length).toBeLessThanOrEqual(600);
   });
 
   it('declares, broadcasts the whole list and answers how many terms are known', async () => {

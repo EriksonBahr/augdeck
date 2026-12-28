@@ -382,21 +382,15 @@ export function registerTools(server: McpServer, deps: ToolDeps): void {
     'ui_glossary',
     {
       description:
-        'Declare what the labels this conversation coined stand for: the terminal underlines each ' +
-        'one, and the operator, coming back cold, reads its meaning on hover. ' +
-        'Declare a label when the answer coins it, and one a later answer uses that is not ' +
-        'declared yet: the items of a numbered list the text cites by number, an option or ' +
-        'phase, a shorthand, the id of a task, ticket or pull request. ' +
-        'The list being in the same answer is no reason to skip: the next answer cites the ' +
-        'label with the list out of sight. ' +
-        'Not a word a dictionary or the code explains (a file, a function, a library), nor a ' +
-        'label the same sentence already explains. ' +
-        'term: exactly as the answer writes it, one entry per label ("P2 to P4" is three entries). ' +
-        'The terminal matches the text literally, so cite a label the way it was declared ' +
-        '("item 3 and item 4", not "items 3 and 4"). ' +
-        'meaning: in the language of the conversation, readable by someone who forgot it. ' +
-        'Call it as the last tool call before the answer that first uses the labels, once per ' +
-        'label: again only when its meaning changed.',
+        'Declare what labels this conversation coined stand for: the terminal underlines each ' +
+        'and shows its meaning on hover. ' +
+        'Declare when an answer coins a label (numbered items it cites by number, an option, a ' +
+        'phase, a shorthand) or cites the id of a task, ticket or pull request, even with the ' +
+        'list in the same answer. ' +
+        'Not a word the code or a dictionary explains. ' +
+        'term: as the answer writes it, one entry per label, cited the same way afterwards. ' +
+        'meaning: self-contained, in the language of the conversation. ' +
+        'Call it last before the answer; again only when a meaning changed.',
       inputSchema: { terms: z.array(glossaryTermInput).min(1).max(GLOSSARY_CALL_MAX) },
       outputSchema: { ok: z.literal(true), known: z.number().int() },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

@@ -46,16 +46,22 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 - Human checks open: the underline and the tooltip on the WebGL renderer in the desktop app (the
   end-to-end run uses the DOM renderer); selecting text across a mark; whether a 1 px dotted line
   in `--text-muted` is visible enough.
-- Declaring without being told to, measured 2026-12-28 on two ordinary prompts about this repo
-  (neither names a label or the tool), counting only sessions whose answers cited a label:
+- Declaring without being told to, measured 2026-12-28 with two ordinary prompt pairs about this
+  repo (none names a label or the tool), counting only sessions whose answers cited a label:
   - First wording ("a label the answer uses without restating it"): 0 of 5 declared (Fable 5.2
-    0 of 1, Sonnet 5.6 0 of 2, Opus 5.6 0 of 2). Opus cited "item 1" across both turns.
-  - Current wording (declare when coined, last tool call before the answer): 3 of 4 declared
-    (Fable 2 of 2, Sonnet 1 of 1, Opus 0 of 1). Three more sessions cited no label and declared
-    nothing.
-  - Small samples. Not shown either way: whether the wording makes a session coin more labels.
-    Opus cited as many under the first wording as any session under the current one.
-  - A declared "perda 1" is not marked where the answer writes "perdas 1 e 2".
+    0 of 1, Sonnet 5.6 0 of 2, Opus 5.6 0 of 2).
+  - Wording that declares when the label is coined, long form: 3 of 4 (Fable 2 of 2, Sonnet 1 of
+    1, Opus 0 of 1).
+  - The same rule cut to the current size: 1 of 1 (Fable). Opus cited no label in its two
+    sessions, so the short form is not measured on Opus.
+- Does the glossary make a session coin labels? Not seen. Same prompts on the `main` build (no
+  glossary) against the current wording, Fable and Opus, 4 sessions each: 2 of 4 cited labels
+  without the glossary (11 citations), 1 of 4 with it (16 citations, all 6 labels declared).
+  Small samples; the list-of-risks prompt draws "item N" with or without the tool.
+- What the session pays for the glossary: instructions line 155 bytes (every session), skill
+  section 311 bytes (when the skill is read), tool description 570 characters (when the tool is
+  loaded, capped at 600 by a test).
+- A declared "perda 1" is not marked where the answer writes "perdas 1 e 2".
 - F48 (`f48/panel-side-chat`, not merged) bumps the same contracts to the same versions: the
   second of the two to merge renumbers.
 

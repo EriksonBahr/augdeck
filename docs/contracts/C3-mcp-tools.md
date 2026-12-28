@@ -34,10 +34,8 @@ WHEN TO USE:
   write it as HTML boards, one file or a folder of pages (the `augdeck-canvas`
   skill has the format), open it once, then just edit - the canvas follows.
 - ui_status: one-line current goal, update on milestones.
-- ui_glossary: your answer numbers or names things and then cites them by that
-  label ("item 2", "option B", "phase 1", "the first level"), or cites a task
-  or ticket id -> right before writing it, declare what each label stands
-  for; the operator hovers the label wherever it comes up again.
+- ui_glossary: before an answer that cites things by a label this conversation
+  coined ("item 2", "phase 1", a ticket id) -> declare what each stands for.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
@@ -436,21 +434,15 @@ terminal shows it and shows the meaning while the pointer rests on it. No panel 
 - A call that changes nothing (same terms, same meanings) answers `ok` and sends no C1 message.
 - `meaning` is shown as text, never as markdown or HTML.
 
-The description tells the model:
+The description tells the model, in at most 600 characters:
 
-- what to declare: a label when the answer coins it, and one a later answer uses that is not
-  declared yet — the items of a numbered list the text cites by number, an option or phase, a
-  shorthand, the id of a task, ticket or pull request;
-- that the list being in the same answer is no reason to skip: the next answer cites the label
-  with the list out of sight;
-- what not to: a word a dictionary or the code explains (a file, a function, a library), and a
-  label the same sentence already explains;
-- `term` exactly as the answer writes it; one entry per label, so "P2 to P4" is three entries;
-- that the terminal matches the text literally, so a label is cited the way it was declared
-  ("item 3 and item 4", not "items 3 and 4");
-- `meaning` in the language of the conversation, readable by someone who forgot the conversation;
-- to call it as the last tool call before the answer that first uses the labels, and to declare
-  a label once: again only when its meaning changed.
+- what to declare: a label when an answer coins it (numbered items it cites by number, an
+  option, a phase, a shorthand) and the id of a task, ticket or pull request, even with the list
+  in the same answer;
+- what not to: a word the code or a dictionary explains;
+- `term` as the answer writes it, one entry per label, cited the same way afterwards;
+- `meaning` self-contained, in the language of the conversation;
+- to call it last before the answer, and again only when a meaning changed.
 
 ### `ui_feedback` — report a gap in augdeck itself (F24)
 

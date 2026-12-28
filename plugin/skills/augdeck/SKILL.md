@@ -47,23 +47,7 @@ costs nothing against the panel budget. `Migrating the build to vite` informs;
 
 ## ui_glossary
 
-The operator returns to this session cold. A label this conversation coined —
-"item 2", "gap 1", "option B", "phase 2", "the first level", a task or ticket
-id — is opaque by then. Declare a label in the answer that coins it, and in a
-later answer that uses one not declared yet: the terminal underlines the label
-and shows the meaning on hover.
-
-- An answer that numbers its findings, options or steps and then cites them by
-  number has coined labels, even with the list right above: the next answer
-  cites them with the list out of sight.
-
-- `term` exactly as the answer writes it; `meaning` one self-contained sentence
-  in the conversation's language. The terminal matches the text literally:
-  cite a label the way it was declared ("item 3 and item 4", not "items 3 and
-  4").
-- Not for a word the code or a dictionary explains, nor for a label the same
-  sentence explains.
-- Call it as the last tool call before the answer that first uses the labels.
-  Once per label; again only when its meaning changes.
-- It is not a panel: the default above and the panel budget do not apply, and
-  it is worth loading for a plain answer too.
+Not a panel: the default above and the panel budget do not apply, and it is
+worth loading for a plain answer. An answer that numbers its findings, options
+or steps and cites them by number has coined labels, even with the list right
+above: declare them as the last tool call before that answer.
