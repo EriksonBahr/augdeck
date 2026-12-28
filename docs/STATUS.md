@@ -10,10 +10,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 **Surface**
 
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
-- MCP tools (7): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_canvas_open`,
-  `ui_panel_remove`, `ui_status`, `ui_feedback`. An eighth, `ui_glossary`, on the F49 branch.
-- Contracts: C1 3.6.0 · C2 2.2.0 · C3 4.5.0 · C4 3.2.0 · C5 3.0.0 · C6 5.5.0. On the F49 branch:
-  C1 3.7.0 · C3 4.6.0 · C5 3.1.0.
+- MCP tools (8): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_canvas_open`,
+  `ui_panel_remove`, `ui_status`, `ui_glossary`, `ui_feedback`.
+- Contracts: C1 3.7.0 · C2 2.2.0 · C3 4.6.0 · C4 3.2.0 · C5 3.1.0 · C6 5.5.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -29,9 +28,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `v0.9.0`).
 - Licence: MIT.
 
-**Terminal glossary, not released** (F49)
+**Terminal glossary, `v0.13.0`** (F49)
 
-- On the branch `f49/terminal-glossary`; not merged.
 - A session declares what the labels it coined stand for (`ui_glossary`); the terminal marks each
   one with a dotted underline and shows the meaning while the pointer rests on it.
 - Kept per session in `sessions/<sid>/glossary.json`; archived sessions keep theirs.
@@ -43,9 +41,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `useState` outside a component; it passed alone afterwards. `@glossary` passed 3 runs of 3.
 - With the real `claude`: 20 labels in a long streamed answer with a table, one split by a line
   break, all marked on their cells; no flicker while the session worked.
-- Human checks open: the underline and the tooltip on the WebGL renderer in the desktop app (the
-  end-to-end run uses the DOM renderer); selecting text across a mark; whether a 1 px dotted line
-  in `--text-muted` is visible enough.
+- The owner saw the underlines in the desktop app (WebGL renderer) on 2026-12-28. Human checks
+  still open there: the tooltip, and selecting text across a mark (the end-to-end run uses the
+  DOM renderer).
 - Declaring without being told to, measured 2026-12-28 with two ordinary prompt pairs about this
   repo (none names a label or the tool), counting only sessions whose answers cited a label:
   - First wording ("a label the answer uses without restating it"): 0 of 5 declared (Fable 5.2
@@ -62,8 +60,8 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   section 311 bytes (when the skill is read), tool description 570 characters (when the tool is
   loaded, capped at 600 by a test).
 - A declared "perda 1" is not marked where the answer writes "perdas 1 e 2".
-- F48 (`f48/panel-side-chat`, not merged) bumps the same contracts to the same versions: the
-  second of the two to merge renumbers.
+- F48 (`f48/panel-side-chat`, not merged) bumps the same contracts to the same versions: it
+  renumbers before it merges.
 
 **Import of open sessions, `v0.12.0`** (F47)
 
@@ -285,7 +283,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
 | F45 | docks follow their content (C6 5.2.0) | 7 | **implemented**; the terminal's re-fit on a session switch is a human check | — |
 | F46 | canvas panel (C1 3.5.0, C2 2.2.0, C3 4.5.0, C6 5.4.0) | 7 | **implemented**; trackpad gestures and the canvas in the installed app are human checks | — |
-| F49 | terminal glossary (C1 3.7.0, C3 4.6.0, C5 3.1.0) | 7 | **implemented** on `f49/terminal-glossary`, not merged; the WebGL renderer in the desktop app is a human check | — |
+| F49 | terminal glossary (C1 3.7.0, C3 4.6.0, C5 3.1.0) | 7 | **implemented**, `v0.13.0`; the tooltip and text selection on the WebGL renderer in the desktop app are human checks | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 
