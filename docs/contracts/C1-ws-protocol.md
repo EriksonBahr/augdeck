@@ -1,6 +1,6 @@
 # C1 — WebSocket Protocol (daemon ⇄ UI)
 
-Version: 3.6.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46, F47 · Edited only by the orchestrator.
+Version: 3.7.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F37, F39, F46, F47, F49 · Edited only by the orchestrator.
 
 ## Transport
 
@@ -60,7 +60,7 @@ Version: 3.6.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 
 | `t` | `data` |
 |---|---|
-| `hello` | `{ serverVersion, daemonId, hostName, seq, sessions: Session[], groups: Group[], panels: Panel[], layouts: {id, json}[], keybindings: object \| null, feedback: FeedbackItem[] }` (full snapshot; after reconnecting with `lastSeq`, the daemon MAY resend lost events from the ring; otherwise it sends a snapshot). `sessions` **excludes archived ones** (2.5.0); `panels` still brings their panels, so a restore does not need to resend them. `layouts` carries the `workspace` row when one is stored, and nothing else (3.0.0) |
+| `hello` | `{ serverVersion, daemonId, hostName, seq, sessions: Session[], groups: Group[], panels: Panel[], layouts: {id, json}[], keybindings: object \| null, feedback: FeedbackItem[], glossaries: SessionGlossary[] }` (full snapshot; after reconnecting with `lastSeq`, the daemon MAY resend lost events from the ring; otherwise it sends a snapshot). `sessions` **excludes archived ones** (2.5.0); `panels` still brings their panels, so a restore does not need to resend them. `layouts` carries the `workspace` row when one is stored, and nothing else (3.0.0). `glossaries` (3.7.0) has one entry per session of `sessions` that holds a term, and none for the others; a viewer reads a missing field as empty |
 | `session.upsert` | `{ session: Session }` (shape in C4). With `archivedAt` present the session **leaves every visible list** of the viewer (tabs, fleet, group count); without it, it comes back (F33) |
 | `session.history.ok` | `{ sessions: Session[] }` — every archived session of this daemon, most recent activity first (F33). Per daemon, like `cwd.recent` |
 | `session.removed` | `{ sid }` |
@@ -73,6 +73,7 @@ Version: 3.6.0 · Consumers: F03, F04, F05, F07, F10, F12, F25, F29, F33, F35, F
 | `panel.upsert` | `{ panel: Panel }` |
 | `panel.state` | `{ sid, panelId, state }` (C3 2.2.0: an `app` panel changed state. Carries the **already merged** state, not the patch — whoever just connected receives the same as whoever was open, with no replay) |
 | `panel.removed` | `{ panelId, sid }` |
+| `glossary.set` | `{ sid, terms: GlossaryTerm[] }` (3.7.0, F49: the session declared terms through C3's `ui_glossary`). Carries the session's **whole list after the merge**, not what was declared, as `panel.state` does. A viewer drops a session's list on its `session.removed` |
 | `git.diff.ok` | `{ reqId, panelId }` (F37: the panel was upserted; sent to the asking client only) |
 | `review.send.ok` | `{ reqId, count }` (F39: `count` comments reached the session; sent to the asking client only) |
 | `canvas.save.ok` | `{ reqId, path }` (F46: `path` is the project copy, relative to the session's `cwd`; sent to the asking client only) |
@@ -97,6 +98,11 @@ Panel = { panelId, sid, title,
 FeedbackItem = { id, kind, summary, createdAt,   // a C3 `ui_feedback` report still pending
                  issueUrl,    // https://github.com/<repo>/issues/new?title=…&body=… — the daemon builds it
                  searchUrl }  // the same repository's issues, searched for `id`
+
+GlossaryTerm = { term,       // a label the conversation coined, as the session spelled it; 2 to 60 characters, one line
+                 meaning }    // what it stands for; plain text, 1 to 240 characters, one line
+
+SessionGlossary = { sid, terms: GlossaryTerm[] }   // at most 100, in the order first declared
 
 LiveSession = { id,          // Claude Code session id: what `session.create.resume` takes
                 name?, cwd,  // `cwd` is the conversation's own directory, as `session.lookup` reads it
@@ -293,6 +299,11 @@ CanvasDesign = { name: string(1..120),      // the file or folder name
    accepted finish first, within 2 s. Then clients are closed, with 1 s to answer.
 
 ## Changelog
+
+- 3.7.0 — `hello.glossaries` and `glossary.set` (F49, C3 4.6.0): the terms a session declared
+  reach the viewer, which marks them in that session's terminal and shows the meaning on hover.
+  Its own message and not a field of `Session`: `session.upsert` goes out on every hook event,
+  and a list of up to 100 meanings has no place in it. MINOR: an earlier viewer ignores both.
 
 - 3.6.0 — `session.live` and `session.live.ok` (F47): the empty window offers the Claude Code
   sessions already open on the machine. Importing one is `session.create { resume }` (1.4.0), so

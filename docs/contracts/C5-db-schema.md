@@ -1,6 +1,6 @@
 # C5 — Persistence (SQLite + files)
 
-Version: 3.0.0 · Consumers: F12, F13, F02 (log/snapshot paths), F29, F33, F34 (home), F35 · Edited only by the orchestrator.
+Version: 3.1.0 · Consumers: F12, F13, F02 (log/snapshot paths), F29, F33, F34 (home), F35, F49 · Edited only by the orchestrator.
 
 ## Location
 
@@ -14,6 +14,10 @@ Version: 3.0.0 · Consumers: F12, F13, F02 (log/snapshot paths), F29, F33, F34 (
   result in `AUGDECK_HOME`, so the processes it starts use the same home.
 - DB: `${AUGDECK_HOME}/state.db` — better-sqlite3, `journal_mode=WAL`, `synchronous=NORMAL`.
 - Per-session files: `${AUGDECK_HOME}/sessions/<sid>/output.log` (raw PTY bytes, append-only, rotation at 50MB × 2 generations) and `snapshot.bin` (addon-serialize output, atomic via write-tmp+rename).
+- `${AUGDECK_HOME}/sessions/<sid>/glossary.json` (3.1.0, F49): the terms the session declared
+  (C3 `ui_glossary`), `{ v: 1, terms: [{ term, meaning, at }] }`, atomic via write-tmp+rename,
+  written on each change and read once at start. A file that does not parse is an empty
+  glossary and a log line. It leaves with the session directory.
 - Migrations: `packages/daemon/src/db/migrations/*.sql`, applied by sequential `PRAGMA user_version`.
 
 ## Schema (migration 001)
@@ -125,6 +129,9 @@ UPDATE sessions SET last_active_at = last_event_at;       -- the best record tha
    rollback that crosses a migration needs the copy of the database from before it.
 
 ## Changelog
+
+- 3.1.0 — `sessions/<sid>/glossary.json` (F49). A per-session file and not a table: it needs no
+  migration and leaves with the directory, as `claude-sessions.json` does (C2 1.4.0). MINOR.
 
 - 3.0.0 — **pre-publication cut.** Panel actions and runners left (C1 3.0.0, C3 4.0.0), so
   `panels.actions_json` (migration 002) becomes a dead column, under policy 2 like `asks` and

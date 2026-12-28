@@ -1,6 +1,6 @@
 # C3 — The `augdeck` MCP server and its tools
 
-Version: 4.5.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46 · Edited only by the orchestrator.
+Version: 4.6.0 · Consumers: F06 (config), F08, F09, F10, F15, F17, F31, F32, F35, F37, F39, F46, F49 · Edited only by the orchestrator.
 
 ## Server
 
@@ -34,6 +34,9 @@ WHEN TO USE:
   write it as HTML boards, one file or a folder of pages (the `augdeck-canvas`
   skill has the format), open it once, then just edit - the canvas follows.
 - ui_status: one-line current goal, update on milestones.
+- ui_glossary: your answer uses a label this conversation coined ("option 2",
+  "phase 1", "the first level", a task or ticket id) -> declare what each
+  stands for; the operator reads it by hovering the label in the terminal.
 
 RESTRAINT: no panel for trivial answers; max ~3 live panels; the terminal
 already shows your prose - panels are for what text scrolls away from.
@@ -409,6 +412,40 @@ input: { panel_id: slug } → { ok: true }
 input: { goal: string(<=120) } → { ok: true }
 ```
 
+### `ui_glossary` — what a label stands for, read on hover in the terminal (4.6.0, F49)
+
+```ts
+input:  { terms: { term: string(2..60), meaning: string(1..240) }[] }   // 1 to 12 terms
+result: { ok: true, known: number }    // terms the session holds after the merge
+```
+
+The operator reads many sessions and comes back to each one cold. A label the conversation
+coined ("gap 1", "P2 to P4", "the first level", "task 123213") is short to write and opaque to
+read. The session declares what each one stands for; the viewer marks the label wherever the
+terminal shows it and shows the meaning while the pointer rests on it. No panel is drawn.
+
+- Both strings are normalized before anything else: trimmed, and every run of whitespace or
+  control characters becomes one space. A `term` under 2 characters after that is refused,
+  naming it; a string over its limit is refused, naming the limit.
+- Merge, per session, by `term` compared without case. A term declared again takes the new
+  `meaning` and spelling and keeps its place.
+- At most 100 terms per session. Past that, the term declared or redeclared longest ago leaves.
+- There is no removal: a label that changed meaning is declared again.
+- Kept with the session (C5): it survives a daemon restart and leaves with the session.
+- A call that changes nothing (same terms, same meanings) answers `ok` and sends no C1 message.
+- `meaning` is shown as text, never as markdown or HTML.
+
+The description tells the model:
+
+- what to declare: a label this conversation coined and the answer uses without restating it —
+  a numbered finding, option or phase, a shorthand, the id of a task, ticket or pull request;
+- what not to: a word a dictionary or the code explains (a file, a function, a library), and a
+  label the same sentence already explains;
+- `term` exactly as the answer writes it; one entry per label, so "P2 to P4" is three entries;
+- `meaning` in the language of the conversation, readable by someone who forgot the conversation;
+- to call it in the same message as the turn's other tool calls when there are any, and to
+  declare a label once: again only when its meaning changed.
+
 ### `ui_feedback` — report a gap in augdeck itself (F24)
 
 ```ts
@@ -449,6 +486,11 @@ and submits the form on GitHub.
 4. Names, schemas and semantics above are immutable without a bump of this contract.
 
 ## Changelog
+
+- 4.6.0 — `ui_glossary` (F49): the session declares what the labels it coined stand for, and the
+  viewer shows a meaning on hover in the terminal (C1 3.7.0). The WHEN TO USE list gains its
+  line. A tool and not a link in the answer's text: the meaning would travel in the URL, into
+  the transcript, the clipboard and every later turn's context. MINOR: a new tool.
 
 - 4.5.0 — a design can be a folder of pages, one file a board, subfolders as sections (F46), and
   a design links stylesheets the daemon reads. `Content["canvas"]` gains `pages`, `styles` and
