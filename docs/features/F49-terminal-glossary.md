@@ -45,7 +45,7 @@ Ownership: `packages/daemon/src/glossary/`, `packages/ui/src/glossary/`, the `ui
 | Match | without case; a whole label: the character before and after is not a letter or a digit (Unicode); on overlap the longest term wins |
 | Across rows | a label continues over a soft wrap, and over a row break the TUI made: the row's end and the next row's leading spaces read as one space. Each part is marked, and both open the same meaning |
 | Columns | from the buffer's cells, so a wide character before the label does not shift the mark |
-| Hover | the pointer resting 150 ms on a mark shows the meaning; it leaves when the pointer leaves the mark, on a scroll, on a key, and when the row changes |
+| Hover | the pointer resting 150 ms on a mark shows the meaning; it leaves when the pointer leaves the mark, on a scroll that moves the view, on a key, and when the row changes. None opens while a mouse button is down, so it never covers a selection being dragged |
 | Tooltip | the term as declared and its meaning, as text; at most 360 px wide; above the row, below when there is no room; inside the window; `role="tooltip"`; never takes the focus or a pointer event |
 | Terminal untouched | selection, click, wheel, web links and search behave as without marks: a mark takes no pointer event |
 | Theme | tokens only (F42): no raw colour, no text under 11 px, 4.5:1 |
@@ -54,15 +54,23 @@ Ownership: `packages/daemon/src/glossary/`, `packages/ui/src/glossary/`, the `ui
 
 - Only the mounted terminal looks for terms, only in its visible rows, at most once per animation
   frame, and only rows a render reported as changed, a scroll moved or a new list touched.
-- A session without terms registers nothing and scans nothing.
-- Public xterm API only (`registerDecoration`, `registerMarker`, `registerLinkProvider`, buffer
-  cells). No reach into `_core`.
+- A session without terms registers nothing on the terminal and scans nothing; one store
+  subscription per open terminal stays.
+- The marks are a layer of the feature's own over the terminal's screen, placed in percentages of
+  it, so nothing is measured. Not xterm decorations: xterm 6.0.0 hides a decoration on the
+  alternate buffer, and adding or removing one refreshes every row.
+- Public xterm API and the terminal's own element only. No reach into `_core`.
 
 ## Limits
 
 - A label declared again shows its latest meaning on every occurrence, old ones included.
 - Hover only: no key reaches a meaning.
 - A label the TUI breaks in the middle of a word is not marked there.
+- The row-break rule can join text that is not one label: a row ending in "gap" before a list
+  item "1." is marked as "gap 1". A blank row always ends a label.
+- A quote bar or a table border at the start of a row keeps a label from continuing onto it.
+- Only visible rows are read: a label cut by the top or bottom edge has no mark until it
+  scrolls into view.
 - A common word declared as a term is marked everywhere it shows; the prompt asks for coined
   labels and nothing enforces it.
 - The model decides when to declare. A label nobody declared has no mark, and nothing else changes.
