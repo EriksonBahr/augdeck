@@ -23,6 +23,7 @@ import {
   panelSchema,
   reviewDismissedSchema,
   reviewDraftsSchema,
+  sessionGlossarySchema,
   sessionSchema,
   sidSchema,
   slugSchema,
@@ -224,6 +225,8 @@ export const serverDataSchemas = {
      * defaulted and uncapped here for the same reason as `groups`.
      */
     feedback: z.array(feedbackItemSchema).default([]),
+    /** C1 3.7.0: only sessions that hold a term. Defaulted for the same reason as `groups`. */
+    glossaries: z.array(sessionGlossarySchema).default([]),
   }),
   /** An upsert carrying `archivedAt` takes the session out of every visible list (C1 2.5.0). */
   'session.upsert': z.object({ session: sessionSchema }),
@@ -248,6 +251,8 @@ export const serverDataSchemas = {
    */
   'panel.state': z.object({ sid: sidSchema, panelId: slugSchema, state: appStateSchema }),
   'panel.removed': z.object({ panelId: slugSchema, sid: sidSchema }),
+  /** C1 3.7.0: the session's whole list after the merge, not what was declared. */
+  'glossary.set': sessionGlossarySchema,
   /** C1 3.1.0: the asking client's answer; the panel itself rode `panel.upsert` just before. */
   'git.diff.ok': z.object({ reqId: z.string().min(1), panelId: slugSchema }),
   /** C1 3.2.0: the asking client's answer; the sent marks rode `panel.upsert` just before. */
@@ -317,6 +322,7 @@ export const serverMessageSchema = z.discriminatedUnion('t', [
   envelope('panel.upsert', serverDataSchemas['panel.upsert']),
   envelope('panel.state', serverDataSchemas['panel.state']),
   envelope('panel.removed', serverDataSchemas['panel.removed']),
+  envelope('glossary.set', serverDataSchemas['glossary.set']),
   envelope('git.diff.ok', serverDataSchemas['git.diff.ok']),
   envelope('review.send.ok', serverDataSchemas['review.send.ok']),
   envelope('canvas.save.ok', serverDataSchemas['canvas.save.ok']),

@@ -221,6 +221,7 @@ function hello(feedback: FeedbackItem[]): ServerData['hello'] {
     layouts: [],
     keybindings: null,
     feedback,
+    glossaries: [],
   };
 }
 

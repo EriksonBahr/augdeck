@@ -38,6 +38,7 @@ const REQUIRED = [
   'session.history.ok',
   'session.live',
   'session.live.ok',
+  'glossary.set',
   'feedback.upsert',
   'feedback.removed',
   'feedback.open',

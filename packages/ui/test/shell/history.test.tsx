@@ -326,6 +326,7 @@ function helloWith(sessions: Session[]): ServerData['hello'] {
     layouts: [],
     keybindings: null,
     feedback: [],
+    glossaries: [],
   };
 }
 

@@ -48,7 +48,7 @@ export interface BusClient {
 
 export type ClientMessageHandler = (data: unknown, client: BusClient) => void | Promise<void>;
 
-export type SnapshotKey = 'sessions' | 'panels' | 'layouts' | 'groups' | 'feedback';
+export type SnapshotKey = 'sessions' | 'panels' | 'layouts' | 'groups' | 'feedback' | 'glossaries';
 
 export interface BusLike {
   publish<T extends ServerMessageType>(t: T, data: ServerData[T]): void;

@@ -186,6 +186,27 @@ export const feedbackItemSchema = z.object({
 });
 export type FeedbackItem = z.infer<typeof feedbackItemSchema>;
 
+/** C3 4.6.0 limits. `GLOSSARY_TERMS_MAX` is per session, `GLOSSARY_CALL_MAX` per `ui_glossary` call. */
+export const GLOSSARY_TERM_MIN = 2;
+export const GLOSSARY_TERM_MAX = 60;
+export const GLOSSARY_MEANING_MAX = 240;
+export const GLOSSARY_CALL_MAX = 12;
+export const GLOSSARY_TERMS_MAX = 100;
+
+/** C1 3.7.0: a label the conversation coined and what it stands for, both plain text on one line. */
+export const glossaryTermSchema = z.object({
+  term: z.string().min(GLOSSARY_TERM_MIN).max(GLOSSARY_TERM_MAX),
+  meaning: z.string().min(1).max(GLOSSARY_MEANING_MAX),
+});
+export type GlossaryTerm = z.infer<typeof glossaryTermSchema>;
+
+/** C1 3.7.0: the session's whole list, in the order first declared. */
+export const sessionGlossarySchema = z.object({
+  sid: sidSchema,
+  terms: z.array(glossaryTermSchema).max(GLOSSARY_TERMS_MAX),
+});
+export type SessionGlossary = z.infer<typeof sessionGlossarySchema>;
+
 /** Per-kind content shapes (C3). */
 /** A tree the generic renderer can still make readable; past this it is a file, not a panel. */
 export const OTHER_MAX_BYTES = 32 * 1024;

@@ -80,6 +80,20 @@ describe('message registries', () => {
     });
     expect(parsed.feedback).toEqual([]);
   });
+
+  it('reads a hello from a daemon older than C1 3.7.0 as one with no glossaries', () => {
+    const parsed = serverDataSchemas.hello.parse({
+      serverVersion: '0.12.0',
+      daemonId: 'd1',
+      hostName: 'h',
+      seq: 0,
+      sessions: [],
+      panels: [],
+      layouts: [],
+      keybindings: null,
+    });
+    expect(parsed.glossaries).toEqual([]);
+  });
 });
 
 describe('pty frames', () => {

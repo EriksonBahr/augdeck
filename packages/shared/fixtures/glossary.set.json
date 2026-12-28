@@ -1,0 +1,96 @@
+{
+  "dir": "s2c",
+  "t": "glossary.set",
+  "valid": [
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "s_abc123",
+        "terms": [
+          {
+            "term": "gap 1",
+            "meaning": "The login retries without a limit when the token has expired."
+          },
+          {
+            "term": "Opção B",
+            "meaning": "Manter o cache em disco e apagar o que vive em memória."
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "s_abc123"
+      }
+    },
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "",
+        "terms": [
+          {
+            "term": "gap 1",
+            "meaning": "The session has no id."
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "s_abc123",
+        "terms": [
+          {
+            "term": "g",
+            "meaning": "A label of one character."
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "s_abc123",
+        "terms": [
+          {
+            "term": "gap 1",
+            "meaning": ""
+          }
+        ]
+      }
+    },
+    {
+      "v": 1,
+      "seq": 15,
+      "ts": 1754150400000,
+      "t": "glossary.set",
+      "data": {
+        "sid": "s_abc123",
+        "terms": [
+          {
+            "term": "a label past the limit of sixty characters, which no session sends",
+            "meaning": "Too long."
+          }
+        ]
+      }
+    }
+  ]
+}

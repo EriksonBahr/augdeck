@@ -83,6 +83,7 @@ describe('store: golden event sequence', () => {
       layouts: [{ id: 'workspace', json: { dockview: {}, ui: {} } }],
       keybindings: null,
       feedback: [],
+      glossaries: [],
     });
     apply('session.upsert', {
       session: session('s_a', { createdAt: 20, state: 'needs_you', needsYou: ['permission'] }),
@@ -167,6 +168,7 @@ describe('store: groups are the daemon truth', () => {
       layouts: [],
       keybindings: null,
       feedback: [],
+      glossaries: [],
     });
     expect(selectGroups(useAugDeckStore.getState()).map((g) => g.gid)).toEqual(['g1']);
 

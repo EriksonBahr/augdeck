@@ -61,6 +61,7 @@ describe('store', () => {
         layouts: [],
         keybindings: null,
         feedback: [],
+        glossaries: [],
       }),
     );
 

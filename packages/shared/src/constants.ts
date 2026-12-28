@@ -143,5 +143,6 @@ export const homePaths = (home: string) => ({
   sessionDir: (sid: string) => `${home}/sessions/${sid}`,
   outputLog: (sid: string) => `${home}/sessions/${sid}/output.log`,
   snapshotBin: (sid: string) => `${home}/sessions/${sid}/snapshot.bin`,
+  glossaryJson: (sid: string) => `${home}/sessions/${sid}/glossary.json`,
   archiveDir: (sid: string) => `${home}/archive/${sid}`,
 });

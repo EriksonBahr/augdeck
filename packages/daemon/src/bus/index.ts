@@ -307,6 +307,7 @@ export class Bus implements AttachableBus {
       layouts: this.snapshot('layouts'),
       keybindings: this.readKeybindings(),
       feedback: this.snapshot('feedback'),
+      glossaries: this.snapshot('glossaries'),
     };
     const result = serverDataSchemas.hello.safeParse(payload);
     if (!result.success) {
@@ -322,6 +323,7 @@ export class Bus implements AttachableBus {
         layouts: [],
         keybindings: null,
         feedback: [],
+        glossaries: [],
       });
       return;
     }

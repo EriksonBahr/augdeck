@@ -89,6 +89,7 @@ function hello(
     layouts: [],
     keybindings,
     feedback,
+    glossaries: [],
   }, 1);
 }
 
@@ -129,6 +130,7 @@ describe('App', () => {
             layouts: [],
             keybindings: null,
             feedback: [],
+            glossaries: [],
           },
           1,
           1754150400000,
