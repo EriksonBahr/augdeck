@@ -4,6 +4,7 @@ import {
   type CanvasDesign,
   type DiffScope,
   type FeedbackItem,
+  type GlossaryTerm,
   type Group,
   type LiveSession,
   type Panel,
@@ -63,6 +64,8 @@ export interface AugDeckState {
   keybindings: ServerData['hello']['keybindings'];
   /** Pending reports to file (C1 2.7.0); a row leaves only on the daemon's `feedback.removed`. */
   feedback: Map<string, FeedbackItem>;
+  /** F49, by sid. Archived sessions keep theirs: only `session.removed` drops a list (C1 3.7.0). */
+  glossaries: Map<string, GlossaryTerm[]>;
   /** Conversation id -> its directory, or null when this machine has never seen it. */
   lookups: Map<string, string | null>;
   /** Directories this daemon has seen work in, ranked by use; asked for when a dialog needs them. */
@@ -108,6 +111,7 @@ function initialData(): AugDeckData {
     layouts: [],
     keybindings: null,
     feedback: new Map(),
+    glossaries: new Map(),
     lookups: new Map(),
     recentCwds: [],
     liveSessions: null,
@@ -220,6 +224,7 @@ export const useAugDeckStore = create<AugDeckState>((set, get) => ({
             layouts: message.data.layouts,
             keybindings: message.data.keybindings,
             feedback: new Map(message.data.feedback.map((item) => [item.id, item])),
+            glossaries: new Map(message.data.glossaries.map(({ sid, terms }) => [sid, terms])),
             // A new connection answers nothing asked on the old one.
             gitDiffs: new Map(
               [...state.gitDiffs].filter(([, ask]) => ask.status !== 'pending'),
@@ -260,6 +265,7 @@ export const useAugDeckStore = create<AugDeckState>((set, get) => ({
             sessions,
             history,
             panels,
+            glossaries: without(state.glossaries, sid),
             focusedSid: state.focusedSid === sid ? null : state.focusedSid,
           };
         }
@@ -307,6 +313,11 @@ export const useAugDeckStore = create<AugDeckState>((set, get) => ({
           };
         case 'feedback.removed':
           return { ...base, feedback: without(state.feedback, message.data.id) };
+        case 'glossary.set':
+          return {
+            ...base,
+            glossaries: new Map(state.glossaries).set(message.data.sid, message.data.terms),
+          };
         case 'session.lookup.ok': {
           const lookups = new Map(state.lookups);
           lookups.set(message.data.reqId, message.data.cwd);

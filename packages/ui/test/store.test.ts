@@ -189,6 +189,66 @@ describe('store: groups are the daemon truth', () => {
   });
 });
 
+describe('store: glossaries', () => {
+  const gap = { term: 'gap 1', meaning: 'The login retries without a limit.' };
+  const phase = { term: 'phase 2', meaning: 'Moving the cache to disk.' };
+
+  function hello(glossaries: ServerData['hello']['glossaries']): void {
+    apply('hello', {
+      serverVersion: '9.9.9',
+      daemonId: 'd1',
+      hostName: 'test-host',
+      seq: 1,
+      sessions: [session('s_a')],
+      groups: [],
+      panels: [],
+      layouts: [],
+      keybindings: null,
+      feedback: [],
+      glossaries,
+    });
+  }
+
+  const terms = (sid: string) => useAugDeckStore.getState().glossaries.get(sid);
+
+  it('keeps every list hello brings, a session it does not list included', () => {
+    hello([
+      { sid: 's_a', terms: [gap] },
+      { sid: 's_archived', terms: [phase] },
+    ]);
+    expect(useAugDeckStore.getState().sessions.has('s_archived')).toBe(false);
+    expect(terms('s_a')).toEqual([gap]);
+    expect(terms('s_archived')).toEqual([phase]);
+
+    hello([{ sid: 's_a', terms: [phase] }]);
+    expect([...useAugDeckStore.getState().glossaries]).toEqual([['s_a', [phase]]]);
+  });
+
+  it('replaces the whole list on glossary.set and leaves the other sessions alone', () => {
+    hello([{ sid: 's_a', terms: [gap] }]);
+    const before = terms('s_a');
+    apply('glossary.set', { sid: 's_b', terms: [gap] });
+    expect(terms('s_a')).toBe(before);
+
+    apply('glossary.set', { sid: 's_a', terms: [phase] });
+    expect(terms('s_a')).toEqual([phase]);
+    expect(terms('s_b')).toEqual([gap]);
+  });
+
+  it('keeps the list of an archived session and drops it only on session.removed', () => {
+    hello([{ sid: 's_a', terms: [gap] }]);
+    apply('session.upsert', { session: session('s_a', { archivedAt: 9 }) });
+    expect(useAugDeckStore.getState().sessions.has('s_a')).toBe(false);
+    expect(terms('s_a')).toEqual([gap]);
+
+    apply('session.upsert', { session: session('s_a') });
+    expect(terms('s_a')).toEqual([gap]);
+
+    apply('session.removed', { sid: 's_a' });
+    expect(terms('s_a')).toBeUndefined();
+  });
+});
+
 describe('store: terminal traffic', () => {
   it('routes attach.ok, gap and snapshot to the subscribed terminal', () => {
     const events: PtyEvent[] = [];
