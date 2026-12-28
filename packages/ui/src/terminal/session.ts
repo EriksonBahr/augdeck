@@ -1,5 +1,6 @@
 import type { SearchAddon } from '@xterm/addon-search';
 import type { Terminal } from '@xterm/xterm';
+import { attachGlossary } from '../glossary';
 import { actions, decodeBase64, ptyStreams, type PtyEvent, type TerminalDims } from '../state';
 import { mountXterm, type RendererKind, type XtermMount } from './xterm';
 
@@ -45,6 +46,7 @@ export class TerminalSession {
       () => onBinary.dispose(),
       () => onResize.dispose(),
       ptyStreams.subscribe(this.sid, (event) => this.onPty(event)),
+      attachGlossary(term, this.sid),
     );
 
     const Observer = globalThis.ResizeObserver;

@@ -1,0 +1,38 @@
+/* Over the grid and the search highlights, under xterm's scrollbar (z-index 11). */
+.glossary-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.glossary-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border-bottom: 1px dotted var(--text-muted);
+  pointer-events: none;
+}
+
+/* Over the panes and an expanded panel, under the shell's overlays (120 and up). */
+.glossary-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-overlay);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
