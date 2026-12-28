@@ -20,11 +20,9 @@ export function attachGlossary(ctx: DaemonContext): Disposable {
     if (terms.length > 0) held.set(sid, terms);
   }
 
+  // Archived sessions included (C1): nothing resends the terms on a restore.
   ctx.bus.snapshotProvider('glossaries', () =>
-    ctx.registry.list().flatMap(({ sid, archivedAt }) => {
-      const terms = held.get(sid);
-      return terms === undefined || archivedAt !== undefined ? [] : [{ sid, terms: onWire(terms) }];
-    }),
+    [...held].map(([sid, terms]) => ({ sid, terms: onWire(terms) })),
   );
   ctx.registry.onRemoved((sid) => held.delete(sid));
 

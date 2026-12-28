@@ -136,7 +136,7 @@ describe('on the wire', () => {
     ]);
   });
 
-  it('puts in hello only the sessions that hold a term and are not archived', async () => {
+  it('puts in hello every session that holds a term, archived ones included, and no other', async () => {
     const { registry, port } = await attached();
     const { sid } = registry.create({ cwd: tmpdir() });
     const archived = registry.create({ cwd: tmpdir() }).sid;
@@ -144,10 +144,10 @@ describe('on the wire', () => {
     declare(sid, term('gap 1'));
     declare(archived, term('gap 2'));
     registry.patch(archived, { archivedAt: 1 });
-    expect(await helloGlossaries(port)).toEqual([{ sid, terms: [term('gap 1')] }]);
-
-    registry.patch(archived, { archivedAt: undefined });
-    expect(await helloGlossaries(port)).toContainEqual({ sid: archived, terms: [term('gap 2')] });
+    expect(await helloGlossaries(port)).toEqual([
+      { sid, terms: [term('gap 1')] },
+      { sid: archived, terms: [term('gap 2')] },
+    ]);
   });
 
   it('answers no glossary once closed', async () => {
@@ -203,6 +203,26 @@ describe('across daemons on one home', () => {
     expect(listed.map((entry) => entry.sid)).not.toContain(sid);
     expect(declare(sid, term('gap 1'))).toEqual({ ok: true, known: 1 });
     expect(JSON.parse(readFileSync(glossaryFile(sid), 'utf8')).terms).toHaveLength(1);
+  });
+
+  it('gives a viewer the terms of an archived session before its restore', async () => {
+    const first = await daemon();
+    const sid = newSession(first);
+    declare(sid, term('gap 1'));
+    first.context.registry.patch(sid, { archivedAt: 1 });
+    await first.close();
+
+    const inbox = await client((await daemon()).port);
+    inbox.send('hello.client', {});
+    const hello = await inbox.waitForType('hello');
+    if (hello.t !== 'hello') throw new Error('not a hello');
+    expect(hello.data.sessions.map((session) => session.sid)).not.toContain(sid);
+    expect(hello.data.glossaries).toContainEqual({ sid, terms: [term('gap 1')] });
+
+    inbox.send('session.restore', { sid });
+    const restored = await inbox.waitFor((m) => m.t === 'session.upsert' && m.data.session.sid === sid);
+    expect(restored.t === 'session.upsert' && restored.data.session.archivedAt).toBeUndefined();
+    expect(inbox.types()).not.toContain('glossary.set');
   });
 
   it('forgets a removed session, whose file leaves with its directory', async () => {
