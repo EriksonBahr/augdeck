@@ -89,8 +89,9 @@ Ownership: `packages/daemon/src/glossary/`, `packages/ui/src/glossary/`, the `ui
 5. `packages/ui/test/glossary/attach.test.tsx`: marks follow the list and the rows, the tooltip's
    text, when it leaves, dispose leaves nothing behind, a session without terms registers nothing.
 6. `e2e/features/terminal-glossary.feature` (`@glossary`): a session told to call `ui_glossary`
-   with exact arguments and to write the label; the terminal shows a mark and the hover shows the
-   meaning; after a daemon restart the mark is back.
+   with exact arguments; the label is on screen in the prompt's own echo, so nothing depends on
+   what the model writes. The terminal shows a mark and the hover shows the meaning; after a
+   daemon restart the mark is back with no new declaration. Runs on xterm's DOM renderer.
 7. Human check: the underline and the tooltip on the WebGL renderer in the desktop app, and that
    selecting text across a mark works. Headless Chromium draws the WebGL terminal blank, so no
    screenshot proves the first.

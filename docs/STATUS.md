@@ -3,7 +3,7 @@
 Updated on every merge/gate. Source of truth about what is done, what was decided and
 which contract deviations were approved.
 
-## Now (2026-12-17)
+## Now (2026-12-28)
 
 Work happens on `main`. Sections further down that describe a removed feature are history.
 
@@ -11,8 +11,9 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 
 - Install: the desktop app (`packages/desktop`, Electron 45, ad-hoc signed), or from source.
 - MCP tools (7): `ui_panel_upsert`, `ui_app_upsert`, `ui_app_state`, `ui_canvas_open`,
-  `ui_panel_remove`, `ui_status`, `ui_feedback`.
-- Contracts: C1 3.6.0 · C2 2.2.0 · C3 4.5.0 · C4 3.2.0 · C5 3.0.0 · C6 5.5.0.
+  `ui_panel_remove`, `ui_status`, `ui_feedback`. An eighth, `ui_glossary`, on the F49 branch.
+- Contracts: C1 3.6.0 · C2 2.2.0 · C3 4.5.0 · C4 3.2.0 · C5 3.0.0 · C6 5.5.0. On the F49 branch:
+  C1 3.7.0 · C3 4.6.0 · C5 3.1.0.
 - Home: `AUGDECK_HOME`; else `~/.augdeck`; else `~/.cockpit` in place when only it holds a
   `state.db`. Nothing moves between homes.
 - Feedback: `ui_feedback` → local outbox → prefilled GitHub issue link (F35).
@@ -27,6 +28,27 @@ Work happens on `main`. Sections further down that describe a removed feature ar
   `--skip-permissions` starts sessions with `--dangerously-skip-permissions` (the default until
   `v0.9.0`).
 - Licence: MIT.
+
+**Terminal glossary, not released** (F49)
+
+- On the branch `f49/terminal-glossary`; not merged.
+- A session declares what the labels it coined stand for (`ui_glossary`); the terminal marks each
+  one with a dotted underline and shows the meaning while the pointer rests on it.
+- Kept per session in `sessions/<sid>/glossary.json`; archived sessions keep theirs.
+- The marks are a layer of the feature's own over the terminal, not xterm decorations (spec, "Cost").
+- Not built: meanings read from the task list. The `TodoWrite` mirror carries no id, and a
+  tracker's id is not in any hook; the session declares those as any other label.
+- Full run on the branch: 104 files, 1491 unit tests passed, 1 skipped; `pnpm e2e` 79 passed, 1
+  failed in 20 minutes. The failure was the `@generative` approval panel, a view that called
+  `useState` outside a component; it passed alone afterwards. `@glossary` passed 3 runs of 3.
+- With the real `claude`: 20 labels in a long streamed answer with a table, one split by a line
+  break, all marked on their cells; no flicker while the session worked.
+- Human checks open: the underline and the tooltip on the WebGL renderer in the desktop app (the
+  end-to-end run uses the DOM renderer); selecting text across a mark; whether a 1 px dotted line
+  in `--text-muted` is visible enough.
+- Not measured: how often a session declares a label without being told to.
+- F48 (`f48/panel-side-chat`, not merged) bumps the same contracts to the same versions: the
+  second of the two to merge renumbers.
 
 **Import of open sessions, `v0.12.0`** (F47)
 
@@ -248,6 +270,7 @@ Work happens on `main`. Sections further down that describe a removed feature ar
 | F44 | window chrome (C6 5.1.0) | 7 | **implemented**; the macOS title bar is a human check | — |
 | F45 | docks follow their content (C6 5.2.0) | 7 | **implemented**; the terminal's re-fit on a session switch is a human check | — |
 | F46 | canvas panel (C1 3.5.0, C2 2.2.0, C3 4.5.0, C6 5.4.0) | 7 | **implemented**; trackpad gestures and the canvas in the installed app are human checks | — |
+| F49 | terminal glossary (C1 3.7.0, C3 4.6.0, C5 3.1.0) | 7 | **implemented** on `f49/terminal-glossary`, not merged; the WebGL renderer in the desktop app is a human check | — |
 
 MVP cut (00-ORCHESTRATION): F01–F10 + F15(draft) + F12 + F14.
 
