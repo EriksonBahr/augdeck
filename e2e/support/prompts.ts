@@ -95,6 +95,9 @@ export const prompts = {
     `ui_app_state with panel_id ${json(panelId)} and a patch that adds 1 to the current value of ${json(key)}, ` +
     `and do nothing else. For now, reply with only the word OK.`,
 
+  glossary: (terms: Array<{ term: string; meaning: string }>): string =>
+    `Call the augdeck MCP tool ui_glossary with terms ${json(terms)}. ${ONLY}`,
+
   feedback: (summary: string): string =>
     `Call the augdeck MCP tool ui_feedback with kind "missing_component", summary ${json(summary)} and ` +
     `details_md "A circular gauge would show a single ratio at a glance." ${ONLY}`,

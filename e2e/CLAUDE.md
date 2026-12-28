@@ -52,6 +52,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | layout | `steps/layout.ts` | I open / close the "fleet" / "context dock" · I toggle … with the leader key · zen mode on / off · I remember the terminal · the terminal is the same one · the collapsed "dock" counts N · the "dock" rail shows no count |
 | diff, expand | `steps/diff.ts` | a git project folder "f" with a commit · I change / add the file "p" in "f" · I start a branch "b" / commit everything in "f" · I ask for the diff with the leader key / from the palette with "<action>" · I ask "x" to show the diff "id" titled "t" changing "p" · the diff lists "p" as "<status>" / does not list "p" · the diff summary reads · I open "p" in the diff · the diff shows "text" · I mark "p" as viewed · the diff reads "N of M viewed" · I refresh the diff · I pick the "<scope>" scope / the diff scope is · the diff has no scope or refresh · puts the files beside the chosen one · the dock says there is no diff because "…" · I expand the panel "x" [with the leader key] · I close the expanded panel with esc / Close · I press esc inside the panel "x" · the panel "x" is expanded / back in the dock · the expanded panel "x" shows "text" · I ask "x" to review the change "id" titled "t" with the findings "a" and "b" · I tell "x" to answer my review with its capital words as its goal · I show the panel "x" · the diff shows the comment "c" from Claude under its line · I dismiss the comment "c" · I comment "c" on line N of "p" · my comment "c" on "p" is / the comment "c" is "<state>" · the review bar reads · I send the review · Send says "…" · "x" took the review as one turn |
 | canvas | `steps/canvas.ts` | a design file "f" of two boards in "folder" · a design folder "f" of two pages and a section in "folder" · I ask "x" to open the design file / folder "f" as the canvas "id" titled "t" · I ask "x" to replace "a" with "b" in the design file / stylesheet "f" with its Edit tool · the canvas shows the boards "a" and "b" · the canvas shows the boards "a" and "b" in a row, and "c" in a row below headed "s" · I click the link "l" on the board "t" · the canvas view is on the board "t" · the headings of the board "t" are drawn in "color" · I open the design "d" from the Designs menu · the panel titled "t" is in front · I click "B" on the board "t" N times · the board "t" shows "text" · I remember the board "t" · the board "t" is the same one · I click inside the board "t" · I drag the canvas background · I turn comments on in the canvas · I press esc in the canvas · comments are off in the canvas · I comment "c" on the button "B" of the board "t" / on the whole board "t" · the canvas holds N comments / no comment · I tell "x" to answer my canvas comments with their capital words / the heading of the first as its goal · I send the canvas comments · "x" took the comments as one turn · I save the canvas to the project · the canvas says it was saved to "p" · the file "p" in "folder" holds the design file "f" · the folder "p" in "folder" holds the design folder "f" |
+| glossary | `steps/glossary.ts` | I ask "x" to declare that "label" means "m" · "x" has declared that "label" means "m" / nothing since the restart · the terminal of "x" marks "label" · I rest the pointer on the mark of "label" · the terminal explains "label" as "m" / nothing · I move the pointer off the terminal |
 | groups, history, feedback | `steps/group.ts`, `steps/history.ts`, `steps/feedback.ts` | create / rename / remove / select a group · the group "g" names "x" · "x" sits inside the group "g" / is a loose session · I move "x" to the group "g" / take "x" out of its group from its fleet row menu · the fleet is scoped to · archive · history · palette · report / open an issue about a missing circular gauge · review on GitHub (stubbed) · dismiss |
 | generated panels | `steps/generated-panel.ts` | I ask "x" in plain words for "…", judged by the "<rubric>" rubric · builds a live panel · is healthy · offers "<capabilities>" · costs no turn · the judge finds … meets its rubric |
 | generated canvas | `steps/generated-canvas.ts` | "x" opens a canvas for it · the generated canvas is kept as "a folder in the project" · is healthy · has a board for each of "a, b" · a link … leads "a > b" · varies "a, b" / "name: a, b", and each knob changes what a board shows · I pan and zoom the generated canvas; then the generated-panel phrases for no turn and the judge |
@@ -82,6 +83,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `@expand` | area | a context dock panel opened over the window and back |
 | `@diff` | area | the session folder's git diff on demand: summary, viewed marks, scopes; review comments sent to the session |
 | `@canvas` | area | `canvas` panels: boards from a design file, live edits, comments sent to the session, save; a design drawn from a plain request (`@generative`) |
+| `@glossary` | area | labels a session declares: their marks in the terminal, the meaning on hover |
 | `@persistence` | area | restart, crash, resume |
 | `@groups` | area | groups, fleet scope, context menu |
 | `@parking` | area | park and resume |
@@ -102,10 +104,10 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/shared/**`, C1, `e2e/support/**` | everything: `pnpm e2e` |
 | `packages/daemon/src/{server,loopback}.ts`, `auth/**`, `webui/**` | `@security @smoke` |
 | `packages/daemon/src/bus/**` | `@smoke @sessions @terminal @persistence` |
-| `packages/daemon/src/pty/**`, `packages/ui/src/terminal/**` | `@sessions @terminal @layout @persistence` |
+| `packages/daemon/src/pty/**`, `packages/ui/src/terminal/**` | `@sessions @terminal @layout @persistence @glossary` |
 | `packages/daemon/src/state/**`, C4 | `@state @fleet @parking @history @groups` |
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
-| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @canvas @feedback @generative` |
+| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @canvas @feedback @glossary @generative` |
 | `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @canvas @generative` |
 | `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
@@ -121,6 +123,7 @@ Strategy and when to run what: [docs/03-TESTING.md](../docs/03-TESTING.md).
 | `packages/daemon/src/groups/**` | `@groups` |
 | `packages/daemon/src/{git,git-diff,review}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/canvas/**`, `packages/ui/src/panels/kinds/canvas/**`, `plugin/skills/augdeck-canvas/**` | `@canvas` |
+| `packages/daemon/src/glossary/**`, `packages/ui/src/glossary/**` | `@glossary` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |

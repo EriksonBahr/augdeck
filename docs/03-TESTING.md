@@ -63,10 +63,10 @@ A canvas, decided by the same rules:
 | `packages/shared/**`, C1, `e2e/support/**` | everything: `pnpm e2e` |
 | `packages/daemon/src/{server,loopback}.ts`, `auth/**`, `webui/**` | `@security @smoke` |
 | `packages/daemon/src/bus/**` | `@smoke @sessions @terminal @persistence` |
-| `packages/daemon/src/pty/**`, `packages/ui/src/terminal/**` | `@sessions @terminal @layout @persistence` |
+| `packages/daemon/src/pty/**`, `packages/ui/src/terminal/**` | `@sessions @terminal @layout @persistence @glossary` |
 | `packages/daemon/src/state/**`, C4 | `@state @fleet @parking @history @groups` |
 | `packages/daemon/src/hooks/**`, `plugin/hooks/**`, C2 | `@hooks @state @fleet` |
-| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @canvas @feedback @generative` |
+| `packages/daemon/src/mcp/**`, `plugin/.mcp.json`, C3 | `@mcp @panels @panels-html @panels-app @canvas @feedback @glossary @generative` |
 | `packages/daemon/src/mcp/instructions.ts`, `plugin/skills/**` | `@plugin @panels @canvas @generative` |
 | `packages/ui/src/panels/**` | `@panels @panels-html @panels-app @expand` |
 | `packages/ui/src/panels/kinds/app/**` | `@panels-app @mcp @generative` |
@@ -82,6 +82,7 @@ A canvas, decided by the same rules:
 | `packages/daemon/src/groups/**` | `@groups` |
 | `packages/daemon/src/{git,git-diff,review}/**`, `packages/ui/src/panels/kinds/diff/**` | `@diff` |
 | `packages/daemon/src/canvas/**`, `packages/ui/src/panels/kinds/canvas/**`, `plugin/skills/augdeck-canvas/**` | `@canvas` |
+| `packages/daemon/src/glossary/**`, `packages/ui/src/glossary/**` | `@glossary` |
 | `packages/daemon/src/parking/**` | `@parking @history` |
 | `packages/daemon/src/feedback/**`, `packages/ui/src/shell/FeedbackDialog.tsx` | `@feedback` |
 | `packages/desktop/**` | `@desktop` |
