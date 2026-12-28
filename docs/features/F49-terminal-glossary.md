@@ -30,7 +30,7 @@ Ownership: `packages/daemon/src/glossary/`, `packages/ui/src/glossary/`, the `ui
 | Module | `glossary/`: `attachGlossary(ctx)` started by `server.ts`, `currentGlossary()` reached by `mcp/tools.ts`, as `feedback/` is |
 | Surface | `declare(sid, terms)` → `{ ok: true, known }` or `{ ok: false, error }`; nothing else is public |
 | Merge | pure, apart from the file and the bus: normalize, merge by term without case, cap at 100 by oldest declaration (C3) |
-| Wire | `glossary.set` with the whole list after a merge that changed something; `hello.glossaries` from a `glossaries` snapshot provider, sessions that hold a term and are not archived |
+| Wire | `glossary.set` with the whole list after a merge that changed something; `hello.glossaries` from a `glossaries` snapshot provider: every session that holds a term, archived ones included, so a restore shows its marks |
 | Storage | `sessions/<sid>/glossary.json` (C5), written on each change, read at start for the sessions the registry holds |
 | Session gone | `registry.onRemoved` forgets its terms; the file leaves with the directory |
 | Unknown session | the tool's usual `isError` (C3 "Call without a valid header") |
